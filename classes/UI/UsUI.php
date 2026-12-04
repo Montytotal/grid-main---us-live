@@ -9,21 +9,11 @@ class UsUI {
     UsState $state,
     string $assetPath = '../'
   ): void {
-    $sampleTime = (int)($state->view['equation']['timestamp'] ?? 0);
-    $timeLabel = $sampleTime > 0 ? 'Balance time' : 'Fuel-mix time';
     $sourceLabel = htmlspecialchars(
       (string)($state->latest['source']['label'] ?? 'EIA'),
       ENT_QUOTES,
       'UTF-8'
     );
-
-    if ($sampleTime <= 0) {
-      $sampleTime = strtotime((string)($state->latest['time'] ?? ''));
-
-      if ($sampleTime === false) {
-        $sampleTime = time();
-      }
-    }
 
     $isCanonicalHome = $assetPath === './';
 
@@ -34,7 +24,7 @@ class UsUI {
     <title>USPowerData | U.S. Electricity Grid, Generation &amp; Demand Data</title>
     <meta
       name="description"
-      content="USPowerData presents regularly updated U.S. Lower 48 electricity generation, demand, fuel mix and net cross-border flow charts using <?= $sourceLabel ?> data."
+      content="Explore reported U.S. Lower 48 electricity demand, generation by fuel and cross-border power flows using <?= $sourceLabel ?> data."
     >
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/">
@@ -44,7 +34,7 @@ class UsUI {
     <meta property="og:title" content="U.S. Electricity Grid, Generation &amp; Demand Data | USPowerData">
     <meta
       property="og:description"
-      content="Explore regularly updated U.S. Lower 48 electricity generation, demand, fuel mix and net cross-border flow charts using EIA data."
+      content="Explore reported U.S. Lower 48 electricity demand, generation by fuel and cross-border power flows using EIA data."
     >
     <meta property="og:url" content="https://uspowerdata.com/">
 <?php if ($isCanonicalHome) { ?>
@@ -109,7 +99,7 @@ class UsUI {
   </head>
   <body class="us-grid">
     <header aria-label="Site">
-      <nav>
+      <nav class="us-dashboard-nav">
         <a
           class="us-brand"
           href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>"
@@ -122,9 +112,12 @@ class UsUI {
             alt="USPowerData"
           >
         </a>
-        <div>
-          <a href="#latest">Live</a>
-          <a href="#history">Data</a>
+        <div class="us-dashboard-nav-left">
+          <a href="#status">Latest data</a>
+        </div>
+        <div class="us-dashboard-nav-right">
+          <a href="#history">History</a>
+          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>comed-hourly-pricing/">ComEd prices</a>
         </div>
       </nav>
     </header>
@@ -132,15 +125,18 @@ class UsUI {
       <main>
       <h1>U.S. Electricity Grid and Power Data</h1>
       <p>
-        USPowerData provides accessible national electricity grid data for the U.S. Lower 48, including reported generation by source, demand, fuel mix and net cross-border flow. Explore regularly updated charts, tables and historical comparisons built from EIA datasets; most operational figures arrive with at least a one-day delay.
+        Explore electricity demand, generation by fuel, and net cross-border flow for the U.S. Lower 48. Data comes from the U.S. Energy Information Administration (EIA) and typically arrives one to two days after the reporting hour.
       </p>
 
       <div id="status" class="columns">
         <section>
-<?php UsStatus::output($state, UsStatus::time($sampleTime), $timeLabel); ?>
+          <h2>Latest observation times</h2>
+<?php UsStatus::output($state); ?>
         </section>
         <section>
+          <h2>Lower 48 grid balance</h2>
 <?php UsEquation::output($state); ?>
+          <p class="us-balance-note">EIA-930 reports these figures separately for the national balance hour. Preliminary figures can differ from the balance shown.</p>
         </section>
       </div>
 

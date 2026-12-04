@@ -1,0 +1,257 @@
+body.us-grid.comed-page {
+  --comed-muted: #b7ccd9;
+  --comed-border: rgba(104, 189, 225, 0.28);
+  --comed-focus: #64e4ff;
+}
+
+body.us-grid.comed-page main {
+  width: min(100%, 1320px);
+  margin-inline: auto;
+  padding: clamp(20px, 3.6vw, 48px) clamp(16px, 3vw, 36px);
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.comed-page main > * {
+  min-width: 0;
+}
+
+.comed-page main a:not(.comed-button) {
+  color: #84e2fc;
+  text-underline-offset: 0.18em;
+}
+
+.comed-page :is(a, button, input, textarea, select, summary):focus-visible {
+  outline: 2px solid var(--comed-focus);
+  outline-offset: 4px;
+}
+
+.comed-page p {
+  line-height: 1.58;
+}
+
+.comed-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px 32px;
+  align-items: end;
+  padding: clamp(20px, 5vw, 52px);
+  border: 1px solid var(--comed-border);
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse at 88% 12%, rgba(45, 180, 225, 0.16), transparent 64%),
+    linear-gradient(130deg, #0b1e31, #0a1625);
+}
+
+.comed-page .comed-hero h1 {
+  margin: 0;
+  font-size: clamp(2.35rem, 6vw, 4.65rem);
+  letter-spacing: -0.065em;
+  line-height: 1;
+}
+
+.comed-hero .section-kicker {
+  margin: 0 0 10px;
+  color: #84e2fc;
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.comed-hero p:not(.section-kicker) {
+  max-width: 53ch;
+  margin: 14px 0 0;
+  color: var(--comed-muted);
+  font-size: clamp(1rem, 2vw, 1.24rem);
+}
+
+.comed-hero-links {
+  display: grid;
+  gap: 8px;
+  min-width: 13rem;
+}
+
+.comed-tool-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.comed-results {
+  display: grid;
+  gap: clamp(14px, 2vw, 24px);
+  min-width: 0;
+}
+
+.comed-page main section {
+  min-width: 0;
+  padding: clamp(16px, 2.6vw, 28px);
+}
+
+.comed-page main h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.2rem, 2vw, 1.6rem);
+  line-height: 1.2;
+}
+
+.comed-page section :is(p, details) {
+  margin: 0 0 12px;
+  color: var(--comed-muted);
+}
+
+.comed-page section > :last-child {
+  margin-bottom: 0;
+}
+
+.comed-input-panel label,
+.comed-planner-panel label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.comed-page label span:not([class]) {
+  color: var(--comed-muted);
+  font-size: 0.85em;
+  font-weight: 400;
+}
+
+.comed-page :is(input[type="date"], input[type="datetime-local"], textarea, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--comed-border);
+  border-radius: 7px;
+  background: #071320;
+  color: #f1f8ff;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.comed-page textarea {
+  display: block;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  line-height: 1.45;
+}
+
+.comed-page textarea::placeholder {
+  color: #9aafc2;
+}
+
+.comed-page .comed-help {
+  margin-top: 7px;
+  font-size: 0.86rem;
+}
+
+.comed-page .comed-input-formats {
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+}
+
+.comed-input-formats summary {
+  width: fit-content;
+  cursor: pointer;
+  color: #84e2fc;
+}
+
+.comed-input-formats[open] summary {
+  margin-bottom: 8px;
+}
+
+.comed-input-formats code {
+  overflow-wrap: anywhere;
+}
+
+.comed-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.comed-page .comed-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--comed-border);
+  border-radius: 7px;
+  background: #112a40;
+  color: #e8f7ff;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.comed-page .comed-button:hover:not(:disabled) {
+  border-color: var(--comed-focus);
+}
+
+.comed-page .comed-primary {
+  background: #77ddf4;
+  color: #0a2032;
+}
+
+.comed-page .comed-text-button {
+  border-color: transparent;
+  background: transparent;
+}
+
+.comed-page .comed-button:disabled {
+  color: #a4b5c1;
+  background: #0b1b29;
+  cursor: default;
+}
+
+.comed-page form .comed-status,
+.comed-page .comed-actions + .comed-status {
+  margin: 10px 0 0;
+}
+
+.comed-page .comed-status:empty {
+  margin: 0;
+}
+
+.comed-page .comed-status {
+  color: var(--comed-muted);
+}
+
+.comed-planner-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 16px;
+  margin-bottom: 12px;
+}
+
+.comed-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(14px, 2vw, 24px);
+}
+
+.comed-sources p {
+  max-width: 80ch;
+}
+
+@media (max-width: 740px) {
+  .comed-hero,
+  .comed-tool-grid,
+  .comed-reference-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .comed-hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+}

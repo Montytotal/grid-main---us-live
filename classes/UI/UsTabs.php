@@ -2,6 +2,7 @@
 
 namespace KateMorley\Grid\UI;
 
+use KateMorley\Grid\State\UsLatestView;
 use KateMorley\Grid\State\UsState;
 
 class UsTabs {
@@ -54,7 +55,7 @@ class UsTabs {
           <button type="button" id="tab-all" role="tab" aria-label="All time" aria-controls="tab-panel-all" aria-selected="false" data-period="all-time" tabindex="-1">All<span> time</span></button>
         </div>
         <p class="history-lede">
-          Compare US demand, generation and net cross-border flow across each period. Past year and all time use daily EIA-930 operations from 2019 alongside monthly EIA-923 generation from 2001; their exact coverage differs and is shown with the data.
+          Each range ends at the latest observation available in its feed. Demand and net flow use EIA-930 operating data. The longer generation views use monthly EIA-923 data, which follows a separate publication schedule.
         </p>
 <?php
 
@@ -101,7 +102,7 @@ class UsTabs {
     $generation = array_sum($generationMap);
     $hasGeneration = $generationSeries && $generation > 0;
     $sourceRows = self::getSourceRows($generationMap);
-    $typeRows = self::getTypeRows($generationMap);
+    $typeRows = UsLatestView::typeRows($generationMap);
     $showOperations = $operationSource !== '';
     $operationHistory = self::getOperationHistory($state, $operationSource);
     $balanceHistory = self::completeSeries(
@@ -132,10 +133,8 @@ class UsTabs {
     );
 ?>
         <div id="<?= $id ?>" role="tabpanel" aria-labelledby="<?= $labelledBy ?>" tabindex="0">
-          <div>
-<?php UsStatus::output($state, $title); ?>
-          </div>
-          <div>
+          <div class="us-history-balance">
+            <h3>Average grid balance</h3>
 <?php UsEquation::output($state, $equation); ?>
 <?php
   if ($hasBalanceCoverage && $operationSource === 'daily') {
@@ -143,7 +142,7 @@ class UsTabs {
   }
 ?>
           </div>
-          <div>
+          <div class="us-history-pie">
 <?php
   if ($hasGeneration) {
     UsPieChart::output($sourceRows, $typeRows, $generation);
@@ -152,7 +151,7 @@ class UsTabs {
   }
 ?>
           </div>
-          <div>
+          <div class="us-history-sources">
 <?php if ($hasGeneration) { ?>
             <h3>Generation by type</h3>
 <?php self::outputRows($typeRows, $generation, $title . ' generation by type'); ?>
@@ -162,15 +161,7 @@ class UsTabs {
 <?php UsGraph::outputUnavailable('Generation history is unavailable for this period'); ?>
 <?php } ?>
           </div>
-          <div>
-            <h3>Price per MWh</h3>
-<?php UsGraph::outputUnavailable('No US price feed in the current EIA data'); ?>
-          </div>
-          <div>
-            <h3>Emissions per kWh</h3>
-<?php UsGraph::outputUnavailable('No US carbon-intensity feed in the current EIA data'); ?>
-          </div>
-          <div>
+          <div class="us-history-demand">
             <h3>Demand</h3>
 <?php
   if ($hasDemandCoverage && self::hasField($demandGraphSeries, 'demand')) {
@@ -192,17 +183,18 @@ class UsTabs {
   }
 ?>
           </div>
-          <div>
+          <div class="us-history-generation">
             <h3>Generation</h3>
 <?php
   if ($hasGeneration) {
     UsGraph::outputSources($graphSeries, 'GW', $timeStep, $timeFormat, 2);
+    self::outputGenerationCoverage($generationSeries, $operationSource === 'daily');
   } else {
     UsGraph::outputUnavailable('Generation history is unavailable for this period');
   }
 ?>
           </div>
-          <div>
+          <div class="us-history-flow">
             <h3>Net cross-border flow</h3>
 <?php
   if ($hasFlowCoverage && self::hasField($flowGraphSeries, 'net_imports')) {
@@ -246,10 +238,10 @@ class UsTabs {
   }
 
   private static function latestSeries(UsState $state): array {
-    $timestamp = strtotime((string)($state->latest['time'] ?? ''));
+    $timestamp = UsStatus::timestamp((string)($state->latest['time'] ?? ''));
 
-    if ($timestamp === false) {
-      $timestamp = time();
+    if ($timestamp <= 0) {
+      return [];
     }
 
     $generation = array_map(
@@ -427,6 +419,20 @@ class UsTabs {
 <?php } else { ?>
               Coverage: <?= gmdate('j M Y, g:ia', $first) ?>&ndash;<?= gmdate('j M Y, g:ia', $last) ?> UTC.
               Above zero shows net imports; below zero shows net exports. Missing reporting hours are omitted.
+<?php } ?>
+            </p>
+<?php
+  }
+
+  private static function outputGenerationCoverage(array $series, bool $monthly): void {
+    $first = (int)$series[0]['timestamp'];
+    $last = (int)$series[count($series) - 1]['timestamp'];
+?>
+            <p class="operation-coverage">
+<?php if ($monthly) { ?>
+              EIA-923 monthly generation, <?= gmdate('M Y', $first) ?>&ndash;<?= gmdate('M Y', $last) ?>.
+<?php } else { ?>
+              EIA-930 hourly fuel mix, <?= gmdate('j M Y, g:ia', $first) ?>&ndash;<?= gmdate('j M Y, g:ia', $last) ?> UTC.
 <?php } ?>
             </p>
 <?php
@@ -686,32 +692,6 @@ class UsTabs {
       'biomass' => 0.0,
       'other' => 0.0,
     ];
-  }
-
-  private static function getTypeRows(array $generation): array {
-    return array_values(array_filter([
-      [
-        'class' => 'fossils',
-        'label' => 'Fossil fuels',
-        'power' => (float)($generation['coal'] ?? 0)
-          + (float)($generation['gas'] ?? 0)
-          + (float)($generation['oil'] ?? 0)
-      ],
-      [
-        'class' => 'renewables',
-        'label' => 'Renewables',
-        'power' => (float)($generation['solar'] ?? 0)
-          + (float)($generation['wind'] ?? 0)
-          + (float)($generation['hydro'] ?? 0)
-      ],
-      [
-        'class' => 'others',
-        'label' => 'Other sources',
-        'power' => (float)($generation['nuclear'] ?? 0)
-          + (float)($generation['biomass'] ?? 0)
-          + (float)($generation['other'] ?? 0)
-      ]
-    ], fn ($row) => $row['power'] > 0.00001));
   }
 
   private static function getSourceRows(array $generation): array {

@@ -109,9 +109,12 @@ After DNS is live, enable HTTPS with your server tooling or hosting provider.
 ## GitHub Pages
 
 The repository includes a GitHub Actions workflow at
-`.github/workflows/deploy.yml`. It builds the Docker services, runs
-`php /var/grid/update.php` inside the `php` service, checks that both generated
-entry points exist, and deploys the `public` directory to GitHub Pages.
+`.github/workflows/deploy.yml`. It runs `php update-us.php` in a PHP container,
+checks the generated entries, and deploys the `public` directory to GitHub
+Pages. The U.S. build reads EIA data directly. The workflow
+requires both the national balance and fuel-mix observations to be under
+72 hours old. After deployment it checks that the public homepage serves
+the same observation timestamps as the generated page.
 
 To enable it:
 
@@ -127,19 +130,24 @@ To enable it:
 7. Set **Source** to **GitHub Actions**.
 8. Open the **Actions** tab.
 9. Choose **Build and deploy site**.
-10. Use **Run workflow** to trigger a manual deployment.
+10. Select **Enable workflow** if disabled, then use **Run workflow** to
+    trigger a deployment from `main`.
 
-The workflow also runs every 30 minutes and on pushes to `main`.
+The workflow is scheduled twice per hour and also runs on pushes to `main`.
+GitHub can disable scheduled workflows on inactive public repositories after
+60 days. To detect a stopped workflow, run `python3 scripts/check-freshness.py`
+from a scheduler independent of this repository and alert on a nonzero exit.
+The command checks the observation times on the live homepage, including when
+the host serves an older build with HTTP 200.
 
 After deployment, these paths should work:
 
 - `/`
 - `/us/index.html`
+- `/comed-hourly-pricing/`
 
-GitHub-hosted runners are ephemeral. This is fine for publishing static output,
-but database history starts from `grid.sql` on each workflow run. Use the
-server-based deployment above if you need a persistent production database for
-long-running historical charts.
+The GitHub Pages workflow needs no database. The legacy server deployment
+described above still uses the database and its own update loop.
 
 ## Google AdSense
 

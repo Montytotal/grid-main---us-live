@@ -54,7 +54,7 @@
       <section>
         <h2>Timestamp alignment</h2>
         <p>Demand, net generation and national net flow are included in a balance only when all three fields exist for the same timestamp. The day and week equation and graphs are based on that same complete hourly set. The year and all-time operational equation and graphs similarly use complete daily records. This prevents a demand average from one set of hours being compared with a flow average from another.</p>
-        <p>For the current country card, USPowerData uses a complete national balance hour that also contains reported country rows when one is available. If it is not available, the headline falls back to the newest complete national balance and the country rows keep their own reporting time.</p>
+        <p>The country card uses a complete national balance hour that also contains reported country rows when one is available. The headline uses the newest complete national balance if there is no common hour, or if the common hour is at least three days old and a newer complete balance exists. The country card keeps its own reporting time.</p>
       </section>
 
       <section>
@@ -65,7 +65,7 @@
 
       <section>
         <h2>Generation categories</h2>
-        <p>The dashboard displays coal, gas, oil, solar, wind, hydroelectric, nuclear, biomass and other generation. For monthly EIA-923 history, conventional hydroelectric and pumped-storage generation are grouped as hydroelectric; geothermal and EIA’s other group are placed in Other. Fuel groups are selected to be mutually exclusive in the implemented monthly source query.</p>
+        <p>Fossil fuels include coal, gas and oil. Renewables include solar, wind, hydroelectric and separately reported biomass. Nuclear has its own group. Geothermal, EIA&rsquo;s Other group and unmapped fuels appear in Other. For monthly EIA-923 history, the hydroelectric series combines conventional hydroelectric generation and reported net pumped-storage generation. The monthly source query uses mutually exclusive EIA fuel groups.</p>
         <p>Negative generation values are set to zero for display. This keeps the fuel-share pie from representing negative wedges, but it also means the displayed fuel total should not be treated as a complete accounting identity. Learn more in the <a href="../us-electricity-generation/">generation-data guide</a>.</p>
       </section>
 

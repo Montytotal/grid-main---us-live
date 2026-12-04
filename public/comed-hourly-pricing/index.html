@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en-US">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ComEd Hourly Pricing &amp; EV Charging Planner | USPowerData</title>
+    <meta name="description" content="Find the cheapest consecutive hours in the ComEd prices you enter. Compare EV charging or appliance schedules, save a calendar reminder, and find official ComEd prices.">
+    <link rel="canonical" href="https://uspowerdata.com/comed-hourly-pricing/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="USPowerData">
+    <meta property="og:title" content="ComEd Hourly Pricing and EV Charging Planner">
+    <meta property="og:description" content="Compare hourly electricity prices and find a lower-cost time to charge your EV or run appliances in ComEd territory.">
+    <meta property="og:url" content="https://uspowerdata.com/comed-hourly-pricing/">
+    <link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="stylesheet" href="../grid.css">
+    <link rel="stylesheet" href="page.css">
+    <link rel="stylesheet" href="comed.css">
+    <script src="comed.js" defer></script>
+  </head>
+  <body class="us-grid comed-page">
+    <header aria-label="Site">
+      <nav aria-label="Primary">
+        <a class="us-brand" href="../" aria-label="USPowerData home"><img src="../uspowerdata-logo.png" width="1774" height="887" alt="USPowerData"></a>
+        <div><a href="../">U.S. grid</a><a href="#pricing-planner" class="section">Price planner</a></div>
+      </nav>
+    </header>
+    <main>
+      <div class="comed-hero">
+        <div>
+          <p class="section-kicker">Northern Illinois</p>
+          <h1>ComEd hourly pricing</h1>
+          <p>Find the lowest-priced hours to charge your EV or run an appliance. Enter hourly prices and choose how long you need to run it.</p>
+        </div>
+        <div class="comed-hero-links">
+          <a class="comed-button comed-primary" href="https://hourlypricing.comed.com/live-prices/">Check current prices on ComEd</a>
+          <a class="comed-button" href="https://hourlypricing.comed.com/live-prices/day-ahead-prices/">Check day-ahead prices</a>
+        </div>
+      </div>
+
+      <div id="pricing-planner" class="comed-tool" data-comed-tool>
+        <noscript>
+          <p class="comed-status">Enable JavaScript to use the planner. You can still follow the links above to see official prices.</p>
+        </noscript>
+        <div class="comed-tool-grid">
+          <section class="comed-input-panel" aria-labelledby="comed-input-heading">
+            <h2 id="comed-input-heading">Enter hourly prices</h2>
+            <p>Copy hour endings and prices in cents per kWh from <a href="https://hourlypricing.comed.com/pricing-table-tomorrow/">ComEd’s day-ahead table</a> to plan ahead. Use the <a href="https://hourlypricing.comed.com/pricing-table/">real-time table</a> to chart past prices.</p>
+            <form id="comed-prices-form">
+              <label for="comed-price-date">Date <span>(optional)</span></label>
+              <input id="comed-price-date" type="date" aria-describedby="comed-price-date-help">
+              <p class="comed-help" id="comed-price-date-help">Match the date to the source table when your rows contain times only.</p>
+              <label for="comed-prices-input">Hour ending and price</label>
+              <textarea id="comed-prices-input" rows="6" spellcheck="false" autocomplete="off" aria-describedby="comed-input-help" placeholder="01:00, 2.6&#10;02:00, 1.8&#10;03:00, 2.1"></textarea>
+              <p class="comed-help" id="comed-input-help">Enter one row per hour in Central Time. A price for hour ending 02:00 applies from 01:00 to 02:00.</p>
+              <details class="comed-input-formats">
+                <summary>Input formats and midnight</summary>
+                <p>Separate each hour and price with a comma or tab. Use <code>01:00, 2.6</code> with the date field or <code>2026-12-03 01:00, 2.6</code> to set both in the row. Use <code>24:00</code> for midnight at the end of the date you selected.</p>
+                <p>If the fall clock change repeats an hour, supply the exact offset in each row, such as <code>2026-11-01T01:00-05:00, 2.6</code> and <code>2026-11-01T01:00-06:00, 3.1</code>.</p>
+              </details>
+              <div class="comed-actions">
+                <button class="comed-button comed-primary" type="submit">Compare prices</button>
+                <button class="comed-button" id="comed-load-example" type="button">Try an example</button>
+                <button class="comed-button comed-text-button" id="comed-clear" type="button">Clear</button>
+              </div>
+              <p id="comed-prices-status" class="comed-status" role="status" aria-live="polite"></p>
+            </form>
+          </section>
+
+          <div class="comed-results">
+            <section class="comed-chart-panel" aria-labelledby="comed-chart-heading">
+              <h2 id="comed-chart-heading">Hourly electricity prices</h2>
+              <p id="comed-chart-status" class="comed-status" role="status" aria-live="polite">Enter prices to see the hourly chart.</p>
+              <div id="comed-chart"></div>
+            </section>
+            <section class="comed-planner-panel" aria-labelledby="comed-planner-heading">
+              <h2 id="comed-planner-heading">Cheapest window</h2>
+              <div class="comed-planner-controls">
+                <div>
+                  <label for="comed-window-hours">Run time</label>
+                  <select id="comed-window-hours">
+                    <option value="1">1 hour</option>
+                    <option value="2" selected>2 hours</option>
+                    <option value="3">3 hours</option>
+                    <option value="4">4 hours</option>
+                    <option value="6">6 hours</option>
+                    <option value="8">8 hours</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="comed-ready-by">Ready by in Central Time <span>(optional)</span></label>
+                  <input id="comed-ready-by" type="datetime-local">
+                </div>
+              </div>
+              <p id="comed-schedule-status" class="comed-status" role="status" aria-live="polite">Add enough consecutive hours for the run time you select.</p>
+              <div id="comed-schedule"></div>
+              <div class="comed-actions">
+                <button class="comed-button" id="comed-calendar" type="button" disabled>Download calendar reminder</button>
+                <a href="https://hourlypricing.comed.com/tools/">Get ComEd price alerts</a>
+              </div>
+              <p id="comed-calendar-status" class="comed-status" role="status" aria-live="polite"></p>
+              <p class="comed-help">Open the downloaded file in your calendar. Check the price again before your scheduled start.</p>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      <div class="comed-reference-grid">
+        <section aria-labelledby="comed-hourly-heading">
+          <h2 id="comed-hourly-heading">How ComEd hourly pricing works</h2>
+          <p>ComEd bills Hourly Pricing participants for electricity supply based on the average of twelve five-minute market prices in each completed hour. The current-hour average can change until the hour ends. ComEd’s day-ahead table usually updates around 4:30 p.m. Central Time. Bills use the real-time hourly price.</p>
+          <p>Delivery charges, capacity, taxes, and other line items are separate. A negative hourly supply price can reduce the supply portion of your bill. <a href="https://hourlypricing.comed.com/faqs/">ComEd billing and program FAQ</a></p>
+        </section>
+        <section aria-labelledby="comed-carbon-heading">
+          <h2 id="comed-carbon-heading">Grid emissions during your window</h2>
+          <p>Power prices and grid emissions can move independently. PJM publishes regional estimates of hourly emissions and marginal emissions, which estimate the emissions associated with the last megawatt of demand.</p>
+          <p>PJM timestamps are in Eastern time, one hour ahead of Central. Use the matching hour to compare price and emissions. <a href="https://www.pjm.com/markets-and-operations/m/emissions">PJM regional emissions and methodology</a></p>
+        </section>
+      </div>
+
+      <section class="comed-sources" aria-labelledby="comed-methodology-heading">
+        <h2 id="comed-methodology-heading">Planner methodology</h2>
+        <p>The planner ranks upcoming windows that have prices for every hour and finish by your deadline, if you set one. It uses the average supply price, assuming your charger or appliance draws the same power each hour. For each kilowatt-hour used, that average gives the estimated supply cost in cents. Inputs are processed in your browser.</p>
+        <p>The planner covers ComEd’s Hourly Pricing program in northern Illinois. The <a href="../">U.S. grid dashboard</a> tracks Lower 48 electricity operations and cross-border electricity flows.</p>
+      </section>
+    </main>
+
+    <footer>
+      <div>
+        <p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p>
+        <nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav>
+      </div>
+    </footer>
+  </body>
+</html>

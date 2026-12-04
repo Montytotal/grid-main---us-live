@@ -2,6 +2,7 @@
 
 namespace KateMorley\Grid\UI;
 
+use KateMorley\Grid\State\UsLatestView;
 use KateMorley\Grid\State\UsState;
 
 class UsLatestSection {
@@ -20,7 +21,7 @@ class UsLatestSection {
   public static function output(UsState $state): void {
     $generation = (float)($state->view['summary']['generation'] ?? 0);
 
-    $typeRows = self::getTypeRows($state);
+    $typeRows = UsLatestView::typeRows($state->latest['generation'] ?? []);
     $sourceRows = self::getSourceRows($state);
 
     if ($generation <= 0) {
@@ -32,29 +33,38 @@ class UsLatestSection {
 ?>
       <div id="latest">
         <section id="generation">
-          <h2>Latest generation mix</h2>
+          <h2>Latest reported fuel mix</h2>
           <div class="pie-chart-container">
+<?php if ($generation > 0) { ?>
             <?php UsPieChart::output($sourceRows, $typeRows, $generation); ?>
+<?php } else { ?>
+            <p>Generation by fuel is unavailable.</p>
+<?php } ?>
           </div>
           <div class="generation-notes">
-            <p>Percentages are shares of displayed generation.</p>
-<?php self::outputOtherSourcesNote($sourceRows); ?>
+            <p>The total and percentages come from the displayed fuel categories at the generation-by-fuel observation time. The grid balance above uses a separate EIA net generation series.</p>
+            <p>Other includes geothermal, EIA&rsquo;s Other category and unmapped fuel types. Fuel rows appear when the source reports a positive value.</p>
           </div>
         </section>
 
         <section id="fossils">
-          <h2><?= self::formatGenerationPercentage(self::getRowPower($typeRows, 'fossils'), $generation) ?>% Fossil Fuels</h2>
+          <h2>Fossil fuels<?= self::formatShare($typeRows, 'fossils', $generation) ?></h2>
 <?php self::outputRows(self::getRowsByClasses($sourceRows, ['coal', 'gas', 'oil']), $generation, 'Fossil fuel generation'); ?>
         </section>
 
         <section id="renewables">
-          <h2><?= self::formatGenerationPercentage(self::getRowPower($typeRows, 'renewables'), $generation) ?>% Renewables</h2>
-<?php self::outputRows(self::getRowsByClasses($sourceRows, ['solar', 'wind', 'hydro']), $generation, 'Renewable electricity generation'); ?>
+          <h2>Renewables<?= self::formatShare($typeRows, 'renewables', $generation) ?></h2>
+<?php self::outputRows(self::getRowsByClasses($sourceRows, ['solar', 'wind', 'hydro', 'biomass']), $generation, 'Renewable electricity generation'); ?>
+        </section>
+
+        <section id="nuclear">
+          <h2>Nuclear<?= self::formatShare($typeRows, 'nuclear', $generation) ?></h2>
+<?php self::outputRows(self::getRowsByClasses($sourceRows, ['nuclear']), $generation, 'Nuclear electricity generation'); ?>
         </section>
 
         <section id="others">
-          <h2><?= self::formatGenerationPercentage(self::getRowPower($typeRows, 'others'), $generation) ?>% Other Sources</h2>
-<?php self::outputRows(self::getRowsByClasses($sourceRows, ['nuclear', 'biomass', 'others']), $generation, 'Other electricity generation sources'); ?>
+          <h2>Other sources<?= self::formatShare($typeRows, 'others', $generation) ?></h2>
+<?php self::outputRows(self::getRowsByClasses($sourceRows, ['others']), $generation, 'Other electricity generation sources'); ?>
         </section>
 
         <section id="transfers">
@@ -66,56 +76,13 @@ class UsLatestSection {
       self::outputTransferRows($transferData['rows']);
       self::outputTransferContext($transferData);
     } else {
-      self::outputUnavailableRows([[
-        'class' => 'transfers',
-        'label' => 'Country breakdown'
-      ]]);
+      echo '          <p>Country interchange reports are unavailable.</p>' . "\n";
     }
 ?>
         </section>
 
-        <section id="storage">
-          <h2>Storage</h2>
-<?php self::outputUnavailableRows([['class' => 'battery', 'label' => 'Battery storage']], 'Battery storage availability'); ?>
-        </section>
       </div>
 <?php
-  }
-
-  private static function getTypeRows(UsState $state): array {
-    $generation = array_map(
-      fn ($value) => max(0.0, (float)$value),
-      $state->latest['generation'] ?? []
-    );
-
-    $rows = [
-      [
-        'class' => 'fossils',
-        'label' => 'Fossil fuels',
-        'power' => (float)($generation['coal'] ?? 0)
-          + (float)($generation['gas'] ?? 0)
-          + (float)($generation['oil'] ?? 0)
-      ],
-      [
-        'class' => 'renewables',
-        'label' => 'Renewables',
-        'power' => (float)($generation['solar'] ?? 0)
-          + (float)($generation['wind'] ?? 0)
-          + (float)($generation['hydro'] ?? 0)
-      ],
-      [
-        'class' => 'others',
-        'label' => 'Other sources',
-        'power' => (float)($generation['nuclear'] ?? 0)
-          + (float)($generation['biomass'] ?? 0)
-          + (float)($generation['other'] ?? 0)
-      ]
-    ];
-
-    return array_values(array_filter(
-      $rows,
-      fn ($row) => $row['power'] > 0.00001
-    ));
   }
 
   private static function getSourceRows(UsState $state): array {
@@ -186,67 +153,25 @@ class UsLatestSection {
     ));
   }
 
-  private static function outputOtherSourcesNote(array $sourceRows): void {
-    $rows = self::getRowsByClasses(
-      $sourceRows,
-      ['nuclear', 'biomass', 'others']
-    );
-
-    if (!$rows) {
-      return;
-    }
-
-    $labels = array_values(array_map(
-      static fn ($row) => (string)($row['label'] ?? ''),
-      $rows
-    ));
-    $labels = array_values(array_filter($labels));
-
-    if (!$labels) {
-      return;
-    }
-
-    $list = self::formatList($labels);
-    $hasOtherRow = (bool)array_filter(
-      $rows,
-      static fn ($row) => ($row['class'] ?? '') === 'others'
-    );
-?>
-            <p>
-              For this snapshot, &ldquo;Other sources&rdquo; <?= count($labels) > 1 ? 'combines' : 'contains' ?> <?= htmlspecialchars($list, ENT_QUOTES, 'UTF-8') ?>. A source appears as a separate row only when it has a positive reported value.
-<?php if ($hasOtherRow) { ?>
-              The &ldquo;Other&rdquo; row contains EIA-reported Other, geothermal and any unmapped fuel types.
-<?php } ?>
-            </p>
-<?php
-  }
-
-  private static function formatList(array $labels): string {
-    if (count($labels) < 2) {
-      return (string)($labels[0] ?? '');
-    }
-
-    $last = array_pop($labels);
-
-    return implode(', ', $labels) . ' and ' . $last;
-  }
-
-  private static function getRowPower(array $rows, string $class): float {
+  private static function formatShare(array $rows, string $class, float $generation): string {
     foreach ($rows as $row) {
-      if (($row['class'] ?? '') === $class) {
-        return (float)$row['power'];
+      if ($row['class'] === $class) {
+        return ' <span class="us-generation-share">' . self::formatGenerationPercentage($row['power'], $generation) . '%</span>';
       }
     }
 
-    return 0.0;
+    return '';
   }
 
   private static function outputRows(
     array  $rows,
     float  $generation,
-    string $caption,
-    bool   $isTotal = false
+    string $caption
   ): void {
+    if (!$rows) {
+      echo '          <p class="us-balance-note">No positive values in this snapshot.</p>' . "\n";
+      return;
+    }
 ?>
           <table class="sources">
             <caption class="visually-hidden"><?= htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') ?></caption>
@@ -259,38 +184,10 @@ class UsLatestSection {
       echo htmlspecialchars($row['label'], ENT_QUOTES, 'UTF-8');
       echo '</th><td>';
 
-      if ($isTotal) {
-        echo Value::formatTotalPower((float)$row['power']);
-      } else {
-        echo Value::formatPower((float)$row['power']);
-      }
-
+      echo Value::formatPower((float)$row['power']);
       echo '</td><td>';
       echo self::formatGenerationPercentage((float)$row['power'], $generation);
       echo "</td></tr>\n";
-    }
-
-?>
-          </table>
-<?php
-  }
-
-  private static function outputUnavailableRows(
-    array  $rows,
-    string $caption = 'Unavailable electricity data'
-  ): void {
-?>
-          <table class="sources">
-            <caption class="visually-hidden"><?= htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') ?></caption>
-<?php
-
-    foreach ($rows as $row) {
-      echo '            <tr><td class="';
-      echo htmlspecialchars($row['class'], ENT_QUOTES, 'UTF-8');
-      echo '"></td><th scope="row">';
-      echo htmlspecialchars($row['label'], ENT_QUOTES, 'UTF-8');
-      echo '</th><td>&mdash;</td><td>&mdash;</td></tr>';
-      echo "\n";
     }
 
 ?>
@@ -339,17 +236,13 @@ class UsLatestSection {
       ];
     }
 
-    $headline = is_array($state->view['equation'] ?? null)
-      ? $state->view['equation']
-      : [];
-
     return [
       'rows' => $rows,
       'timestamp' => (int)($snapshot['timestamp'] ?? 0),
       'both_countries' => (bool)($snapshot['both_countries'] ?? false),
       'national_same_hour' => isset($snapshot['national_net_imports']),
       'aligned_with_balance' => (bool)($snapshot['aligned_with_balance'] ?? false),
-      'headline_timestamp' => (int)($headline['timestamp'] ?? 0),
+      'has_headline_balance' => (int)($state->view['equation']['timestamp'] ?? 0) > 0,
     ];
   }
 
@@ -392,23 +285,24 @@ class UsLatestSection {
     $bothCountries = (bool)($transferData['both_countries'] ?? false);
     $nationalSameHour = (bool)($transferData['national_same_hour'] ?? false);
     $alignedWithBalance = (bool)($transferData['aligned_with_balance'] ?? false);
-    $headlineTimestamp = (int)($transferData['headline_timestamp'] ?? 0);
+    $hasHeadlineBalance = (bool)$transferData['has_headline_balance'];
 ?>
           <p class="transfer-reporting-time">
-            Latest hour with <?= $bothCountries ? 'both country entries' : 'available country data' ?>:
-            <?= UsStatus::time($timestamp) ?>.
-            Canada and Mexico are EIA&rsquo;s directly reported interchange rows<?= $bothCountries ? '' : '; one country entry is unavailable' ?>.
-<?php if ($nationalSameHour && $alignedWithBalance) { ?>
-            The US48 row is EIA&rsquo;s authoritative total net interchange for this same hour and is also used in the headline. The reporting / reconciliation row is the exact difference needed to reconcile the shown country reports to that total; it is not an estimate for another country.
-<?php } else { ?>
-            No complete demand, generation and US48-total balance is available for this country-reporting hour, so these rows are not forced to match the headline or treated as a national total.
+            Reported hour <?= UsStatus::time($timestamp) ?>.
+            <?= $bothCountries ? '' : 'One country report is unavailable.' ?>
+<?php if ($hasHeadlineBalance && !$alignedWithBalance) { ?>
+            The headline balance refers to a separate reporting hour.
 <?php } ?>
           </p>
-<?php if ($headlineTimestamp > 0) { ?>
-          <p class="transfer-reporting-time">
-            The headline uses <?= $headlineTimestamp === $timestamp ? 'that same aligned' : 'the latest complete national' ?> reporting hour, <?= UsStatus::time($headlineTimestamp) ?>. It reads EIA total net interchange directly; it is not calculated from demand and generation. EIA normally receives total interchange about one day after operation and checked direct-pair interchange about two days after operation, so the feeds can differ after revisions, checks or missing submissions.
-          </p>
+          <details class="us-transfer-notes">
+            <summary>How to read the country reports</summary>
+            <p>
+              EIA reports national net interchange and direct flows with Canada and Mexico separately. Revisions, different reporting schedules, and missing submissions can leave a difference between the two series.
+<?php if ($nationalSameHour) { ?>
+              The national total above covers this hour. The reporting difference is that total minus the sum of the available country reports.
 <?php } ?>
+            </p>
+          </details>
 <?php
   }
 

@@ -24,7 +24,7 @@ class UsAbout {
             The headline cross-border value is read directly from EIA's US48 total-net-interchange field; this site does not calculate it by subtracting generation from demand. Under EIA's sign convention, demand is normally derived as net generation minus total net interchange&mdash;equivalent here to net generation plus net imports. Preliminary reports, revisions, missing values, and aggregation procedures mean the displayed figures may not reconcile exactly.
           </p>
           <p>
-            The aligned generation and total-interchange data normally arrive about one day after the reporting hour. Checked direct-pair interchange with Canada and Mexico normally arrives about two days after operation. When a complete common hour exists, the current headline and country card use it; otherwise the headline falls back to the latest complete national balance and the country rows retain their own timestamp. Times on this page describe the data, not when the page was refreshed.
+            National generation and total interchange normally arrive about one day after the reporting hour. Checked direct-pair interchange with Canada and Mexico normally arrives about two days after operation. The headline and country card share a complete reporting hour when possible. If that hour is unavailable, or is at least three days old and a newer complete balance exists, the headline uses the newest complete national balance. The country card keeps its own reporting time.
           </p>
           <p>
             The EIA-930 data used here cover the Lower 48 states and are supplied by balancing authorities. They do not provide a complete picture of every US electric system, and reported generation can exclude distributed resources, including rooftop solar, or resources that a balancing authority does not directly monitor.
@@ -39,10 +39,10 @@ class UsAbout {
             Canada and Mexico are the foreign-country aggregates available for the Lower 48 border. Their rows come from EIA direct-interchange reports and are never invented or forced to equal the national figure. For a timestamp-aligned card, the US48 total is EIA&rsquo;s separately reported total net interchange, and the reporting / reconciliation row is simply that total minus the available country rows; it is not an estimate for another country. Different submissions, anomaly handling, revisions, missing reports, and accounting discrepancies can create this difference.
           </p>
           <p>
-            Fuel types are grouped for display. Geothermal and any unmapped fuel types are included in <em>Other</em>; percentages are shares of the generation displayed here, not necessarily shares of all electricity produced or consumed. Negative generation values are set to zero before display because they can occur as source-data accounting artefacts.
+            Fossil fuels include coal, natural gas and oil. Renewables include solar, wind, hydroelectric and biomass when EIA reports it separately. Nuclear has its own group. <em>Other</em> includes geothermal, EIA&rsquo;s Other group and any unmapped fuel types. Percentages use the sum of the displayed fuels. The dashboard sets negative generation values to zero before display.
           </p>
           <p>
-            Storage charging and discharge, wholesale prices, and carbon-intensity or emissions figures are not currently modelled. Missing values and unavailable series are not estimates of zero.
+            Monthly hydroelectric history includes EIA&rsquo;s reported net pumped-storage generation. The national dashboard omits standalone storage charging and discharge, wholesale prices, and carbon-intensity figures.
           </p>
           <p>
             Values may change as the EIA revises data, corrects reporting issues, updates respondent coverage, or categorises fuel types differently over time. Use official grid-operator and EIA data for operational, safety-critical, or market decisions.
