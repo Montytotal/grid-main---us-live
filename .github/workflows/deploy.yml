@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
@@ -21,9 +19,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      observations: ${{ steps.validation.outputs.observations }}
+    permissions:
+      contents: read
+      pages: read
 
     steps:
       - name: Checkout repo
@@ -60,6 +60,7 @@ jobs:
             php:8.3-cli-alpine php update-us.php
 
       - name: Check generated files
+        id: validation
         run: |
           test -s public/index.html
           test -s public/us/index.html
@@ -104,22 +105,41 @@ jobs:
           if urls != expected:
               raise SystemExit(f'Sitemap URLs differ: {sorted(urls ^ expected)}')
           PY
-          python3 scripts/check-freshness.py public/index.html
+          observations=$(python3 scripts/check-freshness.py public/index.html --json)
           python3 scripts/check-freshness.py public/us/index.html --match public/index.html
+          printf 'observations=%s\n' "$observations" >> "$GITHUB_OUTPUT"
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
       - name: Upload public folder
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
 
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
 
       - name: Verify public site endpoints
+        env:
+          EXPECTED_OBSERVATIONS: ${{ needs.build.outputs.observations }}
         run: |
           for url in \
             http://uspowerdata.com/ \
@@ -159,7 +179,7 @@ jobs:
               --retry 6 --retry-delay 10 --retry-all-errors \
               --connect-timeout 10 --max-time 30 \
               --user-agent 'Googlebot' \
-              "https://uspowerdata.com/$page/" -o /dev/null
+              "https://uspowerdata.com/$page/?deploy=$GITHUB_RUN_ID" -o /dev/null
           done
 
           sitemap_ready=false
@@ -168,7 +188,7 @@ jobs:
             curl --fail --silent --show-error --location \
               --connect-timeout 10 --max-time 30 \
               --user-agent 'Googlebot' \
-              https://uspowerdata.com/sitemap.xml -o /tmp/uspowerdata-sitemap.xml
+              "https://uspowerdata.com/sitemap.xml?deploy=$GITHUB_RUN_ID" -o /tmp/uspowerdata-sitemap.xml
             if grep -Fq '<loc>https://uspowerdata.com/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/us-electricity-generation/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/comed-hourly-pricing/</loc>' /tmp/uspowerdata-sitemap.xml
@@ -183,7 +203,8 @@ jobs:
           homepage_ready=false
           for attempt in $(seq 1 12)
           do
-            if python3 scripts/check-freshness.py --match public/index.html
+            if python3 scripts/check-freshness.py \
+              "https://uspowerdata.com/?deploy=$GITHUB_RUN_ID" --expect "$EXPECTED_OBSERVATIONS"
             then
               homepage_ready=true
               break

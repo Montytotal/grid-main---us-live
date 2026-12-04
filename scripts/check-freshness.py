@@ -4,6 +4,7 @@
 import argparse
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -48,7 +49,10 @@ def read_page(source):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("page", nargs="?", default="https://uspowerdata.com/")
-    parser.add_argument("--match", help="Require the timestamps to match this generated page")
+    expected = parser.add_mutually_exclusive_group()
+    expected.add_argument("--match", help="Require the timestamps to match this generated page")
+    expected.add_argument("--expect", help="Require these JSON-encoded observation timestamps")
+    parser.add_argument("--json", action="store_true", help="Print just the validated timestamps as JSON")
     args = parser.parse_args()
 
     try:
@@ -61,9 +65,15 @@ def main():
             age = now - timestamp
             if age < -timedelta(minutes=5) or age >= MAX_AGE:
                 raise ValueError(f"{name}: observation outside freshness limit ({timestamp.isoformat()})")
-            print(f"{name}: {timestamp.isoformat()} ({age.total_seconds() / 3600:.1f} hours old)")
+            if not args.json:
+                print(f"{name}: {timestamp.isoformat()} ({age.total_seconds() / 3600:.1f} hours old)")
         if args.match and values != ObservationTimes(read_page(args.match)).values:
             raise ValueError("Published observation times differ from the generated page")
+        timestamps = {name: value.isoformat() for name, value in sorted(values.items())}
+        if args.expect is not None and timestamps != json.loads(args.expect):
+            raise ValueError("Published observation times differ from the generated page")
+        if args.json:
+            print(json.dumps(timestamps))
     except (OSError, ValueError) as error:
         parser.exit(1, f"Freshness check failed: {error}\n")
 
