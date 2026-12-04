@@ -4,6 +4,13 @@ namespace KateMorley\Grid\State;
 
 class UsLatestView
 {
+    private const FUEL_GROUPS = [
+        'fossils' => ['Fossil fuels', ['coal', 'gas', 'oil']],
+        'renewables' => ['Renewables', ['solar', 'wind', 'hydro', 'biomass']],
+        'nuclear' => ['Nuclear', ['nuclear']],
+        'others' => ['Other sources', ['other']],
+    ];
+
     public static function build(array $latest, array $map = []): array
     {
         $generation = array_map(
@@ -30,25 +37,7 @@ class UsLatestView
 
         arsort($sources, SORT_NUMERIC);
 
-        $types = [
-            'Fossils'    => (float)($generation['coal'] ?? 0)
-                          + (float)($generation['gas'] ?? 0)
-                          + (float)($generation['oil'] ?? 0),
-
-            'Renewables' => (float)($generation['solar'] ?? 0)
-                          + (float)($generation['wind'] ?? 0)
-                          + (float)($generation['hydro'] ?? 0),
-
-            'Others'     => (float)($generation['nuclear'] ?? 0)
-                          + (float)($generation['biomass'] ?? 0)
-                          + (float)($generation['other'] ?? 0),
-        ];
-
-        $types = array_filter(
-            $types,
-            static fn ($value) => $value > 0
-        );
-
+        $types = array_column(self::typeRows($generation), 'power', 'label');
         $totalGeneration = array_sum($sources);
         $equation = self::latestEquation($latest);
 
@@ -71,6 +60,24 @@ class UsLatestView
                 'largest_source' => self::largestSource($sources),
             ],
         ];
+    }
+
+    public static function typeRows(array $generation): array
+    {
+        $rows = [];
+
+        foreach (self::FUEL_GROUPS as $class => [$label, $sources]) {
+            $power = array_sum(array_map(
+                static fn ($source) => max(0.0, (float)($generation[$source] ?? 0)),
+                $sources
+            ));
+
+            if ($power > 0) {
+                $rows[] = ['class' => $class, 'label' => $label, 'power' => $power];
+            }
+        }
+
+        return $rows;
     }
 
     private static function latestEquation(array $latest): array

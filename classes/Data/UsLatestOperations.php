@@ -6,6 +6,8 @@ namespace KateMorley\Grid\Data;
 
 class UsLatestOperations
 {
+    public const MAX_OBSERVATION_AGE = 72 * 60 * 60;
+
     public static function fetch(): array
     {
         $rows = EiaRegionData::fetchSample();
@@ -133,12 +135,17 @@ class UsLatestOperations
             );
         }
 
-        // When direct country data is available for a complete national
-        // balance hour, use that one timestamp everywhere in the current
-        // view. Otherwise retain the newest complete US48 balance.
-        $latestBalance = $latestAlignedBalance ?: $newestBalance;
+        // Prefer one common hour while it is recent. Older country reports
+        // can still be shown alongside a newer complete national balance.
+        $alignedTime = $latestAlignedBalance['timestamp'] ?? 0;
+        $newestTime = $newestBalance['timestamp'] ?? 0;
+        $useAlignedBalance = $latestAlignedBalance && (
+            time() - $alignedTime < self::MAX_OBSERVATION_AGE
+            || $newestTime <= $alignedTime
+        );
+        $latestBalance = $useAlignedBalance ? $latestAlignedBalance : $newestBalance;
         $latestCountry = $latestAlignedBalance
-            ? self::countrySnapshotFromPoint($latestAlignedBalance, true)
+            ? self::countrySnapshotFromPoint($latestAlignedBalance, $useAlignedBalance)
             : self::latestCountrySnapshot($history);
 
         return [
@@ -266,7 +273,7 @@ class UsLatestOperations
             'aligned_with_balance' => $alignedWithBalance,
         ];
 
-        if ($alignedWithBalance && isset($point['net_imports'])) {
+        if (isset($point['demand'], $point['generation'], $point['net_imports'])) {
             $national = (float)$point['net_imports'];
             $snapshot['national_net_imports'] = $national;
             $snapshot['reconciliation_difference'] =

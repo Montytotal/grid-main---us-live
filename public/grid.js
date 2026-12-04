@@ -29,7 +29,7 @@ const LABELS = {
 
 const KEY_MARGIN = 8
 const REFRESH_INTERVAL = 30 * 60 * 1000
-const REFRESH_OFFSET = 2 * 60 * 1000
+const REFRESH_OFFSET = (document.body.classList.contains('us-grid') ? 20 : 2) * 60 * 1000
 
 const IDS_TO_UPDATE = [
   'status',
@@ -64,7 +64,17 @@ if (tabList) {
 }
 
 addGraphListeners()
+showStaleObservations()
 scheduleUpdate()
+
+// The site is static, so observation age must also advance between deployments.
+function showStaleObservations() {
+  const now = Date.now()
+
+  document.querySelectorAll('[data-stale-at]').forEach(status => {
+    status.hidden = now < Number(status.dataset.staleAt) * 1000
+  })
+}
 
 // Adds the listeners to the graphs
 function addGraphListeners() {
@@ -254,9 +264,8 @@ function hideGraphKey() {
   key.remove()
 }
 
-// Schedules an update after each 30-minute site build, with an offset of two
-// minutes plus a visitor-specific random delay of up to a minute to reduce
-// simultaneous requests.
+// Check after the scheduled build, adding up to a minute of visitor-specific
+// delay to spread requests out. U.S. builds start at :17 and :47 UTC.
 function scheduleUpdate() {
   setTimeout(
     update,
@@ -273,6 +282,8 @@ function scheduleUpdate() {
 // triggered when the page becomes visible again after updates were suspended
 // while the page was not visible.
 function update(unscheduled) {
+  showStaleObservations()
+
   let time = Math.floor(Date.now() / REFRESH_INTERVAL)
 
   if (
@@ -298,6 +309,7 @@ function update(unscheduled) {
       hideGraphKey()
 
       addGraphListeners()
+      showStaleObservations()
     })
   }
 

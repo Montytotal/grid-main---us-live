@@ -382,21 +382,21 @@ dd:nth-child(6) {
 #latest {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
-  grid-template-areas: "generation fossils transfers" "generation renewables transfers" "generation others storage";
+  grid-template-areas: "generation fossils transfers" "generation renewables transfers" "generation nuclear transfers" "generation others transfers";
   gap: 1rem;
 }
 
 @media screen and (max-width:1199px) {
   #latest {
     grid-template-columns: 1fr 1fr;
-    grid-template-areas: "generation fossils" "generation renewables" "generation others" "transfers storage";
+    grid-template-areas: "generation fossils" "generation renewables" "generation nuclear" "generation others" "transfers transfers";
   }
 }
 
 @media screen and (max-width:779px) {
   #latest {
     grid-template-columns: 1fr;
-    grid-template-areas: "generation" "fossils" "renewables" "others" "transfers" "storage";
+    grid-template-areas: "generation" "fossils" "renewables" "nuclear" "others" "transfers";
   }
 }
 
@@ -416,16 +416,16 @@ dd:nth-child(6) {
   grid-area: renewables;
 }
 
+body.us-grid #nuclear {
+  grid-area: nuclear;
+}
+
 #others {
   grid-area: others;
 }
 
 #transfers {
   grid-area: transfers;
-}
-
-#storage {
-  grid-area: storage;
 }
 
 .sources {
@@ -596,8 +596,9 @@ dd:nth-child(6) {
 [role="tabpanel"] {
   display: none;
   grid-template-columns: 1fr var(--table-width) 1fr;
-  grid-template-areas: "pie status demand" "pie equation demand" "pie table demand" "price table generation" "emissions table transfers";
-  gap: 1rem 3rem;
+  grid-template-areas: "pie balance demand" "pie sources generation" "pie sources flow";
+  align-items: start;
+  gap: 1.5rem;
 }
 
 [role="tabpanel"][aria-labelledby="tab-day"] {
@@ -608,35 +609,21 @@ dd:nth-child(6) {
   min-width: 0;
 }
 
-[role="tabpanel"] > :nth-child(1) { grid-area: status; }
-[role="tabpanel"] > :nth-child(2) { grid-area: equation; }
-[role="tabpanel"] > :nth-child(3) { grid-area: pie; }
-[role="tabpanel"] > :nth-child(4) { grid-area: table; }
-[role="tabpanel"] > :nth-child(5) { grid-area: price; }
-[role="tabpanel"] > :nth-child(6) { grid-area: emissions; }
-[role="tabpanel"] > :nth-child(7) { grid-area: demand; }
-[role="tabpanel"] > :nth-child(8) { grid-area: generation; }
-[role="tabpanel"] > :nth-child(9) { grid-area: transfers; }
+.us-history-balance { grid-area: balance; }
+.us-history-pie { grid-area: pie; }
+.us-history-sources { grid-area: sources; }
+.us-history-demand { grid-area: demand; }
+.us-history-generation { grid-area: generation; }
+.us-history-flow { grid-area: flow; }
 
-[role="tabpanel"] > :is(:nth-child(1),:nth-child(2)) {
-  padding-bottom: 1rem;
-}
-
-[role="tabpanel"] > :is(:nth-child(1),:nth-child(2),:nth-child(4)) {
-  width: 100%;
-  max-width: var(--table-width);
-  justify-self: center;
-}
-
-[role="tabpanel"] > :nth-child(3) {
-  align-self: center;
+.us-history-pie {
   justify-self: center;
 }
 
 @media screen and (max-width:1023px) {
   [role="tabpanel"] {
     grid-template-columns: var(--table-width) 1fr;
-    grid-template-areas: "pie price" "status emissions" "equation emissions" "table emissions" "table demand" "table generation" "table transfers";
+    grid-template-areas: "balance demand" "pie generation" "sources flow";
   }
 }
 
@@ -646,12 +633,8 @@ dd:nth-child(6) {
     grid-template-areas: none;
   }
 
-  [role="tabpanel"] > :nth-child(n) {
+  [role="tabpanel"] > div {
     grid-area: auto;
-  }
-
-  [role="tabpanel"] > :is(:nth-child(3),:nth-child(4)) {
-    padding-bottom: 1rem;
   }
 }
 
@@ -1057,6 +1040,49 @@ body.us-grid header nav > div > a + a::after {
   display: none;
 }
 
+body.us-grid .us-dashboard-nav > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  grid-row: 1;
+}
+
+body.us-grid .us-dashboard-nav-left {
+  grid-column: 1;
+  justify-content: end;
+}
+
+body.us-grid .us-dashboard-nav-right {
+  grid-column: 3;
+  justify-content: start;
+}
+
+@media screen and (max-width: 680px) {
+  body.us-grid .us-dashboard-nav {
+    grid-template-columns: auto auto;
+    justify-content: center;
+  }
+
+  body.us-grid .us-dashboard-nav > .us-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  body.us-grid .us-dashboard-nav > div {
+    grid-row: 2;
+  }
+
+  body.us-grid .us-dashboard-nav-right {
+    grid-column: 2;
+  }
+
+  body.us-grid .us-dashboard-nav > div a {
+    padding-inline: 0.35rem;
+    font-size: 0.75rem;
+  }
+}
+
 body.us-grid main > * {
   width: 100%;
   max-width: 1280px;
@@ -1116,8 +1142,7 @@ body.us-grid #status section {
 }
 
 body.us-grid #generation > div:last-child,
-body.us-grid #transfers p,
-body.us-grid #storage p {
+body.us-grid #transfers p {
   color: #c2d2de;
   font-size: 16px;
   line-height: 20px;
@@ -1182,42 +1207,63 @@ body.us-grid .operation-coverage {
   text-align: center;
 }
 
-body.us-grid #status section:first-child dd {
-  font-size: clamp(18px, 1.6vw, 26px);
+body.us-grid .us-observations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  align-items: start;
 }
 
-/* Keep the longer source timestamp inside the status card. */
-body.us-grid #status section:first-child {
-  min-width: 0;
+body.us-grid .us-observations > div {
+  display: grid;
+  gap: 0.4rem;
+  text-align: left;
 }
 
-body.us-grid #status section:first-child dl {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+body.us-grid .us-observations :is(dt, dd) {
+  grid-column: auto;
+  grid-row: auto;
+  line-height: 1.3;
+  white-space: normal;
 }
 
-body.us-grid #status section:first-child dt:nth-child(1),
-body.us-grid #status section:first-child dd:nth-child(2) {
-  grid-column: 1 / -1;
+body.us-grid .us-observations dt,
+body.us-grid .us-balance-note,
+body.us-grid .us-transfer-notes {
+  font-size: 15px;
 }
 
-body.us-grid #status section:first-child dt:nth-child(3),
-body.us-grid #status section:first-child dd:nth-child(4) {
-  grid-column: 1;
+body.us-grid .us-observations dd {
+  font-size: 18px;
 }
 
-body.us-grid #status section:first-child dt:nth-child(5),
-body.us-grid #status section:first-child dd:nth-child(6) {
-  grid-column: 2;
+body.us-grid .us-observation-status {
+  color: #f4c575;
+  font-size: 15px;
 }
 
-body.us-grid #status section:first-child dt:nth-child(3),
-body.us-grid #status section:first-child dt:nth-child(5) {
-  grid-row: 3;
+body.us-grid .us-observation-status:not([hidden]) {
+  display: block;
 }
 
-body.us-grid #status section:first-child dd:nth-child(4),
-body.us-grid #status section:first-child dd:nth-child(6) {
-  grid-row: 4;
+body.us-grid .us-balance-note {
+  margin: 0.75rem 0 0;
+  color: var(--us-muted);
+  line-height: 1.4;
+  text-align: center;
+}
+
+body.us-grid .us-transfer-notes {
+  margin-top: 1rem;
+}
+
+body.us-grid .us-transfer-notes summary {
+  color: #b9e5f7;
+  cursor: pointer;
+}
+
+body.us-grid #transfers .us-transfer-notes p {
+  text-align: left;
 }
 
 body.us-grid [role="tabpanel"] dl {
@@ -1398,14 +1444,19 @@ body.us-grid #renewables h2 {
   box-shadow: inset 3px 0 0 #47d384;
 }
 
+body.us-grid #nuclear h2 {
+  border-bottom-color: rgba(53, 216, 255, 0.42);
+  background: linear-gradient(90deg, rgba(20, 114, 154, 0.38), rgba(8, 25, 42, 0.96) 64%);
+  box-shadow: inset 3px 0 0 #35d8ff;
+}
+
 body.us-grid #others h2 {
   border-bottom-color: rgba(65, 139, 255, 0.48);
   background: linear-gradient(90deg, rgba(34, 119, 204, 0.38), rgba(8, 25, 42, 0.96) 64%);
   box-shadow: inset 3px 0 0 #418bff;
 }
 
-body.us-grid #transfers h2,
-body.us-grid #storage h2 {
+body.us-grid #transfers h2 {
   border-bottom-color: rgba(53, 216, 255, 0.32);
   background: linear-gradient(90deg, rgba(37, 110, 162, 0.34), rgba(8, 25, 42, 0.96) 64%);
   box-shadow: inset 3px 0 0 rgba(53, 216, 255, 0.78);
@@ -1423,10 +1474,16 @@ body.us-grid #latest section {
   min-width: 0;
 }
 
-body.us-grid #latest > :is(#fossils, #renewables, #others) {
+body.us-grid #latest > :is(#fossils, #renewables, #nuclear, #others) {
   width: 100%;
   align-self: stretch;
   justify-self: stretch;
+}
+
+body.us-grid .us-generation-share {
+  margin-inline-start: 0.4rem;
+  color: #b9cfde;
+  font-variant-numeric: tabular-nums;
 }
 
 body.us-grid .pie-chart-container {

@@ -1,0 +1,138 @@
+.comed-price-frame {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: .4rem;
+}
+
+.comed-price-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: .75rem;
+}
+
+.comed-price-plot {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: clamp(1px, .35vw, 6px);
+    min-height: 176px;
+    padding-inline: .4rem;
+    isolation: isolate;
+    background: repeating-linear-gradient(
+        to bottom,
+        color-mix(in srgb, currentColor 10%, transparent) 0 1px,
+        transparent 1px 25%
+    );
+}
+
+.comed-price-plot::after {
+    position: absolute;
+    inset: var(--comed-zero) 0 auto;
+    border-top: 1px solid currentColor;
+    content: "";
+    opacity: .45;
+    pointer-events: none;
+}
+
+.comed-price-column {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.comed-price-column-gap {
+    margin-inline-start: .35rem;
+    border-inline-start: 1px dashed color-mix(in srgb, currentColor 40%, transparent);
+    padding-inline-start: .35rem;
+}
+
+.comed-price-bar {
+    position: absolute;
+    inset: auto 0 calc(100% - var(--comed-zero));
+    min-height: 1px;
+    height: var(--comed-bar-size);
+    border-radius: 2px 2px 0 0;
+    background: #2f7de0;
+}
+
+.comed-price-column-negative .comed-price-bar {
+    inset: var(--comed-zero) 0 auto;
+    border-radius: 0 0 2px 2px;
+    background: #118653;
+}
+
+.comed-price-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-block: .45rem .9rem;
+    font-size: .8rem;
+}
+
+.comed-price-details summary {
+    width: fit-content;
+    cursor: pointer;
+    font-size: .9rem;
+    font-weight: 600;
+}
+
+.comed-price-table {
+    width: 100%;
+    margin-block-start: .5rem;
+    border-collapse: collapse;
+    font-size: .9rem;
+}
+
+.comed-price-table :is(th, td) {
+    padding: .35rem .25rem;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+    text-align: start;
+}
+
+.comed-price-table :last-child:is(th, td) {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.comed-window-options {
+    display: grid;
+    gap: .45rem;
+    margin-block: .75rem;
+}
+
+.comed-window {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    padding: .65rem .8rem;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.comed-window:has(input:checked) {
+    border-color: #2f7de0;
+    background: color-mix(in srgb, #2f7de0 10%, transparent);
+}
+
+.comed-window input {
+    flex: 0 0 auto;
+    margin: .25rem 0 0;
+    accent-color: #2f7de0;
+}
+
+.comed-window-detail {
+    display: grid;
+    gap: .1rem;
+    min-width: 0;
+}
+
+.comed-window-rate {
+    font-variant-numeric: tabular-nums;
+}
+
+.comed-window-time {
+    font-size: .85rem;
+}

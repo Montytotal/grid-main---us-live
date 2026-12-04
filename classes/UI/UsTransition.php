@@ -11,7 +11,7 @@ class UsTransition {
           </h2>
           <h3>What does the latest generation mix show?</h3>
           <p>
-            The latest snapshot compares the EIA fuel categories with positive reported generation for that hour. A category such as biomass appears as a separate row only when it has a positive reported value; the &ldquo;Other sources&rdquo; note lists exactly which displayed rows are grouped there. In each time view, Lower 48 EIA-930 demand, net generation and net cross-border flow use aligned observations. Demand is approximately generation plus net cross-border flow.
+            Fuel mix shows the shares of reported generation from fossil fuels, renewables, nuclear and other sources. Renewables include solar, wind, hydroelectric and separately reported biomass. Geothermal is included in Other because it is combined with other sources in the dashboard data. In each time view, Lower 48 EIA-930 demand, net generation and net cross-border flow use aligned observations. Demand is approximately generation plus net cross-border flow.
           </p>
           <h3>How recent is the data?</h3>
           <p>
