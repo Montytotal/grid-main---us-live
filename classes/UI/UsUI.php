@@ -104,8 +104,12 @@ class UsUI {
           href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>"
           aria-label="USPowerData home"
         >
-          <span class="dashboard-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>USPower<span>Data</span></span>
+          <img
+            src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>uspowerdata-logo.png"
+            width="1774"
+            height="887"
+            alt="USPowerData"
+          >
         </a>
         <div class="dashboard-nav-links">
           <a href="#latest">Fuel mix</a>

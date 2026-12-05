@@ -74,6 +74,7 @@ class UsLatestSection {
         </div>
 
         <div class="dashboard-flow">
+<?php self::outputStorage($state); ?>
         <section id="transfers">
           <h3>Cross-border electricity flow</h3>
 <?php
@@ -87,8 +88,6 @@ class UsLatestSection {
     }
 ?>
         </section>
-
-<?php self::outputStorage($state); ?>
         </div>
       </section>
 <?php

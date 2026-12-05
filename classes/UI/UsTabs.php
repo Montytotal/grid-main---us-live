@@ -125,29 +125,27 @@ class UsTabs {
     $generationGap = $daily ? 32 * 86400 : max(3600, $averageSeconds);
 ?>
         <div id="<?= $id ?>" role="tabpanel" aria-labelledby="<?= $labelledBy ?>" tabindex="0"<?= $labelledBy === 'tab-day' ? '' : ' hidden' ?>>
-          <div class="us-history-balance">
-            <h3>Average grid balance</h3>
+          <div class="us-history-overview">
+<?php if ($hasGeneration) { ?>
+            <div class="us-history-pie">
+              <h3>Average generation mix</h3>
+<?php UsPieChart::output($sourceRows, $typeRows, $generation); ?>
+            </div>
+<?php } ?>
+            <div class="us-history-balance">
+              <h3>Average grid balance</h3>
 <?php UsEquation::output($state, $equation); ?>
 <?php
   if ($balanceSeries) {
     self::outputOperationCoverage($balanceSeries, $operationInterval, $seconds);
   }
 ?>
+            </div>
           </div>
-<?php if ($hasGeneration) { ?>
-          <div class="us-history-pie">
-<?php UsPieChart::output($sourceRows, $typeRows, $generation); ?>
-          </div>
-          <div class="us-history-sources">
-            <h3>Generation by type</h3>
-<?php self::outputRows($typeRows, $generation, $title . ' generation by type'); ?>
-            <h3>Generation by source</h3>
-<?php self::outputRows($sourceRows, $generation, $title . ' generation by source'); ?>
-          </div>
-<?php } ?>
+          <div class="us-history-plots">
 <?php if ($operationSeries) { ?>
-          <div class="us-history-demand">
-            <h3>Demand</h3>
+            <div class="us-history-demand">
+              <h3>Demand</h3>
 <?php
     UsGraph::outputField(
       $operationSeries,
@@ -163,10 +161,10 @@ class UsTabs {
       $operationGap
     );
 ?>
-          </div>
+            </div>
 <?php } ?>
-          <div class="us-history-generation">
-            <h3>Generation by fuel over time</h3>
+            <div class="us-history-generation">
+              <h3>Generation by fuel over time</h3>
 <?php
   if ($hasGeneration) {
     UsGraph::outputSources($graphSeries, 'GW', $timeStep, $timeFormat, 2, $generationDate, $generationGap);
@@ -175,10 +173,10 @@ class UsTabs {
     UsGraph::outputUnavailable('Generation history is unavailable for this period');
   }
 ?>
-          </div>
+            </div>
 <?php if ($operationSeries) { ?>
-          <div class="us-history-flow">
-            <h3>Net cross-border flow</h3>
+            <div class="us-history-flow">
+              <h3>Net cross-border flow</h3>
 <?php
     UsGraph::outputField(
       $operationSeries,
@@ -194,7 +192,20 @@ class UsTabs {
       $operationGap
     );
 ?>
-            <p class="transfer-coverage">Above zero indicates net imports. Below zero indicates net exports.</p>
+              <p class="transfer-coverage">Above zero indicates net imports. Below zero indicates net exports.</p>
+            </div>
+<?php } ?>
+          </div>
+<?php if ($hasGeneration) { ?>
+          <div class="us-history-sources">
+            <div>
+              <h3>Generation by type</h3>
+<?php self::outputRows($typeRows, $generation, $title . ' generation by type'); ?>
+            </div>
+            <div>
+              <h3>Generation by source</h3>
+<?php self::outputRows($sourceRows, $generation, $title . ' generation by source'); ?>
+            </div>
           </div>
 <?php } ?>
         </div>
