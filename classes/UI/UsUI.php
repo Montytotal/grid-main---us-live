@@ -2,6 +2,8 @@
 
 namespace KateMorley\Grid\UI;
 
+use KateMorley\Grid\Data\EiaCarbonIntensity;
+use KateMorley\Grid\Data\EiaResidentialPrice;
 use KateMorley\Grid\State\UsState;
 
 class UsUI {
@@ -19,8 +21,9 @@ class UsUI {
 
 ?>
 <!DOCTYPE html>
-<html lang="en-us">
+<html lang="en-US">
   <head>
+    <meta charset="utf-8">
     <title>USPowerData | U.S. Electricity Grid, Generation &amp; Demand Data</title>
     <meta
       name="description"
@@ -50,17 +53,12 @@ class UsUI {
       }
     </script>
 <?php } ?>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&display=swap"
-    >
     <link
       rel="stylesheet"
       href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>grid.css?<?= filemtime(__DIR__ . '/../../public/grid.css') ?>"
       type="text/css"
     >
+    <link rel="stylesheet" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>dashboard.css?<?= filemtime(__DIR__ . '/../../public/dashboard.css') ?>">
     <link rel="icon" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>favicon.png" type="image/png">
     <link rel="icon" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>favicon.svg?<?= floor(time() / 300) ?>" type="image/svg+xml">
     <script
@@ -97,70 +95,63 @@ class UsUI {
       gtag('config', 'G-DDT6043DWS');
     </script>
   </head>
-  <body class="us-grid">
+  <body class="us-grid us-dashboard">
+    <a class="dashboard-skip" href="#main-content">Skip to dashboard</a>
     <header aria-label="Site">
-      <nav class="us-dashboard-nav">
+      <nav class="dashboard-nav" aria-label="Primary">
         <a
-          class="us-brand"
+          class="dashboard-brand"
           href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>"
           aria-label="USPowerData home"
         >
-          <img
-            src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>uspowerdata-logo.png?<?= filemtime(__DIR__ . '/../../public/uspowerdata-logo.png') ?>"
-            width="1774"
-            height="887"
-            alt="USPowerData"
-          >
+          <span class="dashboard-brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>USPower<span>Data</span></span>
         </a>
-        <div class="us-dashboard-nav-left">
-          <a href="#status">Latest data</a>
-        </div>
-        <div class="us-dashboard-nav-right">
-          <a href="#history">History</a>
-          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>comed-hourly-pricing/">ComEd prices</a>
+        <div class="dashboard-nav-links">
+          <a href="#latest">Fuel mix</a>
+          <a href="#history">Trends</a>
+          <a href="#prices">Prices &amp; CO₂</a>
+          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>methodology/">Methodology</a>
         </div>
       </nav>
     </header>
     <div class="us-site-layout">
-      <main>
-      <h1>U.S. Electricity Grid and Power Data</h1>
-      <p>
-        Explore electricity demand, generation by fuel, and net cross-border flow for the U.S. Lower 48. Data comes from the U.S. Energy Information Administration (EIA) and typically arrives one to two days after the reporting hour.
-      </p>
+      <main id="main-content">
+        <div class="dashboard-intro">
+          <h1>U.S. electricity grid</h1>
+          <p>See how the Lower 48 generates and uses electricity. EIA grid readings typically arrive one to two days after the reporting hour.</p>
+        </div>
 
-      <div id="status" class="columns">
-        <section>
-          <h2>Latest observation times</h2>
+        <section id="status" aria-labelledby="dashboard-balance-heading">
+          <h2 id="dashboard-balance-heading">Latest grid balance</h2>
+<?php UsEquation::output($state); ?>
 <?php UsStatus::output($state); ?>
         </section>
-        <section>
-          <h2>Lower 48 grid balance</h2>
-<?php UsEquation::output($state); ?>
-          <p class="us-balance-note">EIA-930 reports these figures separately for the national balance hour. Preliminary figures can differ from the balance shown.</p>
-        </section>
-      </div>
 
 <?php UsAds::outputSlot('top'); ?>
 <?php UsLatestSection::output($state); ?>
 <?php UsTabs::output($state); ?>
+<?php self::outputPrices($state, $assetPath); ?>
 <?php UsGuides::output($assetPath); ?>
 <?php UsAds::outputSlot('mid'); ?>
-      <div class="columns">
+      <div class="columns dashboard-explainers">
 <?php UsTransition::output(); ?>
 <?php UsAbout::output($state); ?>
       </div>
 
       </main>
 
+<?php if (UsAds::hasSlot('left')) { ?>
       <aside class="us-ad-rail us-ad-rail-left" aria-label="Advertisement">
-        <span aria-hidden="true">Advertisement</span>
 <?php UsAds::outputSlot('left'); ?>
       </aside>
+<?php } ?>
 
+<?php if (UsAds::hasSlot('right')) { ?>
       <aside class="us-ad-rail us-ad-rail-right" aria-label="Advertisement">
-        <span aria-hidden="true">Advertisement</span>
 <?php UsAds::outputSlot('right'); ?>
       </aside>
+<?php } ?>
     </div>
 
     <footer id="us-footer">
@@ -185,6 +176,47 @@ class UsUI {
     </dialog>
   </body>
 </html>
+<?php
+  }
+
+  private static function outputPrices(UsState $state, string $assetPath): void {
+    $data = $state->latest['retail_price'] ?? null;
+    $carbon = $state->latest['carbon_intensity'] ?? null;
+    $path = htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8');
+?>
+        <section id="prices" aria-labelledby="dashboard-prices-heading">
+          <h2 id="dashboard-prices-heading" class="dashboard-section-title">Electricity prices and emissions</h2>
+          <div class="dashboard-price-grid">
+            <div class="dashboard-retail-price">
+              <h3>U.S. residential average</h3>
+<?php if ($data !== null) {
+      $month = new \DateTimeImmutable($data['period'] . '-01', new \DateTimeZone('UTC'));
+      $change = $data['year_change'];
+?>
+              <p class="dashboard-price-value"><?= number_format($data['price'], 2) ?><span>¢/kWh</span></p>
+              <p class="dashboard-price-period"><time datetime="<?= $month->format('Y-m') ?>"><?= $month->format('F Y') ?></time><?php if ($change !== null) { ?> · <?= abs($change) < 0.05 ? 'Flat' : sprintf('%+.1f%%', $change) ?> year over year<?php } ?></p>
+<?php } else { ?>
+              <p class="dashboard-price-period">The latest monthly figure is unavailable.</p>
+<?php } ?>
+              <p>EIA publishes a monthly average based on residential retail sales across the United States. <a href="<?= EiaResidentialPrice::SOURCE_URL ?>">See the EIA price table</a>.</p>
+            </div>
+            <div id="carbon-intensity" class="dashboard-carbon-intensity">
+              <h3>U.S. grid carbon intensity</h3>
+<?php if ($carbon !== null) { ?>
+              <p class="dashboard-price-value"><?= number_format($carbon['grams_per_kwh']) ?><span>g CO₂/kWh</span></p>
+              <p class="dashboard-price-period"><time datetime="<?= $carbon['year'] ?>"><?= $carbon['year'] ?></time> annual generation average</p>
+<?php } else { ?>
+              <p class="dashboard-price-period">The latest annual figure is unavailable.</p>
+<?php } ?>
+              <p>EIA estimates the average CO₂ emitted per unit of electricity generated nationwide. <a href="<?= EiaCarbonIntensity::SOURCE_URL ?>">See the EIA emissions data</a>.</p>
+            </div>
+            <div class="dashboard-comed-link">
+              <h3>ComEd Hourly Pricing</h3>
+              <p>Compare hours for EV charging or appliances using ComEd’s hourly prices in northern Illinois.</p>
+              <a class="dashboard-button" href="<?= $path ?>comed-hourly-pricing/">Open the ComEd planner</a>
+            </div>
+          </div>
+        </section>
 <?php
   }
 }

@@ -47,7 +47,7 @@ class UsTabs {
     $historicalHistory = self::getHistoricalHistory($state);
 ?>
       <section id="history" aria-labelledby="history-heading">
-        <h2 id="history-heading" class="visually-hidden">US electricity data by time period</h2>
+        <h2 id="history-heading" class="dashboard-section-title">Electricity history</h2>
         <div role="tablist" aria-label="Select a time period">
           <button type="button" id="tab-day" role="tab" aria-label="Past day" aria-controls="tab-panel-day" aria-selected="true" data-period="past-day" tabindex="0"><span>Past </span>day</button>
           <button type="button" id="tab-week" role="tab" aria-label="Past week" aria-controls="tab-panel-week" aria-selected="false" data-period="past-week" tabindex="-1"><span>Past </span>week</button>
@@ -55,7 +55,7 @@ class UsTabs {
           <button type="button" id="tab-all" role="tab" aria-label="All time" aria-controls="tab-panel-all" aria-selected="false" data-period="all-time" tabindex="-1">All<span> time</span></button>
         </div>
         <p class="history-lede">
-          Each range ends at the latest observation available in its feed. Demand and net flow use EIA-930 operating data. The longer generation views use monthly EIA-923 data, which follows a separate publication schedule.
+          Ranges end at the latest usable observation in each feed. The year and all-time fuel mix use monthly data and can end earlier than the operating data.
         </p>
 <?php
 
@@ -103,121 +103,100 @@ class UsTabs {
     $hasGeneration = $generationSeries && $generation > 0;
     $sourceRows = self::getSourceRows($generationMap);
     $typeRows = UsLatestView::typeRows($generationMap);
-    $showOperations = $operationSource !== '';
     $operationHistory = self::getOperationHistory($state, $operationSource);
     $balanceHistory = self::completeSeries(
       $operationHistory,
       ['demand', 'generation', 'net_imports']
     );
     $balanceSeries = self::periodSeries($balanceHistory, $seconds);
-    $hasDemandCoverage = $showOperations
-      && self::hasPeriodCoverage($balanceSeries, $seconds, $operationInterval);
-    $hasFlowCoverage = $showOperations
-      && self::hasPeriodCoverage($balanceSeries, $seconds, $operationInterval);
-    $hasBalanceCoverage = $showOperations
-      && self::hasPeriodCoverage($balanceSeries, $seconds, $operationInterval);
-    $equation = $hasBalanceCoverage
-      ? self::averageBalanceSummary($balanceSeries)
-      : [];
+    $equation = self::averageBalanceSummary($balanceSeries);
     $graphSeries = self::averageFuelSeries(
       $generationSeries,
       $averageSeconds
     );
-    $demandGraphSeries = self::averageOperationSeries(
+    $operationSeries = self::averageOperationSeries(
       $balanceSeries,
       $operationAverageSeconds
     );
-    $flowGraphSeries = self::averageOperationSeries(
-      $balanceSeries,
-      $operationAverageSeconds
-    );
+    $daily = $operationSource === 'daily';
+    $operationDate = $daily ? 'j M Y' : 'j M Y, g:ia';
+    $generationDate = $daily ? 'M Y' : 'j M Y, g:ia';
+    $operationGap = max($operationInterval, $operationAverageSeconds);
+    $generationGap = $daily ? 32 * 86400 : max(3600, $averageSeconds);
 ?>
-        <div id="<?= $id ?>" role="tabpanel" aria-labelledby="<?= $labelledBy ?>" tabindex="0">
+        <div id="<?= $id ?>" role="tabpanel" aria-labelledby="<?= $labelledBy ?>" tabindex="0"<?= $labelledBy === 'tab-day' ? '' : ' hidden' ?>>
           <div class="us-history-balance">
             <h3>Average grid balance</h3>
 <?php UsEquation::output($state, $equation); ?>
 <?php
-  if ($hasBalanceCoverage && $operationSource === 'daily') {
-    self::outputOperationCoverage($balanceSeries, $operationInterval);
+  if ($balanceSeries) {
+    self::outputOperationCoverage($balanceSeries, $operationInterval, $seconds);
   }
 ?>
           </div>
+<?php if ($hasGeneration) { ?>
           <div class="us-history-pie">
-<?php
-  if ($hasGeneration) {
-    UsPieChart::output($sourceRows, $typeRows, $generation);
-  } else {
-    UsGraph::outputUnavailable('Generation history is unavailable for this period');
-  }
-?>
+<?php UsPieChart::output($sourceRows, $typeRows, $generation); ?>
           </div>
           <div class="us-history-sources">
-<?php if ($hasGeneration) { ?>
             <h3>Generation by type</h3>
 <?php self::outputRows($typeRows, $generation, $title . ' generation by type'); ?>
             <h3>Generation by source</h3>
 <?php self::outputRows($sourceRows, $generation, $title . ' generation by source'); ?>
-<?php } else { ?>
-<?php UsGraph::outputUnavailable('Generation history is unavailable for this period'); ?>
-<?php } ?>
           </div>
+<?php } ?>
+<?php if ($operationSeries) { ?>
           <div class="us-history-demand">
             <h3>Demand</h3>
 <?php
-  if ($hasDemandCoverage && self::hasField($demandGraphSeries, 'demand')) {
     UsGraph::outputField(
-      $demandGraphSeries,
+      $operationSeries,
       'demand',
       'demand',
       'GW',
       $timeStep,
       $timeFormat,
-      1
+      1,
+      false,
+      'Electricity demand',
+      $operationDate,
+      $operationGap
     );
-  } else {
-    UsGraph::outputUnavailable(
-      $showOperations
-        ? 'EIA-930 demand history is temporarily incomplete for this period.'
-        : 'US demand history is not available for this period.'
-    );
-  }
 ?>
           </div>
+<?php } ?>
           <div class="us-history-generation">
-            <h3>Generation</h3>
+            <h3>Generation by fuel over time</h3>
 <?php
   if ($hasGeneration) {
-    UsGraph::outputSources($graphSeries, 'GW', $timeStep, $timeFormat, 2);
-    self::outputGenerationCoverage($generationSeries, $operationSource === 'daily');
+    UsGraph::outputSources($graphSeries, 'GW', $timeStep, $timeFormat, 2, $generationDate, $generationGap);
+    self::outputGenerationCoverage($generationSeries, $daily);
   } else {
     UsGraph::outputUnavailable('Generation history is unavailable for this period');
   }
 ?>
           </div>
+<?php if ($operationSeries) { ?>
           <div class="us-history-flow">
             <h3>Net cross-border flow</h3>
 <?php
-  if ($hasFlowCoverage && self::hasField($flowGraphSeries, 'net_imports')) {
     UsGraph::outputField(
-      $flowGraphSeries,
+      $operationSeries,
       'net_imports',
       'transfers',
       'GW',
       $timeStep,
       $timeFormat,
       1,
-      true
+      true,
+      'Net cross-border flow',
+      $operationDate,
+      $operationGap
     );
-    self::outputFlowCoverage($balanceSeries, $operationInterval);
-  } else {
-    UsGraph::outputUnavailable(
-      $showOperations
-        ? 'EIA-930 cross-border flow is temporarily incomplete for this period.'
-        : 'Cross-border history is not available for this range.'
-    );
-  }
 ?>
+            <p class="transfer-coverage">Above zero indicates net imports. Below zero indicates net exports.</p>
           </div>
+<?php } ?>
         </div>
 <?php
   }
@@ -282,13 +261,6 @@ class UsTabs {
     return $history;
   }
 
-  private static function fieldSeries(array $history, string $field): array {
-    return array_values(array_filter(
-      $history,
-      static fn ($point) => isset($point['timestamp'], $point[$field])
-    ));
-  }
-
   private static function completeSeries(array $history, array $fields): array {
     return array_values(array_filter(
       $history,
@@ -306,53 +278,6 @@ class UsTabs {
         return true;
       }
     ));
-  }
-
-  private static function hasPeriodCoverage(
-    array $series,
-    ?int  $seconds,
-    int   $interval
-  ): bool {
-    if (count($series) < 2 || $interval <= 0) {
-      return false;
-    }
-
-    $timestamps = array_values(array_unique(array_map(
-      static fn ($point) => (int)$point['timestamp'],
-      $series
-    )));
-
-    sort($timestamps);
-    $span = max($timestamps) - min($timestamps);
-
-    if (
-      $seconds !== null
-      && $span < max(0, $seconds - (2 * $interval))
-    ) {
-      return false;
-    }
-
-    if ($seconds === null && $span < 31536000) {
-      return false;
-    }
-
-    $coverageSpan = $seconds ?? $span;
-    $expectedSamples = max(2, (int)floor($coverageSpan / $interval) + 1);
-    $minimumSamples = max(2, (int)floor($expectedSamples * 0.75));
-
-    if (count($timestamps) < $minimumSamples) {
-      return false;
-    }
-
-    if ($interval < 86400) {
-      for ($index = 1; $index < count($timestamps); $index ++) {
-        if ($timestamps[$index] - $timestamps[$index - 1] > 4 * $interval) {
-          return false;
-        }
-      }
-    }
-
-    return true;
   }
 
   private static function averageBalanceSummary(array $series): array {
@@ -387,39 +312,16 @@ class UsTabs {
 
   private static function outputOperationCoverage(
     array $series,
-    int   $interval
+    int   $interval,
+    ?int  $seconds
   ): void {
-    $coverage = self::coverage($series, $interval);
-
-    if (!$coverage) {
-      return;
-    }
+    $coverage = self::coverage($series, $interval, $seconds);
+    $daily = $interval >= 86400;
+    $format = $daily ? 'j M Y' : 'j M Y, g:ia';
 ?>
             <p class="operation-coverage">
-              EIA-930 operational averages use <?= number_format($coverage['reported']) ?> of <?= number_format($coverage['expected']) ?> calendar days (<?= number_format($coverage['percentage'], 1) ?>%) from <?= gmdate('j M Y', $coverage['first']) ?>&ndash;<?= gmdate('j M Y', $coverage['last']) ?>. Missing days are omitted.
-            </p>
-<?php
-  }
-
-  private static function outputFlowCoverage(
-    array $series,
-    int   $interval
-  ): void {
-    if (!$series) {
-      return;
-    }
-
-    $first = (int)$series[0]['timestamp'];
-    $last = (int)$series[count($series) - 1]['timestamp'];
-?>
-            <p class="transfer-coverage">
-<?php if ($interval >= 86400) { ?>
-              Daily EIA-930 coverage: <?= gmdate('j M Y', $first) ?>&ndash;<?= gmdate('j M Y', $last) ?>.
-              Above zero shows net imports; below zero shows net exports. Missing reporting days are omitted.
-<?php } else { ?>
-              Coverage: <?= gmdate('j M Y, g:ia', $first) ?>&ndash;<?= gmdate('j M Y, g:ia', $last) ?> UTC.
-              Above zero shows net imports; below zero shows net exports. Missing reporting hours are omitted.
-<?php } ?>
+              EIA-930 coverage: <?= number_format($coverage['reported']) ?> of <?= number_format($coverage['expected']) ?> <?= $daily ? 'days' : 'hours' ?>.
+              <?= gmdate($format, $coverage['first']) ?>&ndash;<?= gmdate($format, $coverage['last']) ?><?= $daily ? '' : ' UTC' ?>.
             </p>
 <?php
   }
@@ -438,11 +340,7 @@ class UsTabs {
 <?php
   }
 
-  private static function coverage(array $series, int $interval): array {
-    if (!$series || $interval <= 0) {
-      return [];
-    }
-
+  private static function coverage(array $series, int $interval, ?int $seconds): array {
     $timestamps = array_values(array_unique(array_map(
       static fn ($point) => (int)$point['timestamp'],
       $series
@@ -451,15 +349,15 @@ class UsTabs {
 
     $first = min($timestamps);
     $last = max($timestamps);
-    $expected = max(1, (int)floor(($last - $first) / $interval) + 1);
-    $reported = count($timestamps);
+    $expected = $seconds === null
+      ? (int)floor(($last - $first) / $interval) + 1
+      : (int)floor($seconds / $interval);
 
     return [
-      'first' => $first,
+      'first' => $last - ($expected - 1) * $interval,
       'last' => $last,
       'expected' => $expected,
-      'reported' => $reported,
-      'percentage' => min(100, 100 * $reported / $expected),
+      'reported' => count($timestamps),
     ];
   }
 
@@ -503,16 +401,6 @@ class UsTabs {
     return $historicalSeries;
   }
 
-  private static function hasField(array $series, string $field): bool {
-    foreach ($series as $point) {
-      if (isset($point[$field])) {
-        return true;
-      }
-    }
-
-    return false;
-  }
-
   private static function averageFuelSeries(array $series, int $seconds): array {
     if ($seconds <= 0 || count($series) < 2) {
       return $series;
@@ -532,6 +420,7 @@ class UsTabs {
       if (!isset($buckets[$bucket])) {
         $buckets[$bucket] = [
           'timestamp' => $bucket,
+          'first_timestamp' => $timestamp,
           'generation' => self::emptyGeneration(),
           'count' => 0,
         ];
@@ -544,6 +433,7 @@ class UsTabs {
         );
       }
 
+      $buckets[$bucket]['last_timestamp'] = $timestamp;
       $buckets[$bucket]['count'] ++;
     }
 
@@ -595,12 +485,14 @@ class UsTabs {
 
       if (!isset($buckets[$bucket])) {
         $buckets[$bucket] = [
-          'timestamp' => $timestamp,
+          'timestamp' => $bucket,
+          'first_timestamp' => $timestamp,
           'sums' => [],
           'counts' => [],
         ];
       }
 
+      $buckets[$bucket]['last_timestamp'] = $timestamp;
       foreach ($fields as $field) {
         if (!isset($point[$field])) {
           continue;
@@ -619,13 +511,17 @@ class UsTabs {
     $averages = [];
 
     foreach ($buckets as $bucket) {
-      $point = ['timestamp' => (int)$bucket['timestamp']];
+      $point = [
+        'timestamp' => (int)$bucket['timestamp'],
+        'first_timestamp' => (int)$bucket['first_timestamp'],
+        'last_timestamp' => (int)$bucket['last_timestamp'],
+      ];
 
       foreach ($bucket['sums'] as $field => $sum) {
         $point[$field] = $sum / max(1, (int)$bucket['counts'][$field]);
       }
 
-      if (count($point) > 1) {
+      if ($bucket['sums']) {
         $averages[] = $point;
       }
     }
@@ -645,7 +541,7 @@ class UsTabs {
     $cutoff = $latest - $seconds;
     $series = array_values(array_filter(
       $history,
-      static fn ($point) => (int)$point['timestamp'] >= $cutoff
+      static fn ($point) => (int)$point['timestamp'] > $cutoff
     ));
 
     return $series ?: $history;
@@ -722,6 +618,8 @@ class UsTabs {
 ?>
             <table class="sources">
               <caption class="visually-hidden"><?= htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') ?></caption>
+              <thead><tr><td></td><th scope="col">Source</th><th scope="col">GW</th><th scope="col">Share</th></tr></thead>
+              <tbody>
 <?php
 
     foreach ($rows as $row) {
@@ -737,6 +635,7 @@ class UsTabs {
     }
 
 ?>
+              </tbody>
             </table>
 <?php
   }

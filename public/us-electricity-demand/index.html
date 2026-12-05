@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
+    <meta charset="utf-8">
     <title>US Electricity Demand Data Explained | USPowerData</title>
     <meta name="description" content="Learn how USPowerData presents EIA-930 Lower 48 electricity demand, aligns it with generation and net flow, and handles units and missing data.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,15 +10,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site"><nav><a class="us-brand" href="../" aria-label="USPowerData home"><img src="../uspowerdata-logo.png" width="1774" height="887" alt="USPowerData"></a><div><a href="../#latest">Latest balance</a><a href="../#history">Demand history</a></div></nav></header>
+    <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img src="../uspowerdata-logo.png" width="1774" height="887" alt="USPowerData"></a><div><a href="../#latest">Latest balance</a><a href="../#history">Demand history</a></div></nav></header>
     <main>
       <h1>US Electricity Demand Data Explained</h1>
       <p class="privacy-updated">Reviewed: 15 July 2026</p>
       <p>USPowerData uses the EIA-930 US48 demand series to show the reported electricity requirement of the Lower 48 system at national reporting scale. It is a system-data measure, not an estimate of a particular customer’s use or bill.</p>
 
       <section>
-        <h2>Demand views at a glance</h2>
-        <div class="table-scroll">
+        <h2 id="source-table-heading">Demand views at a glance</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="source-table-heading">
           <table class="data-summary-table">
             <thead><tr><th scope="col">View</th><th scope="col">Source resolution</th><th scope="col">Displayed unit</th><th scope="col">Coverage rule</th></tr></thead>
             <tbody>

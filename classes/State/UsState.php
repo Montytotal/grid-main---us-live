@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace KateMorley\Grid\State;
 
+use KateMorley\Grid\Data\EiaCarbonIntensity;
 use KateMorley\Grid\Data\EiaHistoricalGeneration;
 use KateMorley\Grid\Data\EiaHistoricalOperations;
+use KateMorley\Grid\Data\EiaResidentialPrice;
 use KateMorley\Grid\Data\UsLatestGeneration;
 use KateMorley\Grid\Data\UsLatestOperations;
 use KateMorley\Grid\Data\UsStateMap;
@@ -64,13 +66,13 @@ class UsState
             ];
         }
 
+        $latest['retail_price'] = EiaResidentialPrice::fetch();
+        $latest['carbon_intensity'] = EiaCarbonIntensity::fetch();
+
         $map = UsStateMap::build($latest);
         $view = UsLatestView::build($latest, $map);
 
         $datum = new Datum($map, true);
-
-        // Override the UK type grouping with the US one
-    
 
         return new self($latest, $map, $view, $datum);
     }

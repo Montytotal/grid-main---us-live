@@ -31,44 +31,51 @@ class UsLatestSection {
       ));
     }
 ?>
-      <div id="latest">
-        <section id="generation">
-          <h2>Latest reported fuel mix</h2>
-          <div class="pie-chart-container">
+      <section id="latest" aria-labelledby="latest-title">
+        <h2 id="latest-title" class="dashboard-section-title">Electricity generation mix</h2>
+        <div class="dashboard-mix">
+        <section id="generation" aria-labelledby="generation-title">
+          <h3 id="generation-title">Latest reported fuel mix</h3>
 <?php if ($generation > 0) { ?>
+          <div class="pie-chart-container">
             <?php UsPieChart::output($sourceRows, $typeRows, $generation); ?>
-<?php } else { ?>
-            <p>Generation by fuel is unavailable.</p>
-<?php } ?>
           </div>
           <div class="generation-notes">
-            <p>The total and percentages come from the displayed fuel categories at the generation-by-fuel observation time. The grid balance above uses a separate EIA net generation series.</p>
-            <p>Other includes geothermal, EIA&rsquo;s Other category and unmapped fuel types. Fuel rows appear when the source reports a positive value.</p>
+            <p>Shares use the sum of these reported fuel categories. The grid balance uses a separate EIA series.</p>
           </div>
+<?php } else { ?>
+          <p>Generation by fuel is unavailable.</p>
+<?php } ?>
         </section>
 
+<?php if ($generation > 0) { ?>
+        <div class="dashboard-fuels">
         <section id="fossils">
-          <h2>Fossil fuels<?= self::formatShare($typeRows, 'fossils', $generation) ?></h2>
+          <h3>Fossil fuels<?= self::formatShare($typeRows, 'fossils', $generation) ?></h3>
 <?php self::outputRows(self::getRowsByClasses($sourceRows, ['coal', 'gas', 'oil']), $generation, 'Fossil fuel generation'); ?>
         </section>
 
         <section id="renewables">
-          <h2>Renewables<?= self::formatShare($typeRows, 'renewables', $generation) ?></h2>
+          <h3>Renewables<?= self::formatShare($typeRows, 'renewables', $generation) ?></h3>
 <?php self::outputRows(self::getRowsByClasses($sourceRows, ['solar', 'wind', 'hydro', 'biomass']), $generation, 'Renewable electricity generation'); ?>
         </section>
 
         <section id="nuclear">
-          <h2>Nuclear<?= self::formatShare($typeRows, 'nuclear', $generation) ?></h2>
+          <h3>Nuclear<?= self::formatShare($typeRows, 'nuclear', $generation) ?></h3>
 <?php self::outputRows(self::getRowsByClasses($sourceRows, ['nuclear']), $generation, 'Nuclear electricity generation'); ?>
         </section>
 
         <section id="others">
-          <h2>Other sources<?= self::formatShare($typeRows, 'others', $generation) ?></h2>
+          <h3>Other sources<?= self::formatShare($typeRows, 'others', $generation) ?></h3>
 <?php self::outputRows(self::getRowsByClasses($sourceRows, ['others']), $generation, 'Other electricity generation sources'); ?>
         </section>
+        </div>
+<?php } ?>
+        </div>
 
+        <div class="dashboard-flow">
         <section id="transfers">
-          <h2>US48 net flow and country reports</h2>
+          <h3>Cross-border electricity flow</h3>
 <?php
     $transferData = self::getTransferData($state);
 
@@ -81,7 +88,41 @@ class UsLatestSection {
 ?>
         </section>
 
-      </div>
+<?php self::outputStorage($state); ?>
+        </div>
+      </section>
+<?php
+  }
+
+  private static function outputStorage(UsState $state): void {
+    $value = $state->latest['battery_storage'] ?? null;
+    $timestamp = UsStatus::timestamp((string)($state->latest['time'] ?? ''));
+    $readings = [];
+
+    foreach ($state->latest['history'] ?? [] as $point) {
+      $hour = (int)($point['timestamp'] ?? 0);
+      $reading = $point['battery_storage'] ?? null;
+
+      if ($hour > $timestamp - 86400 && $hour <= $timestamp && is_numeric($reading)) {
+        $readings[$hour] = (float)$reading;
+      }
+    }
+?>
+        <section id="storage">
+          <h3>Battery storage</h3>
+<?php if (is_numeric($value) && $timestamp > 0) { ?>
+          <p class="us-storage-reading"><?= $value > 0 ? '+' : '' ?><?= Value::formatPower((float)$value) ?> <abbr>GW</abbr></p>
+          <p class="us-storage-note"><?= $value > 0 ? 'Net discharging' : ($value < 0 ? 'Net charging' : 'No net battery flow') ?> at <?= UsStatus::time($timestamp) ?>.</p>
+<?php } else { ?>
+          <p class="us-storage-note">EIA has no battery reading for this fuel-mix hour.</p>
+<?php } ?>
+          <p class="us-storage-note">EIA-930 battery flow, shown separately from generation by fuel.</p>
+<?php if (count($readings) >= 18) { ?>
+          <p class="us-storage-note">
+            EIA reported <?= count($readings) ?> of the last 24 hours. Peak charging was <?= Value::formatPower(max(0.0, -min($readings))) ?> GW and peak discharging was <?= Value::formatPower(max(0.0, max($readings))) ?> GW.
+          </p>
+<?php } ?>
+        </section>
 <?php
   }
 
@@ -175,6 +216,8 @@ class UsLatestSection {
 ?>
           <table class="sources">
             <caption class="visually-hidden"><?= htmlspecialchars($caption, ENT_QUOTES, 'UTF-8') ?></caption>
+            <thead><tr><td></td><th scope="col">Source</th><th scope="col">GW</th><th scope="col">Share</th></tr></thead>
+            <tbody>
 <?php
 
     foreach ($rows as $row) {
@@ -191,6 +234,7 @@ class UsLatestSection {
     }
 
 ?>
+            </tbody>
           </table>
 <?php
   }
@@ -250,6 +294,8 @@ class UsLatestSection {
 ?>
           <table class="sources transfer-table">
             <caption class="visually-hidden">Timestamp-aligned US48 net flow and reported country components</caption>
+            <thead><tr><td></td><th scope="col">Report</th><th scope="col">GW</th><th scope="col">Direction</th></tr></thead>
+            <tbody>
 <?php
 
     foreach ($rows as $row) {
@@ -271,6 +317,7 @@ class UsLatestSection {
     }
 
 ?>
+            </tbody>
           </table>
 <?php
   }

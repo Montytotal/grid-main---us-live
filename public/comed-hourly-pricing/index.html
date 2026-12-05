@@ -28,12 +28,8 @@
       <div class="comed-hero">
         <div>
           <p class="section-kicker">Northern Illinois</p>
-          <h1>ComEd hourly pricing</h1>
-          <p>Find the lowest-priced hours to charge your EV or run an appliance. Enter hourly prices and choose how long you need to run it.</p>
-        </div>
-        <div class="comed-hero-links">
-          <a class="comed-button comed-primary" href="https://hourlypricing.comed.com/live-prices/">Check current prices on ComEd</a>
-          <a class="comed-button" href="https://hourlypricing.comed.com/live-prices/day-ahead-prices/">Check day-ahead prices</a>
+          <h1>ComEd hourly price planner</h1>
+          <p>Find the cheapest consecutive hours to charge your EV or run an appliance using the hourly prices you paste from ComEd.</p>
         </div>
       </div>
 
@@ -43,23 +39,32 @@
         </noscript>
         <div class="comed-tool-grid">
           <section class="comed-input-panel" aria-labelledby="comed-input-heading">
-            <h2 id="comed-input-heading">Enter hourly prices</h2>
-            <p>Copy hour endings and prices in cents per kWh from <a href="https://hourlypricing.comed.com/pricing-table-tomorrow/">ComEd’s day-ahead table</a> to plan ahead. Use the <a href="https://hourlypricing.comed.com/pricing-table/">real-time table</a> to chart past prices.</p>
+            <h2 id="comed-input-heading">Paste ComEd prices</h2>
+            <p>Open a ComEd price table, select the hourly rows, and paste them here. The headers can come along.</p>
+            <div class="comed-source-links">
+              <a href="https://hourlypricing.comed.com/pricing-table-tomorrow/" target="_blank" rel="noopener" data-comed-source-day="1">Tomorrow’s prices<span class="comed-visually-hidden"> (opens in a new tab)</span></a>
+              <a href="https://hourlypricing.comed.com/pricing-table-today/" target="_blank" rel="noopener" data-comed-source-day="0">Today’s prices<span class="comed-visually-hidden"> (opens in a new tab)</span></a>
+            </div>
             <form id="comed-prices-form">
-              <label for="comed-price-date">Date <span>(optional)</span></label>
+              <label for="comed-price-date">Table date</label>
               <input id="comed-price-date" type="date" aria-describedby="comed-price-date-help">
-              <p class="comed-help" id="comed-price-date-help">Match the date to the source table when your rows contain times only.</p>
+              <p class="comed-help" id="comed-price-date-help">Use the date shown above the ComEd table. You can skip this if the date is in what you paste.</p>
               <label for="comed-prices-input">Hour ending and price</label>
               <textarea id="comed-prices-input" rows="6" spellcheck="false" autocomplete="off" aria-describedby="comed-input-help" placeholder="01:00, 2.6&#10;02:00, 1.8&#10;03:00, 2.1"></textarea>
-              <p class="comed-help" id="comed-input-help">Enter one row per hour in Central Time. A price for hour ending 02:00 applies from 01:00 to 02:00.</p>
+              <p class="comed-help" id="comed-input-help">For manual entry, use one hour ending and its price in cents per kWh per line. An hour ending at 2 a.m. starts at 1 a.m.</p>
               <details class="comed-input-formats">
-                <summary>Input formats and midnight</summary>
-                <p>Separate each hour and price with a comma or tab. Use <code>01:00, 2.6</code> with the date field or <code>2026-12-03 01:00, 2.6</code> to set both in the row. Use <code>24:00</code> for midnight at the end of the date you selected.</p>
-                <p>If the fall clock change repeats an hour, supply the exact offset in each row, such as <code>2026-11-01T01:00-05:00, 2.6</code> and <code>2026-11-01T01:00-06:00, 3.1</code>.</p>
+                <summary>Price column and input formats</summary>
+                <label for="comed-price-kind">Which prices to use if both columns are included</label>
+                <select id="comed-price-kind">
+                  <option value="day-ahead">Day-ahead estimates</option>
+                  <option value="real-time">Real-time history</option>
+                </select>
+                <p>Separate the hour and price with a comma or tab. Use <code>01:00, 2.6</code> with the date field, or add the date in the row as <code>2026-12-03 01:00, 2.6</code>. ComEd’s first row, 12:00 a.m., ends at the start of the table date. Use <code>24:00</code> to enter midnight at the end of the date.</p>
+                <p>The planner skips copied prices for an ambiguous hour during the fall clock change. If you know the offsets, enter the two hour endings as <code>2026-11-01T01:00-05:00</code> and <code>2026-11-01T01:00-06:00</code>.</p>
               </details>
               <div class="comed-actions">
                 <button class="comed-button comed-primary" type="submit">Compare prices</button>
-                <button class="comed-button" id="comed-load-example" type="button">Try an example</button>
+                <button class="comed-button" id="comed-load-example" type="button">Show example</button>
                 <button class="comed-button comed-text-button" id="comed-clear" type="button">Clear</button>
               </div>
               <p id="comed-prices-status" class="comed-status" role="status" aria-live="polite"></p>
@@ -67,13 +72,8 @@
           </section>
 
           <div class="comed-results">
-            <section class="comed-chart-panel" aria-labelledby="comed-chart-heading">
-              <h2 id="comed-chart-heading">Hourly electricity prices</h2>
-              <p id="comed-chart-status" class="comed-status" role="status" aria-live="polite">Enter prices to see the hourly chart.</p>
-              <div id="comed-chart"></div>
-            </section>
             <section class="comed-planner-panel" aria-labelledby="comed-planner-heading">
-              <h2 id="comed-planner-heading">Cheapest window</h2>
+              <h2 id="comed-planner-heading" tabindex="-1">Cheapest window</h2>
               <div class="comed-planner-controls">
                 <div>
                   <label for="comed-window-hours">Run time</label>
@@ -87,11 +87,11 @@
                   </select>
                 </div>
                 <div>
-                  <label for="comed-ready-by">Ready by in Central Time <span>(optional)</span></label>
+                  <label for="comed-ready-by">Ready by, Central time <span>(optional)</span></label>
                   <input id="comed-ready-by" type="datetime-local">
                 </div>
               </div>
-              <p id="comed-schedule-status" class="comed-status" role="status" aria-live="polite">Add enough consecutive hours for the run time you select.</p>
+              <p id="comed-schedule-status" class="comed-status" role="status" aria-live="polite">Paste day-ahead prices to find upcoming windows.</p>
               <div id="comed-schedule"></div>
               <div class="comed-actions">
                 <button class="comed-button" id="comed-calendar" type="button" disabled>Download calendar reminder</button>
@@ -99,6 +99,11 @@
               </div>
               <p id="comed-calendar-status" class="comed-status" role="status" aria-live="polite"></p>
               <p class="comed-help">Open the downloaded file in your calendar. Check the price again before your scheduled start.</p>
+            </section>
+            <section class="comed-chart-panel" aria-labelledby="comed-chart-heading">
+              <h2 id="comed-chart-heading" tabindex="-1">Hourly electricity prices</h2>
+              <p id="comed-chart-status" class="comed-status" role="status" aria-live="polite">Paste prices to see the hourly chart.</p>
+              <div id="comed-chart"></div>
             </section>
           </div>
         </div>
@@ -109,6 +114,7 @@
           <h2 id="comed-hourly-heading">How ComEd hourly pricing works</h2>
           <p>ComEd bills Hourly Pricing participants for electricity supply based on the average of twelve five-minute market prices in each completed hour. The current-hour average can change until the hour ends. ComEd’s day-ahead table usually updates around 4:30 p.m. Central Time. Bills use the real-time hourly price.</p>
           <p>Delivery charges, capacity, taxes, and other line items are separate. A negative hourly supply price can reduce the supply portion of your bill. <a href="https://hourlypricing.comed.com/faqs/">ComEd billing and program FAQ</a></p>
+          <p><a href="https://hourlypricing.comed.com/live-prices/">Current ComEd prices</a> · <a href="https://hourlypricing.comed.com/pricing-table/">Historical prices</a></p>
         </section>
         <section aria-labelledby="comed-carbon-heading">
           <h2 id="comed-carbon-heading">Grid emissions during your window</h2>

@@ -15,6 +15,10 @@
         timeZone, weekday: "short", hour: "numeric", minute: "2-digit"
     });
     const displayPrice = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
+    const monthName = new Intl.DateTimeFormat("en-US", { month: "long", timeZone: "UTC" });
+    const months = Array.from({ length: 12 }, (_, month) => monthName.format(Date.UTC(2026, month, 1)).toLowerCase());
+    const priceValue = /^([-+−]?(?:\d+(?:\.\d+)?|\.\d+))\s*(?:¢|cents?)?(?:\s*(?:\/\s*kWh|per\s+kWh))?$/i;
+    const missingPrice = /^(?:n\/?a|unavailable|[-–—])?$/i;
 
     function localStamp(timestamp) {
         const parts = Object.fromEntries(wallTime.formatToParts(timestamp).map(({ type, value }) => [type, value]));
@@ -62,27 +66,90 @@
         return possibleHours[0];
     }
 
-    function readPrices(text, selectedDate) {
+    function tableDate(row) {
+        const parts = row.match(/hourly prices for\s+([a-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,\s*(\d{4})/i);
+        if (!parts) return null;
+        const [, month, day, year] = parts;
+        const number = months.indexOf(month.toLowerCase()) + 1;
+        if (!number) return null;
+        return `${year}-${String(number).padStart(2, "0")}-${day.padStart(2, "0")}`;
+    }
+
+    function splitHourlyRow(row) {
+        let cells = row.split(/\t|\s*[,|]\s*/).map(cell => cell.trim());
+        if (cells.length > 1) return cells;
+        cells = row.split(/ {2,}/);
+        if (cells.length > 1) return cells;
+        const pair = row.match(/^(.+?)\s+([-+−]?(?:\d+(?:\.\d+)?|\.\d+)\s*(?:¢|cents?)?(?:\s*(?:\/\s*kWh|per\s+kWh))?|n\/?a|[-–—])$/i);
+        return pair ? pair.slice(1) : [row];
+    }
+
+    function readPrices(text, selectedDate, preferredKind) {
         const prices = new Map();
+        const kinds = new Set();
+        const detectedDates = new Set();
+        let date = selectedDate;
+        let sourceKind = null;
+        let missing = 0;
+        let repeated = 0;
         text.split(/\r?\n/).forEach((line, index) => {
             const row = line.trim();
-            if (!row || /^(?:time\s*\(hour ending\)|price for the hour ending|hour ending|date\s+time)\s*[,\t ]+.*price/i.test(row)) return;
+            if (!row) return;
+            const printedDate = tableDate(row);
+            if (printedDate) {
+                detectedDates.add(printedDate);
+                date = printedDate;
+                return;
+            }
+            if (/^(?:time\s*\(hour ending\)|price for the hour ending|hour ending|date\s+time)[,|\t ]+.*price/i.test(row)) {
+                const dayAhead = /day[- ]ahead/i.test(row);
+                const realTime = /real[- ]time|price for the hour ending/i.test(row);
+                sourceKind = dayAhead && realTime ? "both" : realTime ? "real-time" : dayAhead ? "day-ahead" : null;
+                return;
+            }
+            if (/^(?:all times are central time|the kwh prices above|day-ahead hourly prices become available)/i.test(row)) return;
+
             try {
-                const values = row.match(/^(.+?)(?:\s*,\s*|\t+|\s+)([-+−]?(?:\d+(?:\.\d+)?|\.\d+))\s*(?:¢|cents)?(?:\s*(?:\/\s*kWh|per\s+kWh))?$/i);
-                if (!values) throw new Error("Enter an hour ending and a price in cents per kWh.");
-                const price = Number(values[2].replace("−", "-"));
+                const cells = splitHourlyRow(line.trimStart());
+                if (cells.length < 2 || cells.length > 3) {
+                    throw new Error("Paste a row with an hour ending and prices in cents per kWh.");
+                }
+                const kind = cells.length === 3 || sourceKind === "both" ? preferredKind : sourceKind || preferredKind;
+                const selectedPrice = cells[(cells.length === 3 || sourceKind === "both") && kind === "real-time" ? 2 : 1] ?? "";
+                if (missingPrice.test(selectedPrice)) {
+                    missing += 1;
+                    return;
+                }
+                const value = selectedPrice.match(priceValue);
+                if (!value) throw new Error("Enter a price in cents per kWh, such as 2.6¢ or -0.4.");
+                const price = Number(value[1].replace("−", "-"));
                 if (!Number.isFinite(price)) throw new Error("Enter a finite price in cents per kWh.");
-                const ending = parseCentralTime(values[1].trim(), selectedDate);
+                const ending = parseCentralTime(cells[0], date);
                 if (ending % hour !== 0) throw new Error("Use a whole hour ending.");
                 const start = ending - hour;
                 if (prices.has(start)) throw new Error("This hour ending is already included.");
+                kinds.add(kind);
                 prices.set(start, price);
             } catch (error) {
+                if (sourceKind && error instanceof RangeError) {
+                    repeated += 1;
+                    return;
+                }
                 throw new Error(`Line ${index + 1}. ${error.message}`);
             }
         });
-        if (!prices.size) throw new Error("Enter at least one hourly price.");
-        return [...prices].sort(([first], [second]) => first - second).map(([start, price]) => ({ start, price }));
+        if (!prices.size) {
+            if (missing || repeated) throw new Error("The selected price column has no available rates for these rows.");
+            throw new Error("Paste at least one hourly price.");
+        }
+        if (kinds.size > 1) throw new Error("Compare day-ahead and real-time prices in separate imports.");
+        return {
+            points: [...prices].sort(([first], [second]) => first - second).map(([start, price]) => ({ start, price })),
+            kind: [...kinds][0],
+            missing,
+            repeated,
+            detectedDate: detectedDates.size === 1 ? [...detectedDates][0] : null
+        };
     }
 
     function upcomingWindows(points, duration, now, readyBy = Infinity) {
@@ -123,6 +190,7 @@
     const form = root.querySelector("#comed-prices-form");
     const input = root.querySelector("#comed-prices-input");
     const selectedDate = root.querySelector("#comed-price-date");
+    const priceKind = root.querySelector("#comed-price-kind");
     const inputStatus = root.querySelector("#comed-prices-status");
     const chart = root.querySelector("#comed-chart");
     const chartStatus = root.querySelector("#comed-chart-status");
@@ -138,7 +206,9 @@
 
     let points = [];
     let sampleMode = false;
+    let importedKind = null;
     let selected = null;
+    let refreshAtBoundary;
 
     function renderChart() {
         chart.replaceChildren();
@@ -192,11 +262,14 @@
         });
         details.append(table);
         chart.append(frame, axis, details);
-        chartStatus.textContent = `${sampleMode ? "Example only. " : ""}${points.length} hourly prices ranging from ${rateText(Math.min(...prices))} to ${rateText(Math.max(...prices))}.`;
+        const source = sampleMode ? "Illustrative" : importedKind === "real-time" ? "Real-time" : "Day-ahead";
+        chartStatus.textContent = `${source} prices · ${points.length} ${points.length === 1 ? "hour" : "hours"} · ${rateText(Math.min(...prices))} to ${rateText(Math.max(...prices))}`;
     }
 
-    function renderSchedule() {
+    function renderSchedule(preserveSelection = false) {
+        clearTimeout(refreshAtBoundary);
         schedule.replaceChildren();
+        const previousStart = preserveSelection ? selected?.start : undefined;
         selected = null;
         calendar.disabled = true;
         if (calendarStatus) calendarStatus.textContent = "";
@@ -214,34 +287,49 @@
         }
         readyBy?.removeAttribute("aria-invalid");
         if (!points.length) {
-            scheduleStatus.textContent = "Add prices to find upcoming windows.";
+            scheduleStatus.textContent = "Paste day-ahead prices to find upcoming windows.";
+            return;
+        }
+        if (importedKind === "real-time") {
+            scheduleStatus.textContent = "Real-time prices show completed hours. Paste day-ahead prices to plan an upcoming run.";
             return;
         }
         const hours = Number(duration.value);
-        const windows = upcomingWindows(points, hours, Date.now(), deadline).slice(0, 3);
+        const now = Date.now();
+        const windows = upcomingWindows(points, hours, now, deadline).slice(0, 3);
         if (!windows.length) {
             scheduleStatus.textContent = Number.isFinite(deadline)
                 ? `No complete upcoming ${hours}-hour window ends by ${displayTime.format(deadline)}.`
-                : `No upcoming ${hours}-hour window has a price for every hour in the table.`;
+                : points.at(-1).start < now
+                    ? "Those prices are for past or already-started hours. Choose the table date and paste day-ahead prices."
+                    : `No upcoming ${hours}-hour window has a price for every hour. Try a shorter run time or add the missing rates.`;
             return;
         }
         scheduleStatus.textContent = sampleMode
-            ? "Example only. These prices are illustrative."
-            : "Ranked by average price for equal electricity use each hour. Times are Central.";
+            ? "Example only. Paste actual prices to set a calendar reminder."
+            : "Day-ahead estimates. Times are Central.";
         const choices = makeElement("div", "comed-window-options");
         choices.setAttribute("role", "group");
         choices.setAttribute("aria-label", "Upcoming price windows");
+        selected = windows.find(window => window.start === previousStart) ?? windows[0];
         windows.forEach((window, index) => {
             const label = makeElement("label", "comed-window");
             const radio = document.createElement("input");
             radio.type = "radio";
             radio.name = "comed-selected-window";
-            radio.checked = index === 0;
+            radio.checked = window === selected;
             const detail = makeElement("span", "comed-window-detail");
+            const start = localStamp(window.start);
+            const end = localStamp(window.end);
+            const sameDay = start.slice(0, 10) === end.slice(0, 10);
+            const sameOffset = Date.parse(`${end}Z`) - Date.parse(`${start}Z`) === window.end - window.start;
             detail.append(
-                makeElement("strong", "comed-window-rate", rateText(window.average)),
-                makeElement("span", "comed-window-time", `${displayTime.format(window.start)} – ${displayTime.format(window.end)}`)
+                makeElement("strong", "comed-window-time", sameDay && sameOffset && displayTime.formatRange
+                    ? displayTime.formatRange(window.start, window.end)
+                    : `${displayTime.format(window.start)} – ${displayTime.format(window.end)}`),
+                makeElement("span", "comed-window-rate", `${rateText(window.average)} average`)
             );
+            if (index === 0) detail.append(makeElement("span", "comed-window-rank", "Lowest price"));
             radio.addEventListener("change", () => {
                 selected = window;
                 if (calendarStatus) calendarStatus.textContent = "";
@@ -250,14 +338,22 @@
             choices.append(label);
         });
         schedule.append(choices);
-        selected = windows[0];
         calendar.disabled = sampleMode;
+        const nextStart = Math.min(...windows.map(window => window.start));
+        refreshAtBoundary = setTimeout(() => renderSchedule(true), Math.min(hour, nextStart - now + 50));
     }
 
     function plan() {
+        sampleMode = false;
         try {
-            points = readPrices(input.value, selectedDate?.value);
-            inputStatus.textContent = sampleMode ? "Example prices loaded. Choose Clear to start with your official prices." : "Prices loaded.";
+            const result = readPrices(input.value, selectedDate?.value, priceKind?.value || "day-ahead");
+            points = result.points;
+            importedKind = result.kind;
+            if (result.detectedDate && selectedDate) selectedDate.value = result.detectedDate;
+            const notes = [`Loaded ${points.length} ${points.length === 1 ? "hour" : "hours"} of ${importedKind} prices.`];
+            if (result.missing) notes.push(`Skipped ${result.missing} with a missing price.`);
+            if (result.repeated) notes.push(`Skipped ${result.repeated} with a repeated clock time and no offset.`);
+            inputStatus.textContent = notes.join(" ");
             input.removeAttribute("aria-invalid");
         } catch (error) {
             points = [];
@@ -269,41 +365,53 @@
     }
 
     function invalidatePlan() {
-        if (!points.length) return;
+        const hadResults = points.length > 0;
         points = [];
-        inputStatus.textContent = sampleMode
-            ? "Example prices edited. Select Compare prices to preview the revised example."
-            : "Prices edited. Select Compare prices to update your windows.";
+        importedKind = null;
+        sampleMode = false;
+        input.removeAttribute("aria-invalid");
+        inputStatus.textContent = hadResults ? "Select Compare prices to calculate a new window." : "";
         renderChart();
         renderSchedule();
+    }
+
+    function showResultsOnMobile() {
+        if (!points.length || !matchMedia("(max-width: 740px)").matches) return;
+        const heading = root.querySelector(importedKind === "real-time" ? "#comed-chart-heading" : "#comed-planner-heading");
+        heading?.focus();
     }
 
     form.addEventListener("submit", event => {
         event.preventDefault();
         plan();
+        showResultsOnMobile();
     });
     input.addEventListener("input", invalidatePlan);
     selectedDate?.addEventListener("change", invalidatePlan);
-    duration.addEventListener("change", renderSchedule);
-    readyBy?.addEventListener("change", renderSchedule);
-
-    if (selectedDate && !selectedDate.value) {
-        const today = localStamp(Date.now()).slice(0, 10);
-        selectedDate.value = new Date(Date.parse(`${today}T00:00:00Z`) + 24 * hour).toISOString().slice(0, 10);
-    }
+    priceKind?.addEventListener("change", () => {
+        if (input.value.trim() && !sampleMode) plan();
+    });
+    duration.addEventListener("change", () => renderSchedule());
+    readyBy?.addEventListener("change", () => renderSchedule());
+    root.querySelectorAll("[data-comed-source-day]").forEach(link => {
+        link.addEventListener("click", () => {
+            if (!selectedDate || input.value.trim()) return;
+            const today = localStamp(Date.now()).slice(0, 10);
+            const offset = Number(link.dataset.comedSourceDay) * 24 * hour;
+            selectedDate.value = new Date(Date.parse(`${today}T00:00:00Z`) + offset).toISOString().slice(0, 10);
+        });
+    });
 
     sample?.addEventListener("click", () => {
-        const firstEnding = (Math.floor(Date.now() / hour) + 2) * hour;
-        input.value = [4.7, 3.2, 1.8, 0.6, -0.4, 0.1, 1.9, 3.7, 5.6, 6.1, 4.9, 3.3]
-            .map((price, index) => {
-                const ending = firstEnding + index * hour;
-                const stamp = localStamp(ending);
-                const offset = Date.parse(`${stamp}:00Z`) - ending === -5 * hour ? "-05:00" : "-06:00";
-                return `${stamp}${offset}, ${price}`;
-            })
-            .join("\n");
+        const firstStart = (Math.floor(Date.now() / hour) + 1) * hour;
+        points = [4.7, 3.2, 1.8, 0.6, -0.4, 0.1, 1.9, 3.7, 5.6, 6.1, 4.9, 3.3]
+            .map((price, index) => ({ start: firstStart + index * hour, price }));
         sampleMode = true;
-        plan();
+        importedKind = null;
+        inputStatus.textContent = input.value.trim() ? "Showing an example. Your draft prices are still in the form." : "Showing an example.";
+        renderChart();
+        renderSchedule();
+        showResultsOnMobile();
     });
 
     clear?.addEventListener("click", () => {
@@ -312,6 +420,7 @@
         input.removeAttribute("aria-invalid");
         points = [];
         sampleMode = false;
+        importedKind = null;
         renderChart();
         renderSchedule();
         input.focus();

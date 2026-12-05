@@ -19,7 +19,14 @@ class EiaFuelMix {
     'OIL' => 'oil',
     'OTH' => 'other',
     'BIO' => 'biomass',
-    'GEO' => 'other'
+    'GEO' => 'other',
+    'BAT' => 'battery_storage',
+    'PS'  => 'other_storage',
+    'OES' => 'other_storage',
+    'UES' => 'other_storage',
+    // EIA reports the two resources combined for these facilities.
+    'SNB' => 'other',
+    'WNB' => 'other',
   ];
 
   /**
@@ -30,7 +37,7 @@ class EiaFuelMix {
   public static function fetchSample(): array {
     $apiKey = getenv('EIA_API_KEY');
 
-    if ($apiKey === '') {
+    if ($apiKey === false || $apiKey === '') {
       throw new DataException('Missing EIA API key');
     }
 
@@ -100,10 +107,17 @@ class EiaFuelMix {
       throw new DataException('Missing EIA response data');
     }
 
-    return array_map(
-      fn ($row) => self::normaliseRow($row),
-      $jsonData['response']['data']
-    );
+    $rows = [];
+
+    foreach ($jsonData['response']['data'] as $row) {
+      $normalised = self::normaliseRow($row);
+
+      if ($normalised !== null) {
+        $rows[] = $normalised;
+      }
+    }
+
+    return $rows;
   }
 
   /**
@@ -111,12 +125,12 @@ class EiaFuelMix {
    *
    * @throws DataException If the row is invalid
    */
-  private static function normaliseRow(array $row): array {
+  private static function normaliseRow(array $row): ?array {
     if (
       !isset($row['period']) ||
       !isset($row['respondent']) ||
       !isset($row['fueltype']) ||
-      !isset($row['value'])
+      !array_key_exists('value', $row)
     ) {
       throw new DataException('Missing EIA row fields');
     }
@@ -128,6 +142,11 @@ class EiaFuelMix {
     }
 
     $key = self::FUEL_MAP[$fuelType] ?? 'other';
+
+    // A reported null denotes a missing observation, not zero output.
+    if ($row['value'] === null) {
+      return null;
+    }
 
     if (!is_numeric($row['value'])) {
       throw new DataException('Invalid EIA value');

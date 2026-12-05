@@ -2,6 +2,7 @@ body.us-grid.comed-page {
   --comed-muted: #b7ccd9;
   --comed-border: rgba(104, 189, 225, 0.28);
   --comed-focus: #64e4ff;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 body.us-grid.comed-page main {
@@ -30,12 +31,17 @@ body.us-grid.comed-page main {
   line-height: 1.58;
 }
 
+.comed-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .comed-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 20px 32px;
-  align-items: end;
-  padding: clamp(20px, 5vw, 52px);
+  padding: clamp(20px, 3.8vw, 42px);
   border: 1px solid var(--comed-border);
   border-radius: 16px;
   background:
@@ -45,9 +51,9 @@ body.us-grid.comed-page main {
 
 .comed-page .comed-hero h1 {
   margin: 0;
-  font-size: clamp(2.35rem, 6vw, 4.65rem);
-  letter-spacing: -0.065em;
-  line-height: 1;
+  font-size: clamp(2rem, 5vw, 3.8rem);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
 }
 
 .comed-hero .section-kicker {
@@ -60,16 +66,24 @@ body.us-grid.comed-page main {
 }
 
 .comed-hero p:not(.section-kicker) {
-  max-width: 53ch;
-  margin: 14px 0 0;
+  max-width: 59ch;
+  margin: 10px 0 0;
   color: var(--comed-muted);
   font-size: clamp(1rem, 2vw, 1.24rem);
 }
 
-.comed-hero-links {
-  display: grid;
-  gap: 8px;
-  min-width: 13rem;
+.comed-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  margin-bottom: 12px;
+}
+
+.comed-source-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 .comed-tool-grid {
@@ -106,7 +120,7 @@ body.us-grid.comed-page main {
 }
 
 .comed-input-panel label,
-.comed-planner-panel label {
+.comed-planner-controls label {
   display: block;
   margin-bottom: 5px;
   font-weight: 600;
@@ -160,6 +174,14 @@ body.us-grid.comed-page main {
 
 .comed-input-formats[open] summary {
   margin-bottom: 8px;
+}
+
+.comed-input-formats label {
+  line-height: 1.4;
+}
+
+.comed-input-formats select {
+  margin-bottom: 10px;
 }
 
 .comed-input-formats code {
@@ -225,11 +247,15 @@ body.us-grid.comed-page main {
 }
 
 .comed-planner-controls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(5.25rem, 1fr) minmax(0, 2fr);
   align-items: end;
   gap: 10px 16px;
   margin-bottom: 12px;
+}
+
+.comed-planner-controls > div {
+  min-width: 0;
 }
 
 .comed-reference-grid {
@@ -243,15 +269,38 @@ body.us-grid.comed-page main {
 }
 
 @media (max-width: 740px) {
-  .comed-hero,
   .comed-tool-grid,
   .comed-reference-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .comed-hero-links {
-    display: flex;
-    flex-wrap: wrap;
-    min-width: 0;
+@media (max-width: 480px) {
+  body.us-grid.comed-page header nav {
+    grid-template-columns: auto auto;
+    justify-content: center;
+  }
+
+  body.us-grid.comed-page header nav > .us-brand {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: center;
+  }
+
+  body.us-grid.comed-page header nav > div > a {
+    grid-row: 2;
+    padding-inline: .35rem;
+    font-size: .75rem;
+  }
+
+  body.us-grid.comed-page header nav > div > a:last-child {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 390px) {
+  .comed-planner-controls {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
   }
 }
