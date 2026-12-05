@@ -54,30 +54,6 @@ body.us-grid.us-dashboard .dashboard-nav {
   gap: 12px;
 }
 
-body.us-grid.us-dashboard .dashboard-nav > .dashboard-brand,
-body.us-grid.us-dashboard .dashboard-nav > .dashboard-brand:hover {
-  display: block;
-  width: clamp(178px, 24vw, 282px);
-  height: auto;
-  aspect-ratio: 4.5 / 1;
-  padding: 0;
-  overflow: hidden;
-  border: 0;
-  border-radius: 5px;
-  background: none;
-  box-shadow: none;
-  transform: none;
-}
-
-.dashboard-brand img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 44%;
-  filter: brightness(1.65) drop-shadow(0 0 5px rgb(65 173 226 / 0.28));
-}
-
 body.us-grid.us-dashboard .dashboard-nav-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 
 body.us-grid.us-dashboard .dashboard-nav-links a {

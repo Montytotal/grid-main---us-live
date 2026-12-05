@@ -100,16 +100,18 @@ class UsUI {
     <header aria-label="Site">
       <nav class="dashboard-nav" aria-label="Primary">
         <a
-          class="dashboard-brand"
+          class="dashboard-brand us-brand"
           href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>"
           aria-label="USPowerData home"
         >
           <img
-            src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>uspowerdata-logo.png"
-            width="1774"
-            height="887"
-            alt="USPowerData"
+            class="us-brand-mark"
+            src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>uspowerdata-mark.webp"
+            width="192"
+            height="128"
+            alt=""
           >
+          <span>USPower<span class="us-brand-accent">Data</span></span>
         </a>
         <div class="dashboard-nav-links">
           <a href="#latest">Fuel mix</a>
