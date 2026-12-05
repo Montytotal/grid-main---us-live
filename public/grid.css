@@ -1697,6 +1697,7 @@ body.us-grid.privacy-page main {
   width: 100%;
   max-width: 900px;
   margin: 0 auto;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 body.us-grid.privacy-page main > * {
@@ -1722,6 +1723,11 @@ body.us-grid.privacy-page .table-scroll {
   overflow-x: auto;
   border: 1px solid rgba(68, 191, 255, 0.25);
   border-radius: 8px;
+}
+
+body.us-grid.privacy-page .table-scroll:focus-visible {
+  outline: 2px solid var(--us-cyan);
+  outline-offset: 3px;
 }
 
 body.us-grid.privacy-page .data-summary-table {
@@ -1766,6 +1772,22 @@ body.us-grid.privacy-page .data-summary-table tbody tr:last-child > * {
 }
 
 @media screen and (max-width:520px) {
+  body.us-grid.privacy-page header nav {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  body.us-grid.privacy-page header nav > a.us-brand {
+    grid-column: 1;
+  }
+
+  body.us-grid.privacy-page header nav > div {
+    display: flex;
+    grid-column: 1;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
   body.us-grid main {
     gap: 18px;
     padding: 14px;

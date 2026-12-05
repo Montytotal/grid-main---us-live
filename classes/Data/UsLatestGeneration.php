@@ -18,19 +18,35 @@ class UsLatestGeneration
         $rowCount = count($rows);
         $rows = self::selectUsWideRows($rows);
 
+        $generationRows = [];
+        $batteryByTime = [];
         $periodCounts = [];
         $periodRespondents = [];
 
         foreach ($rows as $row) {
             $rowTime = (string) ($row['time'] ?? '');
+            $respondent = (string) ($row['respondent'] ?? '');
 
             if ($rowTime === '') {
                 continue;
             }
 
+            // Storage rows are signed hourly energy. Keep batteries separate
+            // from the generation mix and convert MWh per hour to average GW.
+            if ($row['key'] === 'battery_storage') {
+                if ($respondent === 'US48') {
+                    $batteryByTime[$rowTime] = $row['value'] / 1000;
+                }
+                continue;
+            }
+
+            if ($row['key'] === 'other_storage') {
+                continue;
+            }
+
+            $generationRows[] = $row;
             $periodCounts[$rowTime] = ($periodCounts[$rowTime] ?? 0) + 1;
 
-            $respondent = (string) ($row['respondent'] ?? '');
             if ($respondent !== '') {
                 $periodRespondents[$rowTime][$respondent] = true;
             }
@@ -49,7 +65,7 @@ class UsLatestGeneration
         $fueltypeRows = [];
         $history = [];
 
-        foreach ($rows as $row) {
+        foreach ($generationRows as $row) {
             self::addRow(
                 $row,
                 $latestTime,
@@ -84,7 +100,8 @@ class UsLatestGeneration
                 'detail' => $source['detail'],
             ],
             'generation' => $generation,
-            'history' => self::buildHistory($history, $latestTime),
+            'battery_storage' => $batteryByTime[$latestTime] ?? null,
+            'history' => self::buildHistory($history, $batteryByTime, $latestTime),
             'diagnostics' => [
                 'source' => $source['key'],
                 'source_label' => $source['label'],
@@ -144,7 +161,7 @@ class UsLatestGeneration
         $maxRows = max($periodCounts);
 
         $minimumRespondents = max(1, (int)floor($maxRespondents * 0.9));
-        $minimumRows = max(1, (int)floor($maxRows * 0.9));
+        $minimumRows = max(1, (int)ceil($maxRows * 0.9));
         $times = array_keys($periodCounts);
         rsort($times);
 
@@ -222,7 +239,11 @@ class UsLatestGeneration
         ];
     }
 
-    private static function buildHistory(array $history, string $latestTime): array
+    private static function buildHistory(
+        array $history,
+        array $batteryByTime,
+        string $latestTime
+    ): array
     {
         ksort($history);
 
@@ -233,7 +254,7 @@ class UsLatestGeneration
                 continue;
             }
 
-            $timestamp = strtotime((string)$time);
+            $timestamp = strtotime($time . 'Z');
 
             if ($timestamp === false) {
                 continue;
@@ -255,6 +276,7 @@ class UsLatestGeneration
                 'timestamp' => $timestamp,
                 'generation' => $generation,
                 'total' => $total,
+                'battery_storage' => $batteryByTime[$time] ?? null,
             ];
         }
 

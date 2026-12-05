@@ -30,7 +30,7 @@ class UsPieChart {
     echo $generationPower;
     echo '</span>GW</div><div><span>';
     echo $generationPercentage;
-    echo '</span>%</div></div><svg viewBox="-1 -1 2 2" data-power="';
+    echo '</span>%</div></div><svg aria-hidden="true" viewBox="-1 -1 2 2" data-power="';
     echo $generationPower;
     echo '" data-percentage="';
     echo $generationPercentage;
@@ -99,6 +99,12 @@ class UsPieChart {
     float  $innerRadius,
     float  $outerRadius
   ): void {
+    if ($fraction >= 1) {
+      self::outputArc($source, $power, $percentage, 0.5, $offset, $innerRadius, $outerRadius);
+      self::outputArc($source, $power, $percentage, 0.5, $offset + 0.5, $innerRadius, $outerRadius);
+      return;
+    }
+
     echo '<path class="';
     echo htmlspecialchars($source, ENT_QUOTES, 'UTF-8');
     echo '" d="M';

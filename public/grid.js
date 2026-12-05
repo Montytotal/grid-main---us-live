@@ -16,6 +16,7 @@ const LABELS = {
   nuclear     : 'Nuclear',
   biomass     : 'Biomass',
   oil         : 'Oil',
+  battery     : 'Battery storage',
   canada      : 'Canada',
   mexico      : 'Mexico',
   belgium     : 'Belgium',
@@ -46,6 +47,9 @@ let key    = document.createElement('div')
 let dialog = document.querySelector('dialog')
 let delay  = Math.random() * 60000
 let parser = new DOMParser()
+let activeSample = null
+let refreshRequest = 0
+const inspectedSamples = new WeakMap()
 
 document.addEventListener('visibilitychange', update)
 document.body.addEventListener('click', handleClick)
@@ -53,7 +57,8 @@ document.body.addEventListener('click', handleClick)
 let tabList = document.querySelector('[role="tablist"]')
 
 if (tabList) {
-  let initialTab = getTabFromHash(tabList)
+  const linkedTab = getTabFromHash(tabList)
+  let initialTab = linkedTab
     || tabList.querySelector('[aria-selected="true"]')
     || tabList.firstElementChild
 
@@ -61,6 +66,10 @@ if (tabList) {
   tabList.addEventListener('click', handleTabClick)
   tabList.addEventListener('keydown', handleTabKeyDown)
   window.addEventListener('hashchange', handleTabHashChange)
+
+  if (linkedTab) {
+    requestAnimationFrame(() => tabList.scrollIntoView({block: 'start'}))
+  }
 }
 
 addGraphListeners()
@@ -79,13 +88,21 @@ function showStaleObservations() {
 // Adds the listeners to the graphs
 function addGraphListeners() {
   document.querySelectorAll('.pie-chart').forEach(pieChart => {
-    pieChart.addEventListener('mouseover', e => updatePieChartKey(e, true))
-    pieChart.addEventListener('mouseout',  e => updatePieChartKey(e, false))
+    pieChart.addEventListener('pointerover', handlePieEnter)
+    pieChart.addEventListener('pointerout', handlePieLeave)
+    pieChart.addEventListener('click', handlePieEnter)
   })
 
   document.querySelectorAll('.graph svg').forEach(graph => {
-    graph.addEventListener('mouseover', showGraphKey)
-    graph.addEventListener('mouseleave', hideGraphKey)
+    graph.addEventListener('pointerover', handleGraphPointer)
+    graph.addEventListener('pointerleave', handleGraphLeave)
+    graph.addEventListener('click', handleGraphPointer)
+  })
+
+  document.querySelectorAll('[data-chart-label]').forEach(graph => {
+    graph.addEventListener('focus', handleGraphFocus)
+    graph.addEventListener('blur', handleGraphLeave)
+    graph.addEventListener('keydown', handleGraphKeys)
   })
 }
 
@@ -94,15 +111,25 @@ function handleClick(e) {
   let help = e.target.dataset.help
 
   if (help && dialog) {
-    dialog.children[0].innerHTML = e.target.parentNode.textContent
+    dialog.children[0].textContent = e.target.parentNode.textContent
     dialog.children[2].innerHTML = help
     dialog.showModal()
   }
 }
 
+function handlePieEnter(event) {
+  updatePieChartKey(event, true)
+}
+
+function handlePieLeave(event) {
+  if (event.pointerType !== 'touch') {
+    updatePieChartKey(event, false)
+  }
+}
+
 // Updates a pie chart key
 function updatePieChartKey(e, showDetails) {
-  if (e.target.nodeName === 'path') {
+  if (e.target.matches('path[data-power]')) {
     let sourceNode = e.target.parentNode
     let source     = 'generation'
     let pieChart   = sourceNode.parentNode
@@ -127,19 +154,16 @@ function selectTab(tabList, tab, updateHash = false) {
     return
   }
 
-  let panels = Array.from(
-    tabList.parentNode.querySelectorAll('[role="tabpanel"]')
-  )
-
   for (let node of tabList.children) {
     let selected = (node === tab)
 
     node.setAttribute('aria-selected', (selected ? 'true' : 'false'))
     node.tabIndex = (selected ? 0 : -1)
 
-    let panel = panels.shift()
+    const panel = document.getElementById(node.getAttribute('aria-controls'))
 
     if (panel) {
+      panel.hidden = !selected
       panel.style.display = (selected ? 'grid' : 'none')
     }
   }
@@ -168,15 +192,16 @@ function handleTabHashChange() {
 
   if (tab) {
     selectTab(tabList, tab)
+    tabList.scrollIntoView({block: 'start'})
   }
 }
 
 // Handles a click on a tab
 function handleTabClick(e) {
-  if (e.target.parentNode === this) {
-    selectTab(this, e.target, true)
-  } else if (e.target.parentNode.parentNode === this) {
-    selectTab(this, e.target.parentNode, true)
+  const tab = e.target.closest('[role="tab"]')
+
+  if (tab?.parentNode === this) {
+    selectTab(this, tab, true)
   }
 }
 
@@ -184,69 +209,123 @@ function handleTabClick(e) {
 function handleTabKeyDown(e) {
   let tabs  = Array.from(this.children)
   let count = tabs.length
-  let index = tabs.indexOf(this.querySelector('[aria-selected="true"]'))
-
-  let preventDefault = true
+  let index = tabs.indexOf(e.target)
 
   switch (e.key) {
     case 'ArrowLeft':  index = (index + count - 1) % count; break
     case 'ArrowRight': index = (index + 1) % count;         break
     case 'Home':       index = 0;                           break
     case 'End':        index = count - 1;                   break
-    default:           preventDefault = false
+    default:           return
   }
 
-  if (preventDefault) {
-    e.preventDefault()
-  }
-
+  e.preventDefault()
   selectTab(this, tabs[index], true)
   tabs[index].focus()
 }
 
-// Shows the graph key
-function showGraphKey(e) {
-  if (e.target.nodeName !== 'rect') {
+function handleGraphPointer(event) {
+  if (event.target.matches('rect[data-values]')) {
+    showGraphKey(event.target)
+  } else if (event.type === 'pointerover') {
+    hideGraphKey()
+  }
+}
+
+function handleGraphLeave(event) {
+  if (event.pointerType !== 'touch') {
+    hideGraphKey()
+  }
+}
+
+function handleGraphFocus(event) {
+  const graph = event.currentTarget
+  const samples = graph.querySelectorAll('rect[data-values]')
+  const index = inspectedSamples.get(graph) ?? samples.length - 1
+
+  if (samples[index]) {
+    showGraphKey(samples[index], true)
+  }
+}
+
+function handleGraphKeys(event) {
+  const graph = event.currentTarget
+  const samples = graph.querySelectorAll('rect[data-values]')
+  let index = inspectedSamples.get(graph) ?? samples.length - 1
+
+  switch (event.key) {
+    case 'ArrowLeft':  index = Math.max(0, index - 1); break
+    case 'ArrowRight': index = Math.min(samples.length - 1, index + 1); break
+    case 'Home': index = 0; break
+    case 'End': index = samples.length - 1; break
+    case 'Escape': hideGraphKey(); return
+    default: return
+  }
+
+  if (samples[index]) {
+    event.preventDefault()
+    showGraphKey(samples[index], true)
+  }
+}
+
+// Shows an actual reported sample for mouse, touch or keyboard inspection.
+function showGraphKey(sample, announce = false) {
+  const graph = sample.closest('.graph')
+
+  if (!graph) {
     return
   }
 
-  let graph     = e.target.parentNode.parentNode
   let transfers = graph.dataset.transfers === 'true'
   let prefix    = graph.dataset.prefix
   let suffix    = graph.dataset.suffix
-  let classes   = Array.from(graph.querySelectorAll('polyline')).map(
+  let classes   = graph.dataset.chartSeries?.split(' ') ?? Array.from(graph.querySelectorAll('polyline')).map(
     series => series.className.baseVal
   )
-  let values    = e.target.dataset.values.split(' ')
+  let values    = sample.dataset.values.split(' ')
+
+  if (activeSample && activeSample !== sample) {
+    activeSample.removeAttribute('data-active')
+  }
+  activeSample = sample
+  sample.setAttribute('data-active', '')
+  if (graph.dataset.chartLabel) {
+    inspectedSamples.set(graph, Array.from(graph.querySelectorAll('rect[data-values]')).indexOf(sample))
+  }
 
   let time = document.createElement('div')
-  time.append(e.target.dataset.time)
+  time.append(sample.dataset.time)
 
   let table = document.createElement('table')
   table.className = 'sources' + (transfers ? ' transfers' : '')
 
   let body  = table.createTBody()
+  const spoken = [sample.dataset.time]
 
   for (let i = 0; i < values.length; i ++) {
     let isNegative = values[i].substring(0,1) === '-'
 
     let row = body.insertRow()
     row.insertCell().className = classes[i]
-    row.insertCell().textContent = LABELS[classes[i]]
-    row.insertCell().textContent = (
+    const label = LABELS[classes[i]] ?? classes[i]
+    const value = (
       (isNegative ? '\u2212' : '')
       + prefix
       + values[i].substring(isNegative ? 1 : 0)
       + suffix
     )
+    row.insertCell().textContent = label
+    row.insertCell().textContent = value
+    spoken.push(label + ' ' + value)
   }
 
   key.innerHTML = ''
+  key.setAttribute('aria-hidden', 'true')
   key.append(time, table)
   graph.append(key)
 
   let keyWidth        = key.offsetWidth
-  let overlayPosition = e.target.getBoundingClientRect()
+  let overlayPosition = sample.getBoundingClientRect()
 
   let left = overlayPosition.left - graph.getBoundingClientRect().left
 
@@ -256,11 +335,21 @@ function showGraphKey(e) {
     left += overlayPosition.width + KEY_MARGIN
   }
 
-  key.style.left = left + 'px'
+  key.style.left = Math.max(0, Math.min(graph.clientWidth - keyWidth, left)) + 'px'
+
+  if (announce) {
+    const summary = graph.querySelector('.us-chart-summary')
+
+    if (summary) {
+      summary.textContent = spoken.join('. ')
+    }
+  }
 }
 
 // Hides the graph key
 function hideGraphKey() {
+  activeSample?.removeAttribute('data-active')
+  activeSample = null
   key.remove()
 }
 
@@ -294,23 +383,35 @@ function update(unscheduled) {
   }
 
   if (document.visibilityState === 'visible') {
-    fetch('?v=' + time).then(response => response.text()).then(html => {
-      let update = parser.parseFromString(html, 'text/html')
+    const request = ++refreshRequest
 
-      IDS_TO_UPDATE.forEach(id => {
-        let currentNode = document.getElementById(id)
-        let updatedNode = update.getElementById(id)
-
-        if (currentNode && updatedNode) {
-          currentNode.replaceChildren(...updatedNode.children)
+    fetch('?v=' + time)
+      .then(response => response.ok ? response.text() : '')
+      .then(html => {
+        if (!html || request !== refreshRequest || document.visibilityState !== 'visible') {
+          return
         }
+
+        const updatedDocument = parser.parseFromString(html, 'text/html')
+
+        IDS_TO_UPDATE.forEach(id => {
+          const currentNode = document.getElementById(id)
+          const updatedNode = updatedDocument.getElementById(id)
+
+          if (currentNode && updatedNode && !currentNode.contains(document.activeElement)) {
+            if (currentNode.contains(activeSample)) {
+              hideGraphKey()
+            }
+            currentNode.replaceChildren(...updatedNode.children)
+          }
+        })
+
+        addGraphListeners()
+        showStaleObservations()
       })
-
-      hideGraphKey()
-
-      addGraphListeners()
-      showStaleObservations()
-    })
+      .catch(() => {
+        // Retain the last downloaded observations when the connection fails.
+      })
   }
 
   if (!unscheduled) {

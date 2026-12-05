@@ -51,6 +51,10 @@ class UsAds {
 <?php
   }
 
+  public static function hasSlot(string $slot): bool {
+    return self::client() !== '' && self::slotId($slot) !== '';
+  }
+
   public static function adsTxt(): ?string {
     $publisher = self::publisherId();
 

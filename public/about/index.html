@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-us">
   <head>
+    <meta charset="utf-8">
     <title>About USPowerData | Independent US Electricity Data</title>
     <meta name="description" content="Learn what USPowerData covers, where its US electricity data comes from, how to interpret the dashboard, and what its important limitations are.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -18,7 +19,7 @@
   </head>
   <body class="us-grid privacy-page">
     <header aria-label="Site">
-      <nav>
+      <nav aria-label="Primary">
         <a class="us-brand" href="../" aria-label="USPowerData home">
           <img src="../uspowerdata-logo.png" width="1774" height="887" alt="USPowerData">
         </a>
@@ -27,18 +28,21 @@
     </header>
     <main>
       <h1>About USPowerData</h1>
-      <p class="privacy-updated">Reviewed: 15 July 2026</p>
+      <p class="privacy-updated">Reviewed <time datetime="2026-12-04">4 December 2026</time></p>
       <p>USPowerData is an independent public-information project that turns selected US Energy Information Administration datasets into a compact view of electricity generation, reported demand and net cross-border flow.</p>
 
       <section>
         <h2>What the project is for</h2>
         <p>The dashboard is designed to help readers compare broad US electricity-system trends without first learning the structure of several EIA data feeds. It presents the latest available observations, short-range hourly views and longer-range summaries in one place. The accompanying explanations make the time coverage, units and sign conventions visible instead of treating every chart as interchangeable.</p>
         <p>Start with the <a href="../#latest">latest generation and national balance</a>, or compare the available periods in the <a href="../#history">historical dashboard</a>.</p>
+        <p>The <a href="../comed-hourly-pricing/">ComEd hourly pricing planner</a> compares consecutive charging or appliance hours using prices readers enter for northern Illinois.</p>
       </section>
 
       <section>
         <h2>What the dashboard covers</h2>
         <p>Recent operating views use EIA-930 Lower 48 observations for demand, net generation and total net interchange. Recent fuel-mix observations are grouped into coal, gas, oil, solar, wind, hydroelectric, nuclear, biomass and other generation. Longer-range generation views use monthly EIA-923 US generation data, while longer-range demand and net-flow views use daily EIA-930 data.</p>
+        <p>The <a href="../#storage">battery storage card</a> shows the signed net battery flow reported for the same hour as the latest fuel mix. It measures the balance of charging and discharging across the reporting area in that hour.</p>
+        <p>The <a href="../#prices">residential electricity price</a> is EIA’s latest monthly U.S. average. The <a href="../#carbon-intensity">carbon intensity</a> is EIA’s annual average CO₂ per kilowatt-hour of U.S. electricity generation. Each applies to the United States as a whole and has its own reporting period.</p>
         <p>The result is a national or Lower 48 overview, depending on the source series. It is not a state, utility, balancing-authority, power-plant or household dashboard. See the <a href="../methodology/">data methodology</a> for the exact distinction between the series.</p>
       </section>
 
@@ -56,7 +60,7 @@
 
       <section>
         <h2>Sources and editorial approach</h2>
-        <p>The underlying sources are the EIA’s <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor and EIA-930 data</a> and <a href="https://www.eia.gov/electricity/data/eia923/">EIA-923 generation data</a>. Labels and explanatory text are written for this site; reported values remain subject to EIA collection, validation and revision.</p>
+        <p>Grid sources include EIA’s <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor</a> and <a href="https://www.eia.gov/electricity/data/eia923/">EIA-923 generation data</a>. EIA’s <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_5_06_a">Electric Power Monthly</a> and <a href="https://www.eia.gov/electricity/State/unitedstates/">United States Electricity Profile</a> supply the price and emissions benchmarks. Reported values are subject to EIA validation and revision.</p>
         <p>USPowerData does not calculate the headline national flow by subtracting generation from demand. It uses EIA’s reported US48 total-net-interchange series and keeps country reports distinct from that national total.</p>
       </section>
 
@@ -67,7 +71,7 @@
           <li>Distributed resources or resources not monitored by a reporting authority can be incomplete.</li>
           <li>Preliminary values, missing submissions and later revisions can change a chart.</li>
           <li>Historical generation and historical operations can cover different dates and reporting frequencies.</li>
-          <li>The site does not currently publish a verified national price, carbon-intensity or storage series.</li>
+          <li>The residential price is a monthly national average. The carbon rate is an annual generation average. Retail bills, wholesale prices, hourly or marginal emissions, battery capacity and state of charge are outside the dashboard’s scope.</li>
         </ul>
         <p>Use official EIA and grid-operator information for operational, market, safety-critical or regulatory decisions.</p>
       </section>

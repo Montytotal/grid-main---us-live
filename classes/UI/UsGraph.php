@@ -57,7 +57,10 @@ class UsGraph {
     int    $timeStep,
     string $timeFormat,
     int    $decimalPlaces,
-    bool   $isTransfers = false
+    bool   $isTransfers = false,
+    string $label = 'Electricity history',
+    string $sampleFormat = 'j M Y, g:ia',
+    int    $maxGap = 0
   ): void {
     $series = array_values(array_filter(
       self::normaliseSeries($series),
@@ -77,7 +80,10 @@ class UsGraph {
       $timeStep,
       $timeFormat,
       $decimalPlaces,
-      $isTransfers
+      $isTransfers,
+      $label,
+      $sampleFormat,
+      $maxGap
     );
   }
 
@@ -124,7 +130,9 @@ class UsGraph {
     string $suffix,
     int    $timeStep,
     string $timeFormat,
-    int    $decimalPlaces
+    int    $decimalPlaces,
+    string $sampleFormat = 'j M Y, g:ia',
+    int    $maxGap = 0
   ): void {
     $series = self::normaliseSeries($series);
     $lines = [];
@@ -147,7 +155,11 @@ class UsGraph {
       $suffix,
       $timeStep,
       $timeFormat,
-      $decimalPlaces
+      $decimalPlaces,
+      false,
+      'Generation by fuel',
+      $sampleFormat,
+      $maxGap
     );
   }
 
@@ -159,7 +171,10 @@ class UsGraph {
     int    $timeStep,
     string $timeFormat,
     int    $decimalPlaces,
-    bool   $isTransfers = false
+    bool   $isTransfers = false,
+    string $label = 'Electricity history',
+    string $sampleFormat = 'j M Y, g:ia',
+    int    $maxGap = 0
   ): void {
     if (!$series || !$lines) {
       self::outputUnavailable('No US history is available yet');
@@ -167,8 +182,15 @@ class UsGraph {
     }
 
     [$minimum, $maximum, $step] = self::getAxis($lines);
+    $positions = self::timePositions($series);
 
-    echo '<div class="graph" data-prefix="';
+    echo '<div class="graph" tabindex="0" role="group" data-chart-label="';
+    echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8');
+    echo '" aria-label="';
+    echo htmlspecialchars($label . '. Use the arrow keys to inspect reported values.', ENT_QUOTES, 'UTF-8');
+    echo '" data-chart-series="';
+    echo htmlspecialchars(implode(' ', array_keys($lines)), ENT_QUOTES, 'UTF-8');
+    echo '" data-prefix="';
     echo htmlspecialchars($prefix, ENT_QUOTES, 'UTF-8');
     echo '" data-suffix="';
     echo htmlspecialchars($suffix, ENT_QUOTES, 'UTF-8');
@@ -178,9 +200,10 @@ class UsGraph {
     echo '">';
 
     self::outputValueAxis($minimum, $maximum, $step, $prefix, $suffix);
-    self::outputTimeAxis($series, $timeStep, $timeFormat);
+    self::outputTimeAxis($series, $positions, $timeStep, $timeFormat);
+    echo '<span class="visually-hidden us-chart-summary" role="status"></span>';
 
-    echo '<svg viewBox="0 0 ';
+    echo '<svg aria-hidden="true" viewBox="0 0 ';
     echo self::SIZE;
     echo ' ';
     echo self::SIZE;
@@ -190,8 +213,8 @@ class UsGraph {
     echo self::SIZE;
     echo '" preserveAspectRatio="none">';
 
-    self::outputLines($lines, $minimum, $maximum - $minimum);
-    self::outputOverlay($series, $lines, $timeFormat, $decimalPlaces);
+    self::outputLines($series, $positions, $lines, $minimum, $maximum - $minimum, $maxGap);
+    self::outputOverlay($series, $positions, $lines, $sampleFormat, $decimalPlaces);
 
     echo "</svg></div>\n";
   }
@@ -202,13 +225,21 @@ class UsGraph {
       static fn ($point) => isset($point['timestamp'])
     ));
 
-    if (count($series) === 1) {
-      $copy = $series[0];
-      $copy['timestamp'] = ((int)$copy['timestamp']) + 3600;
-      $series[] = $copy;
+    return $series;
+  }
+
+  private static function timePositions(array $series): array {
+    $first = (int)$series[0]['timestamp'];
+    $last = (int)$series[count($series) - 1]['timestamp'];
+
+    if ($last <= $first) {
+      return array_fill(0, count($series), self::SIZE / 2);
     }
 
-    return $series;
+    return array_map(
+      static fn ($point) => 8 + (self::SIZE - 16) * ((int)$point['timestamp'] - $first) / ($last - $first),
+      $series
+    );
   }
 
   private static function hasAnyField(array $point, array $fields): bool {
@@ -252,11 +283,10 @@ class UsGraph {
       $step = 1;
     }
 
-    return [
-      (int)($step * floor($minimum / $step)),
-      (int)($step * ceil($maximum / $step)),
-      $step
-    ];
+    $bottom = (int)($step * floor($minimum / $step));
+    $top = (int)($step * ceil($maximum / $step));
+
+    return [$bottom, $top === $bottom ? $bottom + $step : $top, $step];
   }
 
   private static function outputValueAxis(
@@ -286,74 +316,68 @@ class UsGraph {
 
   private static function outputTimeAxis(
     array  $series,
+    array  $positions,
     int    $step,
     string $format
   ): void {
     $count = count($series);
     $step = min($step, max(1, (int)floor($count / 4)));
-    $index = (int)ceil($step / 2);
+    $offset = (int)ceil($step / 2);
 
-    echo '<div>';
+    echo '<div class="us-chart-time-axis" aria-hidden="true">';
 
-    foreach ($series as $point) {
-      if ($index % $step === 0) {
-        echo '<div>';
-        echo gmdate($format, (int)$point['timestamp']);
+    foreach ($series as $index => $point) {
+      if (($index + $offset) % $step === 0) {
+        echo '<div style="left:';
+        echo number_format(100 * $positions[$index] / self::SIZE, 2, '.', '');
+        echo '%">';
+        echo htmlspecialchars(gmdate($format, (int)$point['timestamp']), ENT_QUOTES, 'UTF-8');
         echo '</div>';
       }
-
-      $index ++;
     }
 
     echo '</div>';
   }
 
   private static function outputLines(
+    array $series,
+    array $positions,
     array $lines,
     int   $minimum,
-    int   $range
+    int   $range,
+    int   $maxGap
   ): void {
-    if ($range === 0) {
-      $range = 1;
-    }
-
     foreach ($lines as $class => $values) {
-      echo '<polyline class="';
-      echo htmlspecialchars($class, ENT_QUOTES, 'UTF-8');
-      echo '" points="';
-      echo implode(' ', self::getPoints($values, $minimum, $range));
-      echo '"/>';
+      $points = [];
+
+      foreach ($values as $index => $value) {
+        if ($index > 0 && $maxGap > 0 && $series[$index]['timestamp'] - $series[$index - 1]['timestamp'] > $maxGap) {
+          self::outputLineSegment($class, $points);
+          $points = [];
+        }
+
+        $points[] = [round($positions[$index], 2), round(self::SIZE * (1 - ($value - $minimum) / $range), 2)];
+      }
+
+      self::outputLineSegment($class, $points);
     }
   }
 
-  private static function getPoints(array $values, int $minimum, int $range): array {
-    $width = count($values);
-    $points = [];
+  private static function outputLineSegment(string $class, array $points): void {
+    $class = htmlspecialchars($class, ENT_QUOTES, 'UTF-8');
 
-    foreach ($values as $index => $value) {
-      $x = round(self::SIZE * ($index + 0.5) / $width);
-      $y = round(self::SIZE * (1 - ($value - $minimum) / $range));
-
-      if (count($points) > 1) {
-        [$x1, $y1] = $points[count($points) - 2];
-        [$x2, $y2] = $points[count($points) - 1];
-
-        if (($y - $y2) * ($x2 - $x1) === ($y2 - $y1) * ($x - $x2)) {
-          array_pop($points);
-        }
-      }
-
-      $points[] = [$x, $y];
+    if (count($points) === 1) {
+      [$x, $y] = $points[0];
+      echo "<circle class=\"$class\" cx=\"$x\" cy=\"$y\" r=\"4\" fill=\"currentColor\"/>";
+    } else {
+      $coordinates = implode(' ', array_map(static fn ($point) => implode(',', $point), $points));
+      echo "<polyline class=\"$class\" points=\"$coordinates\"/>";
     }
-
-    return array_map(
-      static fn ($point) => $point[0] . ' ' . $point[1],
-      $points
-    );
   }
 
   private static function outputOverlay(
     array  $series,
+    array  $positions,
     array  $lines,
     string $timeFormat,
     int    $decimalPlaces
@@ -362,14 +386,26 @@ class UsGraph {
     $classes = array_keys($lines);
 
     foreach ($series as $index => $point) {
+      $left = $index === 0 ? 0 : ($positions[$index - 1] + $positions[$index]) / 2;
+      $right = $index === $width - 1 ? self::SIZE : ($positions[$index] + $positions[$index + 1]) / 2;
+      $first = (int)($point['first_timestamp'] ?? $point['timestamp']);
+      $last = (int)($point['last_timestamp'] ?? $first);
+      $time = gmdate($timeFormat, $first);
+      if ($last !== $first) {
+        $time .= ' – ' . gmdate($timeFormat, $last);
+      }
+      if (str_contains($timeFormat, 'g:ia')) {
+        $time .= ' UTC';
+      }
+
       echo '<rect x="';
-      echo round(self::SIZE * $index / $width);
+      echo round($left, 2);
       echo '" y="0" width="';
-      echo round(self::SIZE / $width);
+      echo round($right - $left, 2);
       echo '" height="';
       echo self::SIZE;
       echo '" data-time="';
-      echo gmdate($timeFormat, (int)$point['timestamp']);
+      echo htmlspecialchars($time, ENT_QUOTES, 'UTF-8');
       echo '" data-values="';
       echo implode(' ', array_map(
         static fn ($class) => number_format(
