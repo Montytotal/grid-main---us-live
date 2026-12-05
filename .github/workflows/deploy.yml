@@ -67,6 +67,7 @@ jobs:
           test -s public/ads.txt
           test -s public/sitemap.xml
           test -s public/dashboard.css
+          test -s public/uspowerdata-mark.webp
           for page in \
             about methodology contact terms privacy \
             us-electricity-generation us-electricity-demand \
