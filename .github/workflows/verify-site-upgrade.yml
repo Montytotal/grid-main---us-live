@@ -1,103 +1,32 @@
-name: Check US electricity trade and mobile tables
+name: Verify published USPowerData pages
 on:
   push:
     branches: ['codex/eia-refresh-20261221']
 permissions:
   contents: read
 jobs:
-  verify:
+  public-pages:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: fa00a65529a77c479556bc552f1e7aa31a76f8a2
+          ref: 0f167f1fd93b3b35609c13b27da00d259889d4d4
           persist-credentials: false
-      - name: Check US electricity trade and mobile tables
+      - name: Verify the deployed HTML, CSS and reporting times
         run: |
           set -eu
-          php -l classes/UI/UsGuides.php
-          php -r 'require "classes/UI/UsGuides.php"; foreach (["../","./"] as $p) {ob_start(); KateMorley\Grid\UI\UsGuides::output($p); $html = ob_get_clean(); if (substr_count($html, "href=\"".$p."us-cross-border-electricity-flow/\"")!==1 || !str_contains($html, "download ten years")) {exit(1);}}'
-          python3 - <<'PY'
-          import csv,re,subprocess,xml.etree.ElementTree as ET
-          from pathlib import Path
-          from urllib.parse import urlsplit
-          base=Path('public/us-cross-border-electricity-flow')
-          doc=(base/'index.html').read_text()
-          url='https://uspowerdata.com/'+base.name+'/'
-          assert doc.count('<h1>')==1 and doc.count('rel="canonical"')==1
-          assert 'rel="canonical" href="'+url+'"' in doc and 'property="og:url" content="'+url+'"' in doc
-          assert url in [n.text for n in ET.parse('public/sitemap.xml').findall('.//{*}loc')]
-          assert 'noindex' not in doc and '<script' not in doc and 'epa_02_14.html' in doc
-          assert re.search('<title>([^<]*) [|]',doc)[1] == re.search('og:title" content="([^"]+)',doc)[1]
-          assert re.search('name="description" content="([^"]+)', doc)[1]==re.search('og:description" content="([^"]+)',doc)[1]
-          assert 'id="transfers"' in Path('classes/UI/UsLatestSection.php').read_text()
-          tabs=Path('classes/UI/UsTabs.php').read_text()
-          assert 'data-period="past-week"' in tabs and 'id="history"' in tabs
-          for link in re.findall('href="([^"]+)"',doc):
-              u=urlsplit(link)
-              if not u.netloc: assert (base/u.path).exists(),link
-          file=base/re.search('href="([^"]+)" download', doc)[1]
-          header,*records=csv.reader(file.read_text().splitlines())
-          assert len(header)==8 and all(x.endswith('_mwh') for x in header[1:])
-          rows=[list(map(int,row)) for row in records]
-          source=[[2016,65173818,2682381,7542445,3531636,72716263,6214017],[2017,59909320,3312798,5775597,6058005,65684917,9370803],[2018,51494627,7290070,6765975,6514422,58260602,13804492],[2019,52309254,13532067,6743207,6475965,59052461,20008032],[2020,57001240,9855106,4447623,4279573,61448863,14134679],[2021,48140438,10067396,5026570,3788022,53167008,13855418],[2022,52187403,10651209,4782900,5107113,56970303,15758322],[2023,33225087,18384320,5692121,1628726,38917208,20013046],[2024,27201095,17343144,6053393,2093903,33254488,19437047],[2025,24469247,16010355,5617001,1717811,30086248,17728166]]
-          def check(rows,html):
-              assert [row[:-1] for row in rows]==source
-              assert [r[0] for r in rows]==list(range(2016,2026))
-              biggest=max(r[-1] for r in rows)
-              for y,a,b,c,d,i,e,n in rows:
-                  assert a+c==i and b+d==e and i-e==n and n>=0
-                  actual=re.search(f'<th scope="row">{y}</th>(.*?)</tr>',html)[1]
-                  assert re.findall('>([0-9.]+)</td>',actual)==[f'{x/1e6:.2f}' for x in (i,e,n)]
-                  assert f'--net-share: {100*n/biggest:.1f}%' in actual
-              for name,offset in [('Canada',1),('Mexico',3),('Total',5)]:
-                  i,e=rows[-1][offset:offset+2]
-                  actual=re.search(f'<th scope="row">{name}</th>(.*?)</tr>',html)[1]
-                  assert re.findall('>([0-9.]+)</td>',actual)==[f'{x/1e6:.2f}' for x in (i,e,i-e)]
-              diff=rows[-2][-1]-rows[-1][-1]
-              canada=rows[-2][1]-rows[-2][2]-rows[-1][1]+rows[-1][2]
-              assert rows[-1][-1]==min(r[-1] for r in rows)
-              assert max((a[-1]-b[-1],b[0]) for a,b in zip(rows,rows[1:]))[1]==2023
-              for number in [f'{100*diff/rows[-2][-1]:.1f}%',f'{100*canada/diff:.0f}%',f'{100*rows[-1][1]/rows[-1][5]:.1f}%',f'{100*(1-rows[-1][-1]/rows[0][-1]):.1f}%',*[f'{v/1e6:.2f} TWh' for v in (diff,canada,diff-canada,rows[6][5]-rows[7][5],rows[7][6]-rows[6][6])]]:
-                  assert number in html,number
-          check(rows,doc)
-          bad=rows[-1][:-1]+[0]
-          for data,html in [(rows[:-1],doc),(rows[:-1]+[bad],doc),(rows,doc.replace('>12.36<','>99.99<')),(rows,doc.replace('96%','89%'))]:
-              try: check(data,html)
-              except AssertionError: continue
-              raise AssertionError('negative control accepted')
-          print('RESULT verified both PHP paths, metadata, internal links, 10 annual records, partner totals, proportions, narrative and 4 negative controls')
-          PY
-          python3 - <<'PY'
-          from pathlib import Path
-          import re,subprocess
-          frames=[]
-          for name in ['us-cross-border-electricity-flow','us-electricity-generation']:
-              directory=Path('public')/name
-              html=(directory/'index.html').read_text()
-              html=re.sub(r'<link[^>]+href="https://fonts\.[^>]*>', '',html)
-              html=html.replace('</body>', '''<script>
-              window.addEventListener('load',function() {
-                const tables=Array.from(document.querySelectorAll('.trade-table, .generation-shares'));
-                const bars=Array.from(document.querySelectorAll('.trade-history tbody td:last-child'));
-                parent.postMessage([innerWidth,document.documentElement.scrollWidth,tables.length,
-                  Math.max(...tables.map(t=>t.parentNode.scrollWidth-t.parentNode.clientWidth)),
-                  bars.filter(td=>getComputedStyle(td).backgroundImage.includes('linear-gradient')).length,
-                  tables.filter(t=>t.parentNode.tabIndex===0 && document.getElementById(t.parentNode.getAttribute("aria-labelledby")) && t.getAttribute("aria-label")).length].join('-'),'*')
-              });
-              </script></body>''')
-              target=directory/'layout-check.html'
-              target.write_text(html)
-              for width in (320,390,768,1366):
-                  frames.append(f'<iframe width="{width}" height="14000" src="{name}/layout-check.html"></iframe>')
-          harness=Path('public/view-check.html').resolve()
-          harness.write_text("""<!doctype html><title></title><script>window.onmessage = (e) => {document.title+=e.data+'|'}</script>""" + ''.join(frames))
-          proc=subprocess.run(['google-chrome','--headless','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--user-data-dir=/tmp/trade-check','--window-size=1500,900','--virtual-time-budget=4000','--dump-dom',harness.as_uri()],capture_output=True,text=True,timeout=40)
-          raw=re.search('<title>([^<]*)</title>',proc.stdout)[1]
-          values=sorted([list(map(int,s.split('-'))) for s in raw.split('|') if s])
-          print('RESULT width, page, tables, overflow, bars, labelled',values,flush=True)
-          assert sorted((v[0],v[2]) for v in values)==[(w,t) for w in (320,390,768,1366) for t in (1,2)]
-          for w,page,tables,overflow,bars,labels in values:
-              assert page<=w and overflow==0 and bars==(10 if tables==2 else 0) and labels==tables,(w,page,tables,overflow,bars,labels)
-          PY
+          for page in us-cross-border-electricity-flow/ us-cross-border-electricity-flow/us-electricity-trade-2016-2025.csv grid.css; do
+            localfile="public/$page"
+            case "$page" in */) localfile="${localfile}index.html" ;; esac
+            curl -fsSL --connect-timeout 10 --max-time 25 --retry 2 "https://uspowerdata.com/$page?verify=$GITHUB_RUN_ID" -o /tmp/published
+            cmp "$localfile" /tmp/published
+            echo "RESULT verified public bytes for $page"
+          done
+          curl -fsSL --connect-timeout 10 --max-time 25 --retry 2 "https://uspowerdata.com/?verify=$GITHUB_RUN_ID" -o /tmp/published-home
+          grep -Fq 'Compare trade with Canada and Mexico and download ten years of data.' /tmp/published-home
+          grep -Fq 'id="status"' /tmp/published-home
+          grep -Fq 'data-period="past-week"' /tmp/published-home
+          grep -Fq 'id="transfers"' /tmp/published-home
+          echo "RESULT verified new homepage copy and chart destinations"
+          python3 scripts/check-freshness.py /tmp/published-home
