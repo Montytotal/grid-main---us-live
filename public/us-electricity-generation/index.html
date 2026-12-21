@@ -2,19 +2,45 @@
 <html lang="en-us">
   <head>
     <meta charset="utf-8">
-    <title>US Electricity Generation Data Explained | USPowerData</title>
-    <meta name="description" content="Understand the US electricity generation mix on USPowerData, including EIA sources, fuel categories, units, time ranges and chart limitations.">
+    <title>U.S. Electricity Generation by Source in 2025 | USPowerData</title>
+    <meta name="description" content="Compare U.S. electricity generation by source in 2015, 2024 and 2025. See how wind and solar combined overtook coal and explore the latest hourly fuel mix.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-electricity-generation/">
-    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="US Electricity Generation Data Explained"><meta property="og:description" content="A guide to EIA generation data, fuel groups, averages and time coverage on USPowerData."><meta property="og:url" content="https://uspowerdata.com/us-electricity-generation/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261205" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="U.S. Electricity Generation by Source in 2025"><meta property="og:description" content="Compare U.S. electricity generation by source in 2015, 2024 and 2025. See how wind and solar combined overtook coal and explore the latest hourly fuel mix."><meta property="og:url" content="https://uspowerdata.com/us-electricity-generation/">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
     <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#generation">Latest generation</a><a href="../#history">History</a></div></nav></header>
     <main>
-      <h1>US Electricity Generation Data Explained</h1>
-      <p class="privacy-updated">Reviewed <time datetime="2026-12-04">4 December 2026</time></p>
-      <p>The generation sections of USPowerData show how much electricity generation is attributed to broad energy-source groups in the available EIA data. They are designed for comparing the mix and its direction of change, not for identifying individual plants or operators.</p>
+      <h1>U.S. electricity generation by source in 2025</h1>
+      <p class="privacy-updated">Updated <time datetime="2026-12-21">December 21, 2026</time></p>
+      <p>Natural gas supplied <strong>40.9%</strong> of U.S. utility-scale electricity in 2025. Nuclear power accounted for 17.7% and coal for 16.6%. Wind and solar together supplied 17.2%, up from 5.3% a decade earlier.</p>
+
+      <section>
+        <h2 id="annual-mix">How the U.S. electricity mix changed</h2>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="annual-mix">
+          <table class="data-summary-table generation-shares" aria-label="Share of annual U.S. utility-scale net generation by source">
+            <thead><tr><th scope="col">Source</th><th scope="col">2015</th><th scope="col">2024</th><th scope="col">2025</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Natural gas</th><td>32.7%</td><td>43.4%</td><td>40.9%</td></tr>
+              <tr><th scope="row">Nuclear</th><td>19.5%</td><td>18.1%</td><td>17.7%</td></tr>
+              <tr><th scope="row">Coal</th><td>33.2%</td><td>15.1%</td><td>16.6%</td></tr>
+              <tr><th scope="row">Wind</th><td>4.7%</td><td>10.5%</td><td>10.4%</td></tr>
+              <tr><th scope="row">Solar</th><td>0.6%</td><td>5.1%</td><td>6.8%</td></tr>
+              <tr><th scope="row">Hydro</th><td>6.1%</td><td>5.6%</td><td>5.5%</td></tr>
+              <tr><th scope="row">Other, net</th><td>3.2%</td><td>2.1%</td><td>2.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>In 2015, coal produced more than six times as much electricity as wind and solar combined. By 2024, wind and solar had pulled ahead. In 2025, coal generation rose by 82.8 terawatt-hours (TWh), but wind and solar together grew by 90.1 TWh, widening their lead from 19.6 to 27.0 TWh.</p>
+        <p>Renewables supplied <strong>24.0%</strong> of utility-scale electricity in 2025 when conventional hydropower, biomass and geothermal are counted alongside wind and solar. Small solar installations such as rooftop systems fall outside this comparison.</p>
+        <p>USPowerData calculated these shares from the U.S. Energy Information Administration’s <cite>Electric Power Annual</cite>, <a href="https://www.eia.gov/electricity/annual/html/epa_03_01_a.html">Table 3.1.A</a> and <a href="https://www.eia.gov/electricity/annual/html/epa_03_01_b.html">Table 3.1.B</a>. Each share uses that year’s national total. Hydro covers conventional plants. Other includes biomass, geothermal, petroleum and the net contribution of pumped storage. Rounding can leave the total slightly below or above 100%.</p>
+      </section>
+
+      <section>
+        <h2>Why does the hourly mix look different?</h2>
+        <p>The <a href="../#generation">latest Lower 48 fuel mix</a> covers one reported hour. After sunset, solar output can fall close to zero even though solar supplied 6.8% of U.S. utility-scale generation over the full year. Compare the <a href="../#past-day">past day</a> with the <a href="../#past-year">latest 12 published months</a> to see how those daily swings average out.</p>
+      </section>
 
       <section>
         <h2 id="source-table-heading">Generation views at a glance</h2>
@@ -35,7 +61,7 @@
       <section>
         <h2>What the latest generation mix shows</h2>
         <p>The <a href="../#generation">latest generation pie</a> uses the newest usable hourly fuel-mix observation. Each outer segment is a displayed source such as gas, coal, wind, solar, hydroelectric or nuclear. Inner segments show fossil fuels, renewables, nuclear and other sources. Percentages are shares of the displayed positive generation total for that snapshot.</p>
-        <p>Hovering or focusing an interactive segment reveals its source, power and share for that period. The table beside the pie provides the same categories without requiring pointer interaction.</p>
+        <p>Hover over or tap a segment for its source, power and share. The accompanying table lists the same figures.</p>
       </section>
 
       <section>
