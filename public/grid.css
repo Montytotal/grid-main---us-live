@@ -1741,6 +1741,22 @@ body.us-grid.privacy-page .data-summary-table td {
   vertical-align: top;
 }
 
+body.us-grid.privacy-page .generation-shares {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+body.us-grid.privacy-page .generation-shares :is(th, td):not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media screen and (max-width: 520px) {
+  body.us-grid.privacy-page .generation-shares :is(th, td) {
+    padding: 10px 4px;
+  }
+}
+
 body.us-grid.privacy-page .data-summary-table thead th {
   background: rgba(17, 81, 120, 0.28);
   color: #82e1ff;

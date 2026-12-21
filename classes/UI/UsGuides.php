@@ -11,7 +11,7 @@ class UsGuides {
         <div class="data-directory-links">
           <a href="<?= $path ?>us-electricity-generation/">
             <strong>U.S. electricity generation by source</strong>
-            <span>Understand fuel mix, units, time ranges and source coverage.</span>
+            <span>Compare the 2025 U.S. power mix with 2024 and 2015.</span>
           </a>
           <a href="<?= $path ?>us-electricity-demand/">
             <strong>U.S. electricity demand data</strong>
