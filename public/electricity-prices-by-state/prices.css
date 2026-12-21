@@ -1,14 +1,16 @@
 .price-intro p { margin-top: 14px; color: #c4d6e4; font-size: 1.08rem; }
-.price-range {
+body.us-grid .price-range {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: stretch;
   margin: 22px 0 0;
   border-block: 1px solid var(--us-border-soft);
   padding: 16px 0;
   gap: 12px;
 }
-.price-range dt, .price-meta, .note { color: #b1c8d9; font-size: .93rem; }
-.price-range dd {
+body.us-grid .price-range dt, .price-meta, .note { color: #b1c8d9; font-size: .93rem; }
+body.us-grid .price-range dt { white-space: normal; line-height: 1.35; }
+body.us-grid .price-range dd {
   margin: 4px 0 0;
   font-size: clamp(1.6rem, 3vw, 2rem);
   font-variant-numeric: tabular-nums;
@@ -49,9 +51,9 @@
 #no-results, .note { margin-top: 16px; }
 #reset { width: auto; cursor: pointer; color: var(--us-cyan); }
 @media (max-width: 610px) {
-  .price-range { grid-template-columns: auto; gap: 6px; }
-  .price-range div { display: flex; align-items: baseline; justify-content: space-between; }
-  .price-range dd { font-size: 1.2rem; margin: 0; }
+  body.us-grid .price-range { grid-template-columns: auto; gap: 6px; }
+  body.us-grid .price-range div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; text-align: left; }
+  body.us-grid .price-range dd { font-size: 1.2rem; margin: 0; flex-shrink: 0; }
   #tools:not([hidden]) { grid-template-columns: 1fr; }
   #rates { font-size: .91rem; }
   #rates :is(th,td) { padding: 11px 4px; }
