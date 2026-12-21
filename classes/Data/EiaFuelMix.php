@@ -61,19 +61,22 @@ class EiaFuelMix {
    * @throws DataException If the request or response is invalid
    */
   private static function fetchPage(string $apiKey, int $offset): array {
-    $url = sprintf(
-      'https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/?api_key=%s&frequency=hourly&data[0]=value&facets[respondent][]=US48&sort[0][column]=period&sort[0][direction]=desc&offset=%d&length=%d',
-      urlencode($apiKey),
-      $offset,
-      self::PAGE_LENGTH
-    );
+    $url = 'https://api.eia.gov/v2/electricity/rto/fuel-type-data/data?' . http_build_query([
+      'api_key' => $apiKey,
+      'frequency' => 'hourly',
+      'data' => ['value'],
+      'facets' => ['respondent' => ['US48']],
+      'sort' => [['column' => 'period', 'direction' => 'desc']],
+      'offset' => $offset,
+      'length' => self::PAGE_LENGTH,
+    ], '', '&', PHP_QUERY_RFC3986);
 
     $context = stream_context_create([
       'http' => [
         'method' => 'GET',
         'timeout' => 20,
         'header' => implode("\r\n", [
-          'User-Agent: Mozilla/5.0',
+          'User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)',
           'Accept: application/json'
         ])
       ]
@@ -94,7 +97,7 @@ class EiaFuelMix {
     }
 
     if ($rawData === false) {
-      throw new DataException('Failed to read EIA fuel mix data');
+      throw new DataException('Failed to read EIA fuel mix data' . EiaHttp::failureDetail($http_response_header ?? []));
     }
 
     $jsonData = json_decode($rawData, true);

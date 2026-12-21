@@ -23,26 +23,22 @@ class EiaInterchangeData {
       throw new DataException('Missing EIA API key');
     }
 
-    $url = sprintf(
-      'https://api.eia.gov/v2/electricity/rto/interchange-data/data/?api_key=%s&frequency=hourly&data[0]=value',
-      urlencode($apiKey)
-    );
-
-    foreach (array_keys(self::NEIGHBOURS) as $neighbour) {
-      $url .= '&facets[toba][]=' . urlencode($neighbour);
-    }
-
-    $url .= sprintf(
-      '&sort[0][column]=period&sort[0][direction]=desc&offset=0&length=%d',
-      self::PAGE_LENGTH
-    );
+    $url = 'https://api.eia.gov/v2/electricity/rto/interchange-data/data?' . http_build_query([
+      'api_key' => $apiKey,
+      'frequency' => 'hourly',
+      'data' => ['value'],
+      'facets' => ['toba' => array_keys(self::NEIGHBOURS)],
+      'sort' => [['column' => 'period', 'direction' => 'desc']],
+      'offset' => 0,
+      'length' => self::PAGE_LENGTH,
+    ], '', '&', PHP_QUERY_RFC3986);
 
     $context = stream_context_create([
       'http' => [
         'method' => 'GET',
         'timeout' => 20,
         'header' => implode("\r\n", [
-          'User-Agent: Mozilla/5.0',
+          'User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)',
           'Accept: application/json'
         ])
       ]
@@ -51,7 +47,7 @@ class EiaInterchangeData {
     $rawData = @file_get_contents($url, false, $context);
 
     if ($rawData === false) {
-      throw new DataException('Failed to read EIA interchange data');
+      throw new DataException('Failed to read EIA interchange data' . EiaHttp::failureDetail($http_response_header ?? []));
     }
 
     $jsonData = json_decode($rawData, true);

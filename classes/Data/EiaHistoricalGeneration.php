@@ -123,24 +123,25 @@ class EiaHistoricalGeneration
 
     private static function fetchRows(string $apiKey): array
     {
-        $fuelFacets = '';
-
-        foreach (array_keys(self::FUEL_MAP) as $fuelType) {
-            $fuelFacets .= '&facets[fueltypeid][]=' . urlencode($fuelType);
-        }
-
-        $url = sprintf(
-            'https://api.eia.gov/v2/electricity/electric-power-operational-data/data/?api_key=%s&frequency=monthly&data[0]=generation&facets[location][]=US&facets[sectorid][]=99%s&sort[0][column]=period&sort[0][direction]=asc&offset=0&length=%d',
-            urlencode($apiKey),
-            $fuelFacets,
-            self::PAGE_LENGTH
-        );
+        $url = 'https://api.eia.gov/v2/electricity/electric-power-operational-data/data?' . http_build_query([
+            'api_key' => $apiKey,
+            'frequency' => 'monthly',
+            'data' => ['generation'],
+            'facets' => [
+                'location' => ['US'],
+                'sectorid' => ['99'],
+                'fueltypeid' => array_keys(self::FUEL_MAP),
+            ],
+            'sort' => [['column' => 'period', 'direction' => 'asc']],
+            'offset' => 0,
+            'length' => self::PAGE_LENGTH,
+        ], '', '&', PHP_QUERY_RFC3986);
         $context = stream_context_create([
             'http' => [
                 'method' => 'GET',
                 'timeout' => 30,
                 'header' => implode("\r\n", [
-                    'User-Agent: Mozilla/5.0',
+                    'User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)',
                     'Accept: application/json',
                 ]),
             ],
@@ -160,7 +161,7 @@ class EiaHistoricalGeneration
         }
 
         if ($rawData === false) {
-            throw new DataException('Failed to read historical EIA generation data');
+            throw new DataException('Failed to read historical EIA generation data' . EiaHttp::failureDetail($http_response_header ?? []));
         }
 
         $jsonData = json_decode($rawData, true);

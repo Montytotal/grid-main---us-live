@@ -24,13 +24,13 @@ class EiaCarbonIntensity {
       'facets' => ['stateID' => ['US']],
       'sort' => [['column' => 'period', 'direction' => 'desc']],
       'length' => 5,
-    ]);
+    ], '', '&', PHP_QUERY_RFC3986);
     $context = stream_context_create(['http' => [
       'timeout' => 6,
-      'header' => 'Accept: application/json',
+      'header' => "User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)\r\nAccept: application/json",
     ]]);
     $response = @file_get_contents(
-      'https://api.eia.gov/v2/electricity/state-electricity-profiles/summary/data/?' . $query,
+      'https://api.eia.gov/v2/electricity/state-electricity-profiles/summary/data?' . $query,
       false,
       $context
     );
