@@ -1,0 +1,67 @@
+name: Test the generation guide without publishing
+on:
+  push:
+    branches: ['codex/eia-refresh-20261221']
+permissions:
+  contents: read
+jobs:
+  guides:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 15d0a315769297d17c265733300a8d901b9870ba
+          persist-credentials: false
+      - name: Check content and links
+        run: |
+          php -l classes/UI/UsGuides.php
+          php -r 'require "classes/UI/UsGuides.php"; KateMorley\Grid\UI\UsGuides::output("./");' > /tmp/guides.html
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          page = Path('public/us-electricity-generation/index.html').read_text()
+          demand = Path('public/us-electricity-demand/index.html').read_text()
+          directory = Path('/tmp/guides.html').read_text()
+          assert 'Compare the 2025 U.S. power mix with 2024 and 2015.' in directory and 'href="./us-electricity-generation/"' in directory
+          assert 'href="../#status">Latest balance' in demand
+          dashboard = ''.join(p.read_text() for p in Path('classes/UI').glob('Us*.php'))
+          for html in [page,demand]:
+              assert html.count('<h1>')==1 and html.count('rel="canonical"')==1
+              for target in re.findall('href="\.\./#([^"]+)"',html):
+                  assert f'id="{target}"' in dashboard or f'data-period="{target}"' in dashboard,target
+              for route in re.findall('href="\.\./([a-z-]+)/"',html):
+                  assert (Path('public')/route/'index.html').is_file(),route
+          data = page.split('class="data-summary-table generation-shares"')[1].split('</table>')[0]
+          assert data.count('scope="row"')==7 and data.count('scope="col"')==4
+          vals = [float(v) for v in re.findall(r'<td>([0-9.]+)%</td>',data)]
+          assert len(vals)==21
+          for i in range(3):
+              assert abs(sum(vals[i::3])-100)<.21
+          print('RESULT guide links, table, metadata and PHP rendering passed')
+          PY
+      - name: Check narrow, tablet and desktop layouts
+        run: |
+          cd public/us-electricity-generation
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,subprocess
+          html=Path('index.html').read_text()
+          html=re.sub(r'<link[^>]+href="https://fonts\.[^>]*>', '',html)
+          html=html.replace('</body>', '''<script>
+          const table=document.querySelector('.generation-shares');
+          const wrap=table.parentNode;
+          document.title=[innerWidth,document.documentElement.scrollWidth,wrap.clientWidth,table.scrollWidth,table.rows.length].join('-');
+          </script></body>''')
+          target=Path('layout-check.html').resolve()
+          target.write_text(html)
+          for width in (320,390,768,1366):
+              proc=subprocess.run(['google-chrome','--headless','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--user-data-dir=/tmp/guide-check-'+str(width),'--window-size='+str(width)+',900','--dump-dom',target.as_uri()],capture_output=True,text=True,timeout=30)
+              if proc.returncode:
+                  print(proc.stderr[-550:])
+                  raise SystemExit('Test browser failed to start')
+              values=list(map(int,re.search('<title>([0-9-]+)</title>',proc.stdout).group(1).split('-')))
+              print('RESULT viewport, page, container, table and row count',values,flush=True)
+              view,page,container,table,rows=values
+              assert view==width and page<=view and table<=container+1 and rows==8
+          PY
