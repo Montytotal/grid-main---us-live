@@ -19,7 +19,7 @@ class UsGuides {
           </a>
           <a href="<?= $path ?>us-cross-border-electricity-flow/">
             <strong>U.S. electricity imports and exports</strong>
-            <span>Read the flow sign, Canada and Mexico reports, and reconciliation limits.</span>
+            <span>Compare trade with Canada and Mexico and download ten years of data.</span>
           </a>
           <a href="<?= $path ?>methodology/">
             <strong>Methodology and data sources</strong>
