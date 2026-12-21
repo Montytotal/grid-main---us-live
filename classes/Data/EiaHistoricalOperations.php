@@ -111,20 +111,19 @@ class EiaHistoricalOperations
 
     private static function fetchRows(string $apiKey): array
     {
-        $typeFacets = '';
-
-        foreach (self::TYPES as $type) {
-            $typeFacets .= '&facets[type][]=' . urlencode($type);
-        }
-
-        $baseUrl = sprintf(
-            'https://api.eia.gov/v2/electricity/rto/daily-region-data/data/?api_key=%s&frequency=daily&data[0]=value&facets[respondent][]=%s&facets[timezone][]=%s%s&start=2019-01-01&end=%s&sort[0][column]=period&sort[0][direction]=asc',
-            urlencode($apiKey),
-            urlencode(self::RESPONDENT),
-            urlencode(self::TIMEZONE),
-            $typeFacets,
-            gmdate('Y-m-d', time() - 86400)
-        );
+        $baseUrl = 'https://api.eia.gov/v2/electricity/rto/daily-region-data/data?' . http_build_query([
+            'api_key' => $apiKey,
+            'frequency' => 'daily',
+            'data' => ['value'],
+            'facets' => [
+                'respondent' => [self::RESPONDENT],
+                'timezone' => [self::TIMEZONE],
+                'type' => self::TYPES,
+            ],
+            'start' => '2019-01-01',
+            'end' => gmdate('Y-m-d', time() - 86400),
+            'sort' => [['column' => 'period', 'direction' => 'asc']],
+        ], '', '&', PHP_QUERY_RFC3986);
         $rows = [];
         $total = null;
 
@@ -166,7 +165,7 @@ class EiaHistoricalOperations
                 'method' => 'GET',
                 'timeout' => 30,
                 'header' => implode("\r\n", [
-                    'User-Agent: Mozilla/5.0',
+                    'User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)',
                     'Accept: application/json',
                 ]),
             ],
@@ -186,7 +185,7 @@ class EiaHistoricalOperations
         }
 
         if ($rawData === false) {
-            throw new DataException('Failed to read historical EIA operating data');
+            throw new DataException('Failed to read historical EIA operating data' . EiaHttp::failureDetail($http_response_header ?? []));
         }
 
         $jsonData = json_decode($rawData, true);

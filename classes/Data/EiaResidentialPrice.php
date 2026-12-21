@@ -21,13 +21,13 @@ class EiaResidentialPrice {
       'facets' => ['stateid' => ['US'], 'sectorid' => ['RES']],
       'sort' => [['column' => 'period', 'direction' => 'desc']],
       'length' => 18,
-    ]);
+    ], '', '&', PHP_QUERY_RFC3986);
     $context = stream_context_create(['http' => [
       'timeout' => 6,
-      'header' => 'Accept: application/json',
+      'header' => "User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)\r\nAccept: application/json",
     ]]);
     $response = @file_get_contents(
-      'https://api.eia.gov/v2/electricity/retail-sales/data/?' . $query,
+      'https://api.eia.gov/v2/electricity/retail-sales/data?' . $query,
       false,
       $context
     );
