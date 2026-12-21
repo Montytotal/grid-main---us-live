@@ -28,7 +28,7 @@ jobs:
               raise SystemExit('EIA key is unavailable to this run')
           params = [('api_key',key),('frequency','hourly'),('data[0]','value'),('facets[respondent][]','US48'),('sort[0][column]','period'),('sort[0][direction]','desc'),('offset','0'),('length','5000')]
           url = 'https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/?'+urllib.parse.urlencode(params)
-          request = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'})
+          request = urllib.request.Request(url, headers={'User-Agent':'USPowerData/1.0 (+https://uspowerdata.com/contact/)','Accept':'application/json'})
           try:
               with urllib.request.urlopen(request,timeout=20) as r:
                   print('RESULT fuel mix', r.status, len(json.load(r)['response']['data']), 'rows')
@@ -41,7 +41,7 @@ jobs:
               except (ValueError, AttributeError, UnicodeError):
                   pass
               print('RESULT service',e.code,code if code in allowed else 'unclassified',e.headers.get_content_type())
-              for tag in [b'cloudfront',b'cloudflare',b'access denied',b'temporarily blocked',b'request blocked',b'maintenance',b'forbidden',b'amazonaws',b'rate limit',b'captcha',b'api key',b'error 403',b'web application firewall',b'akamai',b'503 service unavailable']:
+              for tag in [b'errors.edgesuite.net',b'support id',b'not authorized',b'reference #',b'you don\'t have permission',b'request rejected',b'cloudfront',b'cloudflare',b'access denied',b'temporarily blocked',b'request blocked',b'maintenance',b'forbidden',b'amazonaws',b'rate limit',b'captcha',b'api key',b'error 403',b'web application firewall',b'akamai',b'503 service unavailable']:
                   if tag in raw.lower():
                       print('RESULT page category',tag.decode())
               raise SystemExit('Service error, stopping before build')
@@ -52,6 +52,7 @@ jobs:
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: |
+          for f in classes/Data/Eia*.php; do sed -i 's@User-Agent: Mozilla/5.0@User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)@g' "$f"; done
           docker run --rm --user "$(id -u):$(id -g)" -e EIA_API_KEY --volume "$PWD:/var/grid" --workdir /var/grid php:8.3-cli-alpine php update-us.php
           python3 scripts/check-freshness.py public/index.html
           python3 scripts/check-freshness.py public/us/index.html --match public/index.html
