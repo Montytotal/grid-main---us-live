@@ -1,0 +1,94 @@
+name: Check state prices in PHP and Chrome
+on:
+  push:
+    branches: ['codex/eia-refresh-20261221']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 974280b3f533c64e9274701b7c745cba766939d2
+          persist-credentials: false
+      - name: Check state prices in PHP and Chrome
+        run: |
+          set -eu
+          php -l classes/UI/UsUI.php
+          node --check public/electricity-prices-by-state/prices.js
+          php <<'PHP'
+          <?php
+          require 'classes/State/UsState.php';
+          require 'classes/Data/EiaResidentialPrice.php';
+          require 'classes/Data/EiaCarbonIntensity.php';
+          require 'classes/UI/UsUI.php';
+          $s=(new ReflectionClass(KateMorley\Grid\State\UsState::class))->newInstanceWithoutConstructor();
+          $prices=new ReflectionMethod(KateMorley\Grid\UI\UsUI::class, 'outputPrices');
+          foreach (['./','../'] as $prefix) {
+            foreach ([null, ['period'=>'2025-01','price'=>15.50,'year_change'=>null]] as $data) {
+              $s->latest=['retail_price'=>$data];
+              ob_start(); $prices->invoke(null,$s,$prefix); $fragment=ob_get_clean();
+              if (substr_count($fragment, 'href="'.$prefix.'electricity-prices-by-state/"')!==1 ||
+                  !str_contains($fragment,$data?'15.50':'monthly figure is unavailable') ||
+                  !str_contains($fragment,'id="prices"')) throw new Exception('Dashboard mismatch');
+            }
+          }
+          echo "RESULT PHP price card links for both page paths with and without monthly observations\n";
+          PHP
+          python3 - <<'PY'
+          from pathlib import Path
+          import re,subprocess,json,html
+          root=Path('public/electricity-prices-by-state')
+          doc=(root/'index.html').read_text()
+          doc=re.sub(r'<link[^>]+href="https://fonts\.[^>]*>', '',doc)
+          test="""<script>
+          window.addEventListener('load', () => {
+          let errors=[]
+          const get = id=>document.getElementById(id)
+          const check = (ok,msg)=>{if(!ok)errors.push(msg)}
+          const list = ()=>Array.from(document.querySelectorAll('#rates tbody tr')).filter(r=>r.offsetHeight>0)
+          const first = ()=>list()[0]?.dataset.code
+          const scripted = !!document.querySelector('script[src]')
+          const state=get('state'),order=get('order'),reset=get('reset')
+          let w=document.documentElement.scrollWidth
+          try {
+          check(w<=innerWidth,'overflow-'+w)
+          check(list().length===51,'initial')
+          check(list().every(r=>r.cells[3].getBoundingClientRect().right<=innerWidth),'table')
+          check(list().every(r=>getComputedStyle(r.cells[1]).backgroundImage.includes('gradient')),'bars')
+          check(document.querySelector('.us-brand-mark').naturalWidth>0,'logo')
+          check(get('tools').getBoundingClientRect().width>0===scripted,'tools')
+          if(scripted){
+           const search=q=>{state.value=q;state.dispatchEvent(new Event('input'))}
+           for(const [s,code] of [['low','ND'],['high','HI'],['rise','DC'],['fall','NV'],['name','AL']]){
+             order.value=s;order.dispatchEvent(new Event('change'))
+             check(first()===code && list().length===51,s)
+           }
+           for(const [q,code] of [[' ca ','CA'],['D.C.','DC'],['Mississippi','MS'],['neW YoRK','NY']]){
+             search(q);check(first()===code && list().length===1,q)
+           }
+           search('Carolina');check(list().length===2,'partial')
+           search('unknown');check(!list().length && !get('no-results').hidden && get('count').textContent==='0 matches','empty')
+           reset.click();check(list().length===51 && document.activeElement===state && get('no-results').hidden,'reset')
+           check(state.labels.length && order.labels.length && state.tabIndex===0 && order.tabIndex===0 && reset.tabIndex===0,'keyboard')
+          }
+          } catch (e) {errors.push(String(e))}
+          parent.postMessage({width:innerWidth,scripted,errors},'*')
+          })
+          </script>"""
+          frames=[]
+          for active in [True,False]:
+              page=doc if active else doc.replace('<script src="prices.js" defer></script>','')
+              target=root/('interactive.html' if active else 'static.html')
+              target.write_text(page.replace('</body>',test+'</body>'))
+              for w in ([320,375,390,521,768,1366] if active else [320,1366]):
+                  frames.append(f'<iframe src="{target.name}" width="{w}" height="820"></iframe>')
+          harness=root/'qa.html'
+          harness.write_text('<!doctype html><title>waiting</title><script>let reports=[];onmessage=e=>{reports.push(e.data);document.title=JSON.stringify(reports)}</script>'+''.join(frames))
+          p=subprocess.run(['google-chrome','--headless','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--disable-background-networking','--user-data-dir=/tmp/price-layout','--window-size=1500,900','--virtual-time-budget=4500','--dump-dom',harness.resolve().as_uri()],capture_output=True,text=True,timeout=45,check=True)
+          reports=json.loads(html.unescape(re.search('<title>(.*?)</title>',p.stdout)[1]))
+          for r in reports: print('RESULT',r)
+          assert len(reports)==8 and all(not r['errors'] for r in reports)
+          PY
