@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 974280b3f533c64e9274701b7c745cba766939d2
+          ref: 96b100e23d18c3ed5af39b0ff62447b1bf9a337e
           persist-credentials: false
       - name: Check state prices in PHP and Chrome
         run: |
@@ -54,7 +54,8 @@ jobs:
           const state=get('state'),order=get('order'),reset=get('reset')
           let w=document.documentElement.scrollWidth
           try {
-          check(w<=innerWidth,'overflow-'+w)
+          check(w<=innerWidth,'overflow-'+w+' '+Array.from(document.querySelectorAll('body *')).filter(e=>e.getBoundingClientRect().right>innerWidth).map(e=>e.tagName+e.id).slice(0,5))
+          check(getComputedStyle(document.querySelector('.price-range')).gridTemplateColumns.split(' ').length===(innerWidth<=610?1:3),'summary columns')
           check(list().length===51,'initial')
           check(list().every(r=>r.cells[3].getBoundingClientRect().right<=innerWidth),'table')
           check(list().every(r=>getComputedStyle(r.cells[1]).backgroundImage.includes('gradient')),'bars')
