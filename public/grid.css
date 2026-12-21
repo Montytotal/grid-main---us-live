@@ -1741,19 +1741,34 @@ body.us-grid.privacy-page .data-summary-table td {
   vertical-align: top;
 }
 
-body.us-grid.privacy-page .generation-shares {
+body.us-grid.privacy-page :is(.generation-shares, .trade-table) {
   min-width: 0;
   font-variant-numeric: tabular-nums;
 }
 
-body.us-grid.privacy-page .generation-shares :is(th, td):not(:first-child) {
+body.us-grid.privacy-page :is(.generation-shares, .trade-table) :is(th, td):not(:first-child) {
   text-align: right;
   white-space: nowrap;
 }
 
 @media screen and (max-width: 520px) {
-  body.us-grid.privacy-page .generation-shares :is(th, td) {
+  body.us-grid.privacy-page :is(.generation-shares, .trade-table) :is(th, td) {
     padding: 10px 4px;
+  }
+}
+
+body.us-grid.privacy-page .trade-history td:last-child {
+  width: 35%;
+  background: linear-gradient(to right, rgba(68, 191, 255, 0.24) var(--net-share), transparent var(--net-share));
+}
+
+@media screen and (max-width: 420px) {
+  body.us-grid.privacy-page .trade-table {
+    font-size: 0.84rem;
+  }
+
+  body.us-grid.privacy-page .trade-history td:last-child {
+    width: auto;
   }
 }
 

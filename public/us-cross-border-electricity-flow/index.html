@@ -2,19 +2,65 @@
 <html lang="en-us">
   <head>
     <meta charset="utf-8">
-    <title>US Cross-Border Electricity Flow Data | USPowerData</title>
-    <meta name="description" content="Understand USPowerData net electricity imports and exports, the EIA total-interchange sign, Canada and Mexico reports, reconciliation and timing limits.">
+    <title>U.S. Electricity Imports and Exports in 2025 | USPowerData</title>
+    <meta name="description" content="Compare U.S. electricity trade with Canada and Mexico in 2025. Explore ten years of imports, exports and net imports, and download the data as a CSV.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-cross-border-electricity-flow/">
-    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="US Cross-Border Electricity Flow Data"><meta property="og:description" content="How to interpret EIA US48 net interchange, imports, exports and country-report reconciliation on USPowerData."><meta property="og:url" content="https://uspowerdata.com/us-cross-border-electricity-flow/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261205" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="U.S. Electricity Imports and Exports in 2025"><meta property="og:description" content="Compare U.S. electricity trade with Canada and Mexico in 2025. Explore ten years of imports, exports and net imports, and download the data as a CSV."><meta property="og:url" content="https://uspowerdata.com/us-cross-border-electricity-flow/">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
     <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#transfers">Latest flow</a><a href="../#history">Flow history</a></div></nav></header>
     <main>
-      <h1>US Cross-Border Electricity Flow Data</h1>
-      <p class="privacy-updated">Reviewed: 15 July 2026</p>
-      <p>USPowerData presents EIA net interchange as a national Lower 48 flow measure and, when available, shows separately reported direct interchange with Canada and Mexico. These are related reports with different collection paths, not interchangeable totals.</p>
+      <h1>U.S. electricity imports and exports in 2025</h1>
+      <p class="privacy-updated">Updated <time datetime="2026-12-21">December 21, 2026</time></p>
+      <p>The United States imported <strong>30.09 terawatt-hours (TWh)</strong> of electricity and exported <strong>17.73 TWh</strong> in 2025. That left 12.36 TWh of net imports, down 10.6% from 2024 and the lowest level in the ten years shown here.</p>
+
+      <section>
+        <h2 id="trade-partners">How much electricity came from Canada and Mexico?</h2>
+        <p>Canada supplied 81.3% of U.S. electricity imports in 2025. Electricity moved both ways across each border. Subtracting U.S. exports from imports gives the net amount the U.S. received from each country.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="trade-partners">
+          <table class="data-summary-table trade-table" aria-label="U.S. electricity trade by partner in 2025, in terawatt-hours">
+            <thead><tr><th scope="col">Partner</th><th scope="col">Imports</th><th scope="col">Exports</th><th scope="col">Net</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Canada</th><td>24.47</td><td>16.01</td><td>8.46</td></tr>
+              <tr><th scope="row">Mexico</th><td>5.62</td><td>1.72</td><td>3.90</td></tr>
+              <tr><th scope="row">Total</th><td>30.09</td><td>17.73</td><td>12.36</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>All figures are in TWh. Net imports from Canada fell by 1.40 TWh in 2025, accounting for 96% of the 1.46 TWh drop in the U.S. total. Net imports from Mexico fell by 0.06 TWh.</p>
+      </section>
+
+      <section>
+        <h2 id="trade-history">U.S. electricity trade from 2016 to 2025</h2>
+        <p>Net imports fell 81.4% between 2016 and 2025. The steepest annual drop came in 2023, when imports fell by 18.05 TWh and exports rose by 4.25 TWh. All figures are in TWh. The bars show net imports on a scale starting at zero.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="trade-history">
+          <table class="data-summary-table trade-table trade-history" aria-label="Annual U.S. electricity imports, exports and net imports in terawatt-hours">
+            <thead><tr><th scope="col">Year</th><th scope="col">Imports</th><th scope="col">Exports</th><th scope="col">Net</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">2025</th><td>30.09</td><td>17.73</td><td style="--net-share: 18.6%">12.36</td></tr>
+              <tr><th scope="row">2024</th><td>33.25</td><td>19.44</td><td style="--net-share: 20.8%">13.82</td></tr>
+              <tr><th scope="row">2023</th><td>38.92</td><td>20.01</td><td style="--net-share: 28.4%">18.90</td></tr>
+              <tr><th scope="row">2022</th><td>56.97</td><td>15.76</td><td style="--net-share: 62.0%">41.21</td></tr>
+              <tr><th scope="row">2021</th><td>53.17</td><td>13.86</td><td style="--net-share: 59.1%">39.31</td></tr>
+              <tr><th scope="row">2020</th><td>61.45</td><td>14.13</td><td style="--net-share: 71.1%">47.31</td></tr>
+              <tr><th scope="row">2019</th><td>59.05</td><td>20.01</td><td style="--net-share: 58.7%">39.04</td></tr>
+              <tr><th scope="row">2018</th><td>58.26</td><td>13.80</td><td style="--net-share: 66.8%">44.46</td></tr>
+              <tr><th scope="row">2017</th><td>65.68</td><td>9.37</td><td style="--net-share: 84.7%">56.31</td></tr>
+              <tr><th scope="row">2016</th><td>72.72</td><td>6.21</td><td style="--net-share: 100.0%">66.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><a href="us-electricity-trade-2016-2025.csv" download>Download U.S. electricity trade by country, 2016–2025 (CSV)</a></p>
+        <p>USPowerData calculated net imports and changes from the U.S. Energy Information Administration’s <cite>Electric Power Annual</cite>, <a href="https://www.eia.gov/electricity/Annual/table.php?t=epa_02_14.html">Table 2.14</a> (Form EIA-111). The CSV keeps the original megawatt-hours (MWh). One TWh equals one million MWh. Rounding can make the displayed totals differ slightly from the sum of the rows.</p>
+      </section>
+
+      <section>
+        <h2>Why can the U.S. export power during a net import year?</h2>
+        <p>The annual figures add up energy traded over a whole year. The <a href="../#transfers">latest Lower 48 flow</a> shows average power in gigawatts (GW) for one reported hour. For example, an hour with 2 GW of net exports sends 2 GWh out of the country. Two hours with 3 GW of net imports each bring 6 GWh back in, leaving 4 GWh of net imports over the three hours.</p>
+        <p>Explore the <a href="../#past-week">past week of hourly flows</a> to check whether the direction changed. The dashboard uses EIA-930 operating reports, which can differ from the annual trade survey.</p>
+      </section>
 
       <section>
         <h2 id="source-table-heading">Flow measures at a glance</h2>
