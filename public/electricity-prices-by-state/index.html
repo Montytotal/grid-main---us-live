@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <title>Electricity Prices by State in 2025 | USPowerData</title>
+    <meta name="description" content="Compare residential electricity prices in all 50 states and DC, see how rates changed from 2024 to 2025 and download the EIA figures in cents per kWh.">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="https://uspowerdata.com/electricity-prices-by-state/">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Electricity Prices by State in 2025"><meta property="og:description" content="Compare residential electricity prices in all 50 states and DC, see how rates changed from 2024 to 2025 and download the EIA figures in cents per kWh."><meta property="og:url" content="https://uspowerdata.com/electricity-prices-by-state/">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="stylesheet" href="prices.css">
+    <script src="prices.js" defer></script>
+  </head>
+  <body class="us-grid privacy-page">
+    <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#prices">U.S. dashboard</a><a href="#source">Data source</a></div></nav></header>
+    <main>
+      <div class="price-intro">
+        <h1>Electricity prices by state in 2025</h1>
+        <p>U.S. households paid an average of <strong>17.23¢ per kilowatt-hour</strong> in 2025, up 4.6% from 16.48¢ in 2024. Residential prices rose in 46 states and the District of Columbia.</p>
+        <dl class="price-range">
+          <div><dt>Lowest · North Dakota</dt><dd>11.82¢</dd></div>
+          <div><dt>U.S. average</dt><dd>17.23¢</dd></div>
+          <div><dt>Highest · Hawaii</dt><dd>40.40¢</dd></div>
+        </dl>
+      </div>
+
+      <section id="comparison" aria-labelledby="compare-heading">
+        <h2 id="compare-heading">Residential rates in cents per kWh</h2>
+        <div id="tools" hidden>
+          <label>Find a state or DC
+            <input id="state" type="search" placeholder="Name or abbreviation" autocomplete="off" aria-controls="rates">
+          </label>
+          <label>Sort by
+            <select id="order" aria-controls="rates">
+              <option value="name">State A–Z</option>
+              <option value="low">Lowest price first</option>
+              <option value="high">Highest price first</option>
+              <option value="rise">Largest increase first</option>
+              <option value="fall">Largest decrease first</option>
+            </select>
+          </label>
+        </div>
+        <div class="price-meta">
+          <span id="count" role="status">50 states and DC</span>
+          <a href="residential-electricity-prices-2025.csv" download>Download all rates (CSV)</a>
+        </div>
+        <table id="rates" aria-labelledby="compare-heading">
+          <thead><tr><th scope="col">State</th><th scope="col">2025</th><th scope="col">2024</th><th scope="col">Change</th></tr></thead>
+          <tbody>
+              <tr data-code="AL"><th scope="row">Alabama</th><td style="--price: 39.83%">16.09</td><td>15.18</td><td>+6.0%</td></tr>
+              <tr data-code="AK"><th scope="row">Alaska</th><td style="--price: 64.63%">26.11</td><td>24.82</td><td>+5.2%</td></tr>
+              <tr data-code="AZ"><th scope="row">Arizona</th><td style="--price: 37.77%">15.26</td><td>14.91</td><td>+2.3%</td></tr>
+              <tr data-code="AR"><th scope="row">Arkansas</th><td style="--price: 31.86%">12.87</td><td>12.32</td><td>+4.5%</td></tr>
+              <tr data-code="CA"><th scope="row">California</th><td style="--price: 77.60%">31.35</td><td>31.97</td><td>-1.9%</td></tr>
+              <tr data-code="CO"><th scope="row">Colorado</th><td style="--price: 38.84%">15.69</td><td>14.92</td><td>+5.2%</td></tr>
+              <tr data-code="CT"><th scope="row">Connecticut</th><td style="--price: 72.55%">29.31</td><td>28.75</td><td>+1.9%</td></tr>
+              <tr data-code="DE"><th scope="row">Delaware</th><td style="--price: 42.45%">17.15</td><td>16.57</td><td>+3.5%</td></tr>
+              <tr data-code="DC"><th scope="row">District of Columbia</th><td style="--price: 54.26%">21.92</td><td>17.71</td><td>+23.8%</td></tr>
+              <tr data-code="FL"><th scope="row">Florida</th><td style="--price: 37.65%">15.21</td><td>14.14</td><td>+7.6%</td></tr>
+              <tr data-code="GA"><th scope="row">Georgia</th><td style="--price: 36.49%">14.74</td><td>14.08</td><td>+4.7%</td></tr>
+              <tr data-code="HI"><th scope="row">Hawaii</th><td style="--price: 100.00%">40.40</td><td>42.86</td><td>-5.7%</td></tr>
+              <tr data-code="ID"><th scope="row">Idaho</th><td style="--price: 29.28%">11.83</td><td>11.52</td><td>+2.7%</td></tr>
+              <tr data-code="IL"><th scope="row">Illinois</th><td style="--price: 43.74%">17.67</td><td>15.87</td><td>+11.3%</td></tr>
+              <tr data-code="IN"><th scope="row">Indiana</th><td style="--price: 39.50%">15.96</td><td>14.77</td><td>+8.1%</td></tr>
+              <tr data-code="IA"><th scope="row">Iowa</th><td style="--price: 33.71%">13.62</td><td>13.40</td><td>+1.6%</td></tr>
+              <tr data-code="KS"><th scope="row">Kansas</th><td style="--price: 35.74%">14.44</td><td>14.15</td><td>+2.0%</td></tr>
+              <tr data-code="KY"><th scope="row">Kentucky</th><td style="--price: 32.50%">13.13</td><td>12.79</td><td>+2.7%</td></tr>
+              <tr data-code="LA"><th scope="row">Louisiana</th><td style="--price: 30.99%">12.52</td><td>11.73</td><td>+6.7%</td></tr>
+              <tr data-code="ME"><th scope="row">Maine</th><td style="--price: 68.54%">27.69</td><td>24.29</td><td>+14.0%</td></tr>
+              <tr data-code="MD"><th scope="row">Maryland</th><td style="--price: 48.34%">19.53</td><td>17.86</td><td>+9.4%</td></tr>
+              <tr data-code="MA"><th scope="row">Massachusetts</th><td style="--price: 75.27%">30.41</td><td>29.35</td><td>+3.6%</td></tr>
+              <tr data-code="MI"><th scope="row">Michigan</th><td style="--price: 49.58%">20.03</td><td>19.30</td><td>+3.8%</td></tr>
+              <tr data-code="MN"><th scope="row">Minnesota</th><td style="--price: 39.18%">15.83</td><td>15.45</td><td>+2.5%</td></tr>
+              <tr data-code="MS"><th scope="row">Mississippi</th><td style="--price: 34.73%">14.03</td><td>13.39</td><td>+4.8%</td></tr>
+              <tr data-code="MO"><th scope="row">Missouri</th><td style="--price: 32.92%">13.30</td><td>12.91</td><td>+3.0%</td></tr>
+              <tr data-code="MT"><th scope="row">Montana</th><td style="--price: 32.15%">12.99</td><td>12.66</td><td>+2.6%</td></tr>
+              <tr data-code="NE"><th scope="row">Nebraska</th><td style="--price: 29.83%">12.05</td><td>11.53</td><td>+4.5%</td></tr>
+              <tr data-code="NV"><th scope="row">Nevada</th><td style="--price: 32.82%">13.26</td><td>15.00</td><td>-11.6%</td></tr>
+              <tr data-code="NH"><th scope="row">New Hampshire</th><td style="--price: 60.72%">24.53</td><td>23.40</td><td>+4.8%</td></tr>
+              <tr data-code="NJ"><th scope="row">New Jersey</th><td style="--price: 55.64%">22.48</td><td>19.34</td><td>+16.2%</td></tr>
+              <tr data-code="NM"><th scope="row">New Mexico</th><td style="--price: 36.76%">14.85</td><td>14.20</td><td>+4.6%</td></tr>
+              <tr data-code="NY"><th scope="row">New York</th><td style="--price: 65.32%">26.39</td><td>24.43</td><td>+8.0%</td></tr>
+              <tr data-code="NC"><th scope="row">North Carolina</th><td style="--price: 34.65%">14.00</td><td>14.13</td><td>-0.9%</td></tr>
+              <tr data-code="ND"><th scope="row">North Dakota</th><td style="--price: 29.26%">11.82</td><td>11.51</td><td>+2.7%</td></tr>
+              <tr data-code="OH"><th scope="row">Ohio</th><td style="--price: 41.83%">16.90</td><td>15.99</td><td>+5.7%</td></tr>
+              <tr data-code="OK"><th scope="row">Oklahoma</th><td style="--price: 32.70%">13.21</td><td>12.24</td><td>+7.9%</td></tr>
+              <tr data-code="OR"><th scope="row">Oregon</th><td style="--price: 38.27%">15.46</td><td>14.70</td><td>+5.2%</td></tr>
+              <tr data-code="PA"><th scope="row">Pennsylvania</th><td style="--price: 47.75%">19.29</td><td>17.77</td><td>+8.6%</td></tr>
+              <tr data-code="RI"><th scope="row">Rhode Island</th><td style="--price: 72.97%">29.48</td><td>28.65</td><td>+2.9%</td></tr>
+              <tr data-code="SC"><th scope="row">South Carolina</th><td style="--price: 37.43%">15.12</td><td>14.23</td><td>+6.3%</td></tr>
+              <tr data-code="SD"><th scope="row">South Dakota</th><td style="--price: 32.97%">13.32</td><td>12.86</td><td>+3.6%</td></tr>
+              <tr data-code="TN"><th scope="row">Tennessee</th><td style="--price: 32.72%">13.22</td><td>12.42</td><td>+6.4%</td></tr>
+              <tr data-code="TX"><th scope="row">Texas</th><td style="--price: 38.12%">15.40</td><td>14.94</td><td>+3.1%</td></tr>
+              <tr data-code="UT"><th scope="row">Utah</th><td style="--price: 32.23%">13.02</td><td>12.22</td><td>+6.5%</td></tr>
+              <tr data-code="VT"><th scope="row">Vermont</th><td style="--price: 56.41%">22.79</td><td>21.90</td><td>+4.1%</td></tr>
+              <tr data-code="VA"><th scope="row">Virginia</th><td style="--price: 37.82%">15.28</td><td>14.41</td><td>+6.0%</td></tr>
+              <tr data-code="WA"><th scope="row">Washington</th><td style="--price: 32.60%">13.17</td><td>11.90</td><td>+10.7%</td></tr>
+              <tr data-code="WV"><th scope="row">West Virginia</th><td style="--price: 38.09%">15.39</td><td>15.07</td><td>+2.1%</td></tr>
+              <tr data-code="WI"><th scope="row">Wisconsin</th><td style="--price: 44.75%">18.08</td><td>17.18</td><td>+5.2%</td></tr>
+              <tr data-code="WY"><th scope="row">Wyoming</th><td style="--price: 33.09%">13.37</td><td>12.47</td><td>+7.2%</td></tr>
+          </tbody>
+        </table>
+        <p id="no-results" hidden>Try a full state name or two-letter abbreviation. <button type="button" id="reset">Show all states</button></p>
+        <p class="note">Bars show 2025 prices starting at zero. Change is the percentage increase or decrease from 2024.</p>
+      </section>
+
+      <section>
+        <h2>Where did electricity prices change the most?</h2>
+        <p>New Jersey had the largest percentage increase among the 50 states, rising 16.2% from 19.34¢ to 22.48¢ per kWh. DC saw a steeper increase of 23.8%. Nevada had the biggest drop at 11.6%. California, Hawaii and North Carolina were the other three states where prices fell.</p>
+        <p>Hawaii and California still had the two highest prices. At the same 1,000 kWh of use, Hawaii’s 2025 average works out to $404.00, compared with $118.20 in North Dakota. That $285.80 difference isolates the effect of price. Actual household bills depend on usage and the utility’s rate plan.</p>
+      </section>
+
+      <section id="source">
+        <h2>How to read the data</h2>
+        <p>These are final annual residential averages from the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/html/epa_02_10.html">2025 Electric Power Annual, Table 2.10</a> (Form EIA-861). Average price is residential revenue divided by electricity sold. The national figure uses U.S. totals, so states with higher sales carry more weight.</p>
+        <p>USPowerData calculated each percentage change by dividing the price difference by the 2024 price and rounding to one decimal place. The CSV includes the U.S. total. For a more recent monthly figure, see the <a href="../#prices">national price dashboard</a>.</p>
+      </section>
+    </main>
+    <footer><div><p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p><nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav></div></footer>
+  </body>
+</html>
