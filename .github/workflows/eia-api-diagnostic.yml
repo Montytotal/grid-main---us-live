@@ -11,66 +11,57 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Validate key formatting and official API access
+      - name: Check out the proposed repair
+        uses: actions/checkout@v4
+        with:
+          ref: a99c25feb78fe77bdf54e398a89bcf0caebcc150
+          persist-credentials: false
+
+      - name: Verify the repaired EIA data clients
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: |
-          docker run --rm -i -e EIA_API_KEY php:8.3-cli-alpine php <<'PHP'
+          docker run --rm -i -e EIA_API_KEY \
+            --volume "$PWD:/var/grid" --workdir /var/grid \
+            php:8.3-cli-alpine php <<'PHP'
           <?php
-          $key = getenv('EIA_API_KEY');
-          if ($key === false || trim($key) === '') {
-              echo "EIA key missing\n";
-              exit(1);
-          }
-          echo "EIA key configured\n";
-          echo "Key has surrounding whitespace: " . ($key !== trim($key) ? 'yes' : 'no') . "\n";
-          echo "Key is 40 alphanumeric characters: " . (preg_match('/^[A-Za-z0-9]{40}$/D', $key) ? 'yes' : 'no') . "\n";
-          $cases = [
-              'Standard electricity metadata' => 'https://api.eia.gov/v2/electricity?' . http_build_query(['api_key' => trim($key)], '', '&', PHP_QUERY_RFC3986),
-              'Hourly US48 fuel mix' => 'https://api.eia.gov/v2/electricity/rto/fuel-type-data/data?' . http_build_query([
-                  'api_key' => trim($key),
-                  'frequency' => 'hourly',
-                  'data' => ['value'],
-                  'facets' => ['respondent' => ['US48']],
-                  'sort' => [['column' => 'period', 'direction' => 'desc']],
-                  'length' => 10,
-              ], '', '&', PHP_QUERY_RFC3986),
+          spl_autoload_register(static function (string $class): void {
+              $prefix = 'KateMorley\\Grid\\';
+              if (str_starts_with($class, $prefix)) {
+                  require '/var/grid/classes/' . str_replace('\\', '/', substr($class, strlen($prefix))) . '.php';
+              }
+          });
+          $state = KateMorley\Grid\State\UsState::build();
+          $latest = $state->latest;
+          $checks = [
+              'hourly fuel history' => count($latest['history'] ?? []),
+              'daily operations history' => count($latest['historical_operations']['history'] ?? []),
+              'monthly generation history' => count($latest['historical_generation']['history'] ?? []),
+              'hourly operations history' => count($latest['operations']['history'] ?? []),
+              'residential price' => isset($latest['retail_price']) ? 1 : 0,
+              'carbon intensity' => isset($latest['carbon_intensity']) ? 1 : 0,
           ];
-          foreach ($cases as $label => $url) {
-              $context = stream_context_create(['http' => [
-                  'method' => 'GET',
-                  'timeout' => 20,
-                  'ignore_errors' => true,
-                  'header' => "User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)\r\nAccept: application/json",
-              ]]);
-              $http_response_header = [];
-              $body = @file_get_contents($url, false, $context);
-              $status = 0;
-              $format = 'unknown';
-              foreach ($http_response_header as $header) {
-                  if (preg_match('/^HTTP\/\S+\s+(\d{3})/', $header, $match)) {
-                      $status = (int)$match[1];
-                  }
-                  if (preg_match('/^content-type:\s*(application\/json|text\/html|text\/plain)/i', $header, $match)) {
-                      $format = strtolower($match[1]);
-                  }
+          foreach ($checks as $label => $count) {
+              echo "$label: $count\n";
+              if ($count === 0) {
+                  exit(1);
               }
-              echo "$label: HTTP $status format=$format\n";
-              if (is_string($body)) {
-                  $json = json_decode($body, true);
-                  echo "JSON response object present: " . (isset($json['response']) ? 'yes' : 'no') . "\n";
-                  if (is_array($json['response']['data'] ?? null)) {
-                      echo "Data rows: " . count($json['response']['data']) . "\n";
-                  }
-                  $error = strtolower($body);
-                  foreach (['api_key_invalid', 'api_key_missing', 'api_key_disabled', 'api_key_unauthorized', 'over_rate_limit', 'access denied', 'forbidden'] as $marker) {
-                      if (str_contains($error, $marker)) {
-                          echo "Response contains: $marker\n";
-                      }
-                  }
-              }
-              sleep(3);
           }
+          echo "Fuel mix observation: " . ($latest['time'] ?? '') . "\n";
           PHP
+
+      - name: Generate and validate the static dashboard
+        env:
+          EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
+          GOOGLE_ADSENSE_CLIENT: ${{ secrets.GOOGLE_ADSENSE_CLIENT }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" \
+            -e EIA_API_KEY -e GOOGLE_ADSENSE_CLIENT \
+            --volume "$PWD:/var/grid" --workdir /var/grid \
+            php:8.3-cli-alpine php update-us.php
+          python3 scripts/check-freshness.py public/index.html
+          python3 scripts/check-freshness.py public/us/index.html --match public/index.html
+          grep -Fq 'ca-pub-9859724881253160' public/index.html
+          grep -Fxq 'google.com, pub-9859724881253160, DIRECT, f08c47fec0942fa0' public/ads.txt
