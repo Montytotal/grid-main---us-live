@@ -65,6 +65,10 @@ class UsUI {
       src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>grid.js?<?= filemtime(__DIR__ . '/../../public/grid.js') ?>"
       defer
     ></script>
+    <script
+      src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>dashboard-selection.js?<?= filemtime(__DIR__ . '/../../public/dashboard-selection.js') ?>"
+      defer
+    ></script>
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
