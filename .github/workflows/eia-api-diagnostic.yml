@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Compare EIA access and error responses
+      - name: Validate key formatting and official API access
         env:
           EIA_API_KEY: ${{ secrets.EIA_API_KEY }}
         run: |
@@ -24,27 +24,31 @@ jobs:
               echo "EIA key missing\n";
               exit(1);
           }
-          $endpoint = 'https://api.eia.gov/v2/electricity/rto/fuel-type-data/data/';
-          $query = 'frequency=hourly&data[0]=value&facets[respondent][]=US48'
-              . '&sort[0][column]=period&sort[0][direction]=desc&offset=0&length=10';
+          echo "EIA key configured\n";
+          echo "Key has surrounding whitespace: " . ($key !== trim($key) ? 'yes' : 'no') . "\n";
+          echo "Key is 40 alphanumeric characters: " . (preg_match('/^[A-Za-z0-9]{40}$/D', $key) ? 'yes' : 'no') . "\n";
           $cases = [
-              'fuel mix with configured key' => $endpoint . '?api_key=' . urlencode($key) . '&' . $query,
-              'fuel mix without key (comparison)' => $endpoint . '?' . $query,
-              'EIA electricity metadata with configured key' => 'https://api.eia.gov/v2/electricity/?api_key=' . urlencode($key),
+              'Standard electricity metadata' => 'https://api.eia.gov/v2/electricity?' . http_build_query(['api_key' => trim($key)], '', '&', PHP_QUERY_RFC3986),
+              'Hourly US48 fuel mix' => 'https://api.eia.gov/v2/electricity/rto/fuel-type-data/data?' . http_build_query([
+                  'api_key' => trim($key),
+                  'frequency' => 'hourly',
+                  'data' => ['value'],
+                  'facets' => ['respondent' => ['US48']],
+                  'sort' => [['column' => 'period', 'direction' => 'desc']],
+                  'length' => 10,
+              ], '', '&', PHP_QUERY_RFC3986),
           ];
-          $previousBody = null;
           foreach ($cases as $label => $url) {
               $context = stream_context_create(['http' => [
                   'method' => 'GET',
                   'timeout' => 20,
                   'ignore_errors' => true,
-                  'header' => "User-Agent: Mozilla/5.0\r\nAccept: application/json",
+                  'header' => "User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)\r\nAccept: application/json",
               ]]);
               $http_response_header = [];
               $body = @file_get_contents($url, false, $context);
               $status = 0;
               $format = 'unknown';
-              $gateway = [];
               foreach ($http_response_header as $header) {
                   if (preg_match('/^HTTP\/\S+\s+(\d{3})/', $header, $match)) {
                       $status = (int)$match[1];
@@ -52,47 +56,21 @@ jobs:
                   if (preg_match('/^content-type:\s*(application\/json|text\/html|text\/plain)/i', $header, $match)) {
                       $format = strtolower($match[1]);
                   }
-                  if (preg_match('/^(x-amzn-errortype|x-amz-cf-id|cf-ray|x-cache|akamai-grn|x-sucuri-id):/i', $header, $match)) {
-                      $gateway[] = strtolower($match[1]);
-                  }
               }
               echo "$label: HTTP $status format=$format\n";
-              echo "Response gateway header names: " . implode(', ', array_unique($gateway)) . "\n";
-              if ($body !== false) {
+              if (is_string($body)) {
                   $json = json_decode($body, true);
-                  $low = strtolower($body);
-                  $markers = [];
-                  foreach ([
-                      'api_key_invalid' => 'API key invalid',
-                      'api_key_missing' => 'API key missing',
-                      'api_key_unauthorized' => 'API key unauthorized',
-                      'invalid api key' => 'API key invalid (text)',
-                      'api_key_disabled' => 'API key disabled',
-                      'over_rate_limit' => 'rate limit exceeded',
-                      'rate limit' => 'rate limit text',
-                      'access denied' => 'access denied',
-                      'forbidden' => 'forbidden',
-                      'request blocked' => 'request blocked',
-                      'the request could not be satisfied' => 'request could not be satisfied',
-                      'cloudfront' => 'CloudFront',
-                      'akamai' => 'Akamai',
-                      'cloudflare' => 'Cloudflare',
-                      'reference #' => 'block reference',
-                  ] as $marker => $description) {
-                      if (str_contains($low, $marker)) {
-                          $markers[] = $description;
-                      }
-                  }
-                  echo "Body markers: " . implode(', ', $markers) . "\n";
                   echo "JSON response object present: " . (isset($json['response']) ? 'yes' : 'no') . "\n";
                   if (is_array($json['response']['data'] ?? null)) {
                       echo "Data rows: " . count($json['response']['data']) . "\n";
                   }
-                  if ($previousBody !== null) {
-                      echo "Body identical to previous response: " . ($body === $previousBody ? 'yes' : 'no') . "\n";
+                  $error = strtolower($body);
+                  foreach (['api_key_invalid', 'api_key_missing', 'api_key_disabled', 'api_key_unauthorized', 'over_rate_limit', 'access denied', 'forbidden'] as $marker) {
+                      if (str_contains($error, $marker)) {
+                          echo "Response contains: $marker\n";
+                      }
                   }
-                  $previousBody = $body;
               }
-              sleep(2);
+              sleep(3);
           }
           PHP
