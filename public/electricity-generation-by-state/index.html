@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <title>Electricity Generation by State and Source, 2025 | USPowerData</title>
+    <meta name="description" content="Find your state's 2025 electricity mix, compare each source with 2024 and download annual EIA generation figures for all 50 states and DC.">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="https://uspowerdata.com/electricity-generation-by-state/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="USPowerData">
+    <meta property="og:title" content="Electricity generation by state in 2025">
+    <meta property="og:description" content="See which sources generated electricity in each state and how their shares changed from 2024 to 2025.">
+    <meta property="og:url" content="https://uspowerdata.com/electricity-generation-by-state/">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="stylesheet" href="mix.css">
+    <script defer src="mix.js"></script>
+  </head>
+  <body class="us-grid privacy-page">
+    <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#latest">Dashboard</a><a href="#source">Sources</a></div></nav></header>
+    <main>
+      <div class="intro">
+        <p class="eyebrow">Annual data · 2025 · U.S. EIA</p>
+        <h1>Electricity generation by state</h1>
+        <p>Where did wind supply the biggest share of electricity? In 2025, wind accounted for 58.5% of Iowa’s utility-scale generation and 58.2% of South Dakota’s. Texas generated more wind power than either, but wind made up just 21.7% of its much larger total.</p>
+        <p>These figures cover electricity generated within each state over a full year. See <a href="../electricity-prices-by-state/">residential prices</a> for what households paid or the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly readings.</p>
+      </div>
+
+      <section id="comparison" aria-labelledby="compare">
+        <h2 id="compare">2025 generation mix</h2>
+        <div id="tools" hidden>
+          <label>Find a state or DC
+            <input type="search" id="state" aria-controls="states" placeholder="Name or two-letter code" autocomplete="off">
+          </label>
+          <label>Compare states by
+            <select id="source-choice" aria-controls="states">
+              <option value="">Leading source · A–Z</option>
+              <option>Natural gas</option>
+              <option>Nuclear</option>
+              <option>Coal</option>
+              <option>Wind</option>
+              <option>Solar</option>
+              <option>Hydro</option>
+              <option>Petroleum</option>
+              <option>Biomass</option>
+              <option>Geothermal</option>
+            </select>
+          </label>
+          <button type="button" id="reset">Reset</button>
+        </div>
+        <p id="hint">Each bar shows the leading source’s share of 2025 net generation. Open a state to see all reported sources and compare with 2024.</p>
+        <div class="meta">
+          <span id="count" role="status">50 states and DC</span>
+          <a href="state-generation-2024-2025.csv" download>Download all figures (CSV)</a>
+        </div>
+        <p id="empty" hidden>No match. Try a state name or a two-letter code such as IL.</p>
+        <div id="states">
+<!-- states -->
+<details id="AL" data-total="142995">
+<summary><strong>Alabama</strong> <span>Natural gas</span> <b style="--share:45.9%">45.9%</b></summary>
+<p>Net generation in 2025 was <strong>142,995 GWh</strong>, compared with 142,921 GWh in 2024.</p>
+<table aria-label="Alabama utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>65,595</td><td>45.9%</td><td>45.2%</td></tr>
+<tr><th scope="row">Nuclear</th><td>42,673</td><td>29.8%</td><td>31.1%</td></tr>
+<tr><th scope="row">Coal</th><td>21,662</td><td>15.1%</td><td>14.6%</td></tr>
+<tr><th scope="row">Hydro</th><td>8,583</td><td>6.0%</td><td>5.8%</td></tr>
+<tr><th scope="row">Biomass</th><td>3,142</td><td>2.2%</td><td>2.3%</td></tr>
+<tr><th scope="row">Solar</th><td>1,323</td><td>0.9%</td><td>0.9%</td></tr>
+<tr><th scope="row">Petroleum</th><td>10</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>7</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="AK" data-total="7538">
+<summary><strong>Alaska</strong> <span>Natural gas</span> <b style="--share:50.0%">50.0%</b></summary>
+<p>Net generation in 2025 was <strong>7,538 GWh</strong>, compared with 6,691 GWh in 2024.</p>
+<table aria-label="Alaska utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>3,770</td><td>50.0%</td><td>46.8%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,773</td><td>23.5%</td><td>25.6%</td></tr>
+<tr><th scope="row">Petroleum</th><td>1,041</td><td>13.8%</td><td>13.7%</td></tr>
+<tr><th scope="row">Coal</th><td>790</td><td>10.5%</td><td>11.2%</td></tr>
+<tr><th scope="row">Wind</th><td>124</td><td>1.6%</td><td>1.8%</td></tr>
+<tr><th scope="row">Biomass</th><td>40</td><td>0.5%</td><td>0.6%</td></tr>
+<tr><th scope="row">Solar</th><td>8</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−8</td><td>−0.1%</td><td>−0.07%</td></tr>
+</tbody></table>
+</details>
+<details id="AZ" data-total="116471">
+<summary><strong>Arizona</strong> <span>Natural gas</span> <b style="--share:45.2%">45.2%</b></summary>
+<p>Net generation in 2025 was <strong>116,471 GWh</strong>, compared with 116,027 GWh in 2024.</p>
+<table aria-label="Arizona utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>52,670</td><td>45.2%</td><td>47.5%</td></tr>
+<tr><th scope="row">Nuclear</th><td>31,322</td><td>26.9%</td><td>27.9%</td></tr>
+<tr><th scope="row">Solar</th><td>15,505</td><td>13.3%</td><td>9.3%</td></tr>
+<tr><th scope="row">Coal</th><td>9,219</td><td>7.9%</td><td>8.5%</td></tr>
+<tr><th scope="row">Hydro</th><td>4,783</td><td>4.1%</td><td>4.6%</td></tr>
+<tr><th scope="row">Wind</th><td>3,150</td><td>2.7%</td><td>2.2%</td></tr>
+<tr><th scope="row">Biomass</th><td>223</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>71</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>41</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−513</td><td>−0.4%</td><td>−0.2%</td></tr>
+</tbody></table>
+</details>
+<details id="AR" data-total="68607">
+<summary><strong>Arkansas</strong> <span>Natural gas</span> <b style="--share:33.9%">33.9%</b></summary>
+<p>Net generation in 2025 was <strong>68,607 GWh</strong>, compared with 61,542 GWh in 2024.</p>
+<table aria-label="Arkansas utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>23,227</td><td>33.9%</td><td>40.2%</td></tr>
+<tr><th scope="row">Coal</th><td>20,380</td><td>29.7%</td><td>25.4%</td></tr>
+<tr><th scope="row">Nuclear</th><td>15,193</td><td>22.1%</td><td>24.0%</td></tr>
+<tr><th scope="row">Solar</th><td>4,737</td><td>6.9%</td><td>3.8%</td></tr>
+<tr><th scope="row">Hydro</th><td>3,920</td><td>5.7%</td><td>5.1%</td></tr>
+<tr><th scope="row">Biomass</th><td>818</td><td>1.2%</td><td>1.3%</td></tr>
+<tr><th scope="row">Wind</th><td>176</td><td>0.3%</td><td>0.0%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>105</td><td>0.2%</td><td>0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>44</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>6</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="CA" data-total="205106">
+<summary><strong>California</strong> <span>Natural gas</span> <b style="--share:36.2%">36.2%</b></summary>
+<p>Net generation in 2025 was <strong>205,106 GWh</strong>, compared with 214,191 GWh in 2024.</p>
+<table aria-label="California utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>74,287</td><td>36.2%</td><td>40.5%</td></tr>
+<tr><th scope="row">Solar</th><td>54,888</td><td>26.8%</td><td>22.6%</td></tr>
+<tr><th scope="row">Hydro</th><td>28,146</td><td>13.7%</td><td>13.8%</td></tr>
+<tr><th scope="row">Nuclear</th><td>17,558</td><td>8.6%</td><td>8.6%</td></tr>
+<tr><th scope="row">Wind</th><td>15,095</td><td>7.4%</td><td>7.3%</td></tr>
+<tr><th scope="row">Geothermal</th><td>10,899</td><td>5.3%</td><td>4.9%</td></tr>
+<tr><th scope="row">Biomass</th><td>4,306</td><td>2.1%</td><td>2.2%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>1,114</td><td>0.5%</td><td>0.6%</td></tr>
+<tr><th scope="row">Coal</th><td>234</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>219</td><td>0.1%</td><td>−0.02%</td></tr>
+<tr><th scope="row">Petroleum</th><td>54</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−1,695</td><td>−0.8%</td><td>−0.5%</td></tr>
+</tbody></table>
+</details>
+<details id="CO" data-total="56645">
+<summary><strong>Colorado</strong> <span>Natural gas</span> <b style="--share:32.0%">32.0%</b></summary>
+<p>Net generation in 2025 was <strong>56,645 GWh</strong>, compared with 58,798 GWh in 2024.</p>
+<table aria-label="Colorado utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>18,138</td><td>32.0%</td><td>30.5%</td></tr>
+<tr><th scope="row">Wind</th><td>17,017</td><td>30.0%</td><td>29.9%</td></tr>
+<tr><th scope="row">Coal</th><td>14,018</td><td>24.7%</td><td>28.0%</td></tr>
+<tr><th scope="row">Solar</th><td>5,612</td><td>9.9%</td><td>8.4%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,725</td><td>3.0%</td><td>2.8%</td></tr>
+<tr><th scope="row">Biomass</th><td>74</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>57</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>14</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−10</td><td>−0.02%</td><td>−0.007%</td></tr>
+</tbody></table>
+</details>
+<details id="CT" data-total="43773">
+<summary><strong>Connecticut</strong> <span>Natural gas</span> <b style="--share:56.5%">56.5%</b></summary>
+<p>Net generation in 2025 was <strong>43,773 GWh</strong>, compared with 44,761 GWh in 2024.</p>
+<table aria-label="Connecticut utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>24,712</td><td>56.5%</td><td>58.2%</td></tr>
+<tr><th scope="row">Nuclear</th><td>16,709</td><td>38.2%</td><td>37.7%</td></tr>
+<tr><th scope="row">Solar</th><td>670</td><td>1.5%</td><td>1.1%</td></tr>
+<tr><th scope="row">Biomass</th><td>607</td><td>1.4%</td><td>1.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>437</td><td>1.0%</td><td>0.9%</td></tr>
+<tr><th scope="row">Petroleum</th><td>334</td><td>0.8%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>295</td><td>0.7%</td><td>0.8%</td></tr>
+<tr><th scope="row">Wind</th><td>12</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−2</td><td>−0.005%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="DE" data-total="5462">
+<summary><strong>Delaware</strong> <span>Natural gas</span> <b style="--share:86.0%">86.0%</b></summary>
+<p>Net generation in 2025 was <strong>5,462 GWh</strong>, compared with 4,799 GWh in 2024.</p>
+<table aria-label="Delaware utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>4,700</td><td>86.0%</td><td>87.6%</td></tr>
+<tr><th scope="row">Coal</th><td>253</td><td>4.6%</td><td>3.0%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>207</td><td>3.8%</td><td>4.6%</td></tr>
+<tr><th scope="row">Solar</th><td>169</td><td>3.1%</td><td>3.5%</td></tr>
+<tr><th scope="row">Petroleum</th><td>71</td><td>1.3%</td><td>0.4%</td></tr>
+<tr><th scope="row">Biomass</th><td>57</td><td>1.0%</td><td>0.9%</td></tr>
+<tr><th scope="row">Wind</th><td>5</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="DC" data-total="198">
+<summary><strong>District of Columbia</strong> <span>Natural gas</span> <b style="--share:56.6%">56.6%</b></summary>
+<p>Net generation in 2025 was <strong>198 GWh</strong>, compared with 187 GWh in 2024.</p>
+<table aria-label="District of Columbia utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>112</td><td>56.6%</td><td>53.5%</td></tr>
+<tr><th scope="row">Biomass</th><td>49</td><td>24.7%</td><td>29.9%</td></tr>
+<tr><th scope="row">Solar</th><td>36</td><td>18.2%</td><td>17.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>1</td><td>0.5%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="FL" data-total="268263">
+<summary><strong>Florida</strong> <span>Natural gas</span> <b style="--share:73.0%">73.0%</b></summary>
+<p>Net generation in 2025 was <strong>268,263 GWh</strong>, compared with 266,119 GWh in 2024.</p>
+<table aria-label="Florida utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>195,705</td><td>73.0%</td><td>76.8%</td></tr>
+<tr><th scope="row">Nuclear</th><td>30,588</td><td>11.4%</td><td>10.9%</td></tr>
+<tr><th scope="row">Solar</th><td>24,916</td><td>9.3%</td><td>7.0%</td></tr>
+<tr><th scope="row">Coal</th><td>10,185</td><td>3.8%</td><td>2.9%</td></tr>
+<tr><th scope="row">Biomass</th><td>3,263</td><td>1.2%</td><td>1.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>2,155</td><td>0.8%</td><td>0.8%</td></tr>
+<tr><th scope="row">Petroleum</th><td>1,224</td><td>0.5%</td><td>0.3%</td></tr>
+<tr><th scope="row">Hydro</th><td>228</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>0.02</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="GA" data-total="145688">
+<summary><strong>Georgia</strong> <span>Natural gas</span> <b style="--share:38.6%">38.6%</b></summary>
+<p>Net generation in 2025 was <strong>145,688 GWh</strong>, compared with 139,805 GWh in 2024.</p>
+<table aria-label="Georgia utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>56,264</td><td>38.6%</td><td>40.7%</td></tr>
+<tr><th scope="row">Nuclear</th><td>51,225</td><td>35.2%</td><td>34.3%</td></tr>
+<tr><th scope="row">Coal</th><td>19,987</td><td>13.7%</td><td>12.8%</td></tr>
+<tr><th scope="row">Solar</th><td>11,187</td><td>7.7%</td><td>6.6%</td></tr>
+<tr><th scope="row">Biomass</th><td>4,825</td><td>3.3%</td><td>3.8%</td></tr>
+<tr><th scope="row">Hydro</th><td>2,740</td><td>1.9%</td><td>2.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>261</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>47</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−848</td><td>−0.6%</td><td>−0.5%</td></tr>
+</tbody></table>
+</details>
+<details id="HI" data-total="9323">
+<summary><strong>Hawaii</strong> <span>Petroleum</span> <b style="--share:74.9%">74.9%</b></summary>
+<p>Net generation in 2025 was <strong>9,323 GWh</strong>, compared with 9,161 GWh in 2024.</p>
+<table aria-label="Hawaii utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Petroleum</th><td>6,979</td><td>74.9%</td><td>77.0%</td></tr>
+<tr><th scope="row">Solar</th><td>953</td><td>10.2%</td><td>7.7%</td></tr>
+<tr><th scope="row">Wind</th><td>579</td><td>6.2%</td><td>7.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>320</td><td>3.4%</td><td>1.8%</td></tr>
+<tr><th scope="row">Biomass</th><td>214</td><td>2.3%</td><td>2.4%</td></tr>
+<tr><th scope="row">Geothermal</th><td>208</td><td>2.2%</td><td>2.8%</td></tr>
+<tr><th scope="row">Hydro</th><td>70</td><td>0.8%</td><td>1.1%</td></tr>
+</tbody></table>
+</details>
+<details id="ID" data-total="20285">
+<summary><strong>Idaho</strong> <span>Hydro</span> <b style="--share:43.6%">43.6%</b></summary>
+<p>Net generation in 2025 was <strong>20,285 GWh</strong>, compared with 20,035 GWh in 2024.</p>
+<table aria-label="Idaho utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hydro</th><td>8,851</td><td>43.6%</td><td>45.7%</td></tr>
+<tr><th scope="row">Natural gas</th><td>6,365</td><td>31.4%</td><td>31.4%</td></tr>
+<tr><th scope="row">Wind</th><td>2,825</td><td>13.9%</td><td>15.1%</td></tr>
+<tr><th scope="row">Solar</th><td>1,628</td><td>8.0%</td><td>5.1%</td></tr>
+<tr><th scope="row">Biomass</th><td>502</td><td>2.5%</td><td>2.0%</td></tr>
+<tr><th scope="row">Geothermal</th><td>88</td><td>0.4%</td><td>0.5%</td></tr>
+<tr><th scope="row">Other energy</th><td>26</td><td>0.1%</td><td>0.3%</td></tr>
+<tr><th scope="row">Petroleum</th><td>0.17</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="IL" data-total="191821">
+<summary><strong>Illinois</strong> <span>Nuclear</span> <b style="--share:50.9%">50.9%</b></summary>
+<p>Net generation in 2025 was <strong>191,821 GWh</strong>, compared with 185,013 GWh in 2024.</p>
+<table aria-label="Illinois utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nuclear</th><td>97,670</td><td>50.9%</td><td>53.6%</td></tr>
+<tr><th scope="row">Coal</th><td>30,891</td><td>16.1%</td><td>14.6%</td></tr>
+<tr><th scope="row">Natural gas</th><td>30,735</td><td>16.0%</td><td>16.3%</td></tr>
+<tr><th scope="row">Wind</th><td>25,109</td><td>13.1%</td><td>13.5%</td></tr>
+<tr><th scope="row">Solar</th><td>6,680</td><td>3.5%</td><td>1.7%</td></tr>
+<tr><th scope="row">Other energy</th><td>210</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Biomass</th><td>206</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>185</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>99</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>34</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+<p><a href="../illinois-electricity/">Explore Illinois electricity prices, bills and generation</a></p>
+</details>
+<details id="IN" data-total="106897">
+<summary><strong>Indiana</strong> <span>Coal</span> <b style="--share:46.0%">46.0%</b></summary>
+<p>Net generation in 2025 was <strong>106,897 GWh</strong>, compared with 97,013 GWh in 2024.</p>
+<table aria-label="Indiana utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>49,223</td><td>46.0%</td><td>41.8%</td></tr>
+<tr><th scope="row">Natural gas</th><td>37,895</td><td>35.5%</td><td>41.1%</td></tr>
+<tr><th scope="row">Wind</th><td>10,186</td><td>9.5%</td><td>10.6%</td></tr>
+<tr><th scope="row">Solar</th><td>6,637</td><td>6.2%</td><td>3.2%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>1,956</td><td>1.8%</td><td>2.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>390</td><td>0.4%</td><td>0.4%</td></tr>
+<tr><th scope="row">Hydro</th><td>305</td><td>0.3%</td><td>0.4%</td></tr>
+<tr><th scope="row">Biomass</th><td>173</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Petroleum</th><td>130</td><td>0.1%</td><td>0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="IA" data-total="74505">
+<summary><strong>Iowa</strong> <span>Wind</span> <b style="--share:58.5%">58.5%</b></summary>
+<p>Net generation in 2025 was <strong>74,505 GWh</strong>, compared with 70,464 GWh in 2024.</p>
+<table aria-label="Iowa utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Wind</th><td>43,573</td><td>58.5%</td><td>62.8%</td></tr>
+<tr><th scope="row">Coal</th><td>19,102</td><td>25.6%</td><td>20.5%</td></tr>
+<tr><th scope="row">Natural gas</th><td>9,124</td><td>12.2%</td><td>13.9%</td></tr>
+<tr><th scope="row">Solar</th><td>1,286</td><td>1.7%</td><td>0.9%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,150</td><td>1.5%</td><td>1.5%</td></tr>
+<tr><th scope="row">Biomass</th><td>202</td><td>0.3%</td><td>0.3%</td></tr>
+<tr><th scope="row">Petroleum</th><td>69</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−1</td><td>−0.001%</td><td>−0.001%</td></tr>
+</tbody></table>
+</details>
+<details id="KS" data-total="61985">
+<summary><strong>Kansas</strong> <span>Wind</span> <b style="--share:47.1%">47.1%</b></summary>
+<p>Net generation in 2025 was <strong>61,985 GWh</strong>, compared with 57,696 GWh in 2024.</p>
+<table aria-label="Kansas utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Wind</th><td>29,221</td><td>47.1%</td><td>51.6%</td></tr>
+<tr><th scope="row">Coal</th><td>19,342</td><td>31.2%</td><td>22.7%</td></tr>
+<tr><th scope="row">Nuclear</th><td>9,269</td><td>15.0%</td><td>16.0%</td></tr>
+<tr><th scope="row">Natural gas</th><td>3,560</td><td>5.7%</td><td>9.2%</td></tr>
+<tr><th scope="row">Solar</th><td>430</td><td>0.7%</td><td>0.2%</td></tr>
+<tr><th scope="row">Petroleum</th><td>75</td><td>0.1%</td><td>0.2%</td></tr>
+<tr><th scope="row">Biomass</th><td>59</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>23</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>5</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="KY" data-total="74373">
+<summary><strong>Kentucky</strong> <span>Coal</span> <b style="--share:65.4%">65.4%</b></summary>
+<p>Net generation in 2025 was <strong>74,373 GWh</strong>, compared with 66,951 GWh in 2024.</p>
+<table aria-label="Kentucky utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>48,660</td><td>65.4%</td><td>67.0%</td></tr>
+<tr><th scope="row">Natural gas</th><td>19,101</td><td>25.7%</td><td>25.8%</td></tr>
+<tr><th scope="row">Hydro</th><td>4,441</td><td>6.0%</td><td>6.1%</td></tr>
+<tr><th scope="row">Solar</th><td>1,624</td><td>2.2%</td><td>0.4%</td></tr>
+<tr><th scope="row">Biomass</th><td>436</td><td>0.6%</td><td>0.6%</td></tr>
+<tr><th scope="row">Petroleum</th><td>77</td><td>0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>33</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="LA" data-total="102392">
+<summary><strong>Louisiana</strong> <span>Natural gas</span> <b style="--share:72.2%">72.2%</b></summary>
+<p>Net generation in 2025 was <strong>102,392 GWh</strong>, compared with 99,623 GWh in 2024.</p>
+<table aria-label="Louisiana utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>73,947</td><td>72.2%</td><td>75.5%</td></tr>
+<tr><th scope="row">Nuclear</th><td>15,255</td><td>14.9%</td><td>14.7%</td></tr>
+<tr><th scope="row">Coal</th><td>5,531</td><td>5.4%</td><td>3.7%</td></tr>
+<tr><th scope="row">Solar</th><td>2,392</td><td>2.3%</td><td>1.2%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,868</td><td>1.8%</td><td>2.0%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>1,362</td><td>1.3%</td><td>1.5%</td></tr>
+<tr><th scope="row">Hydro</th><td>989</td><td>1.0%</td><td>0.9%</td></tr>
+<tr><th scope="row">Other energy</th><td>596</td><td>0.6%</td><td>0.5%</td></tr>
+<tr><th scope="row">Petroleum</th><td>451</td><td>0.4%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="ME" data-total="14843">
+<summary><strong>Maine</strong> <span>Natural gas</span> <b style="--share:39.1%">39.1%</b></summary>
+<p>Net generation in 2025 was <strong>14,843 GWh</strong>, compared with 14,655 GWh in 2024.</p>
+<table aria-label="Maine utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>5,805</td><td>39.1%</td><td>43.7%</td></tr>
+<tr><th scope="row">Wind</th><td>2,916</td><td>19.6%</td><td>16.7%</td></tr>
+<tr><th scope="row">Hydro</th><td>2,549</td><td>17.2%</td><td>19.5%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,625</td><td>10.9%</td><td>11.2%</td></tr>
+<tr><th scope="row">Solar</th><td>1,489</td><td>10.0%</td><td>6.4%</td></tr>
+<tr><th scope="row">Other energy</th><td>261</td><td>1.8%</td><td>1.9%</td></tr>
+<tr><th scope="row">Petroleum</th><td>167</td><td>1.1%</td><td>0.4%</td></tr>
+<tr><th scope="row">Coal</th><td>32</td><td>0.2%</td><td>0.2%</td></tr>
+</tbody></table>
+</details>
+<details id="MD" data-total="37606">
+<summary><strong>Maryland</strong> <span>Natural gas</span> <b style="--share:42.6%">42.6%</b></summary>
+<p>Net generation in 2025 was <strong>37,606 GWh</strong>, compared with 35,425 GWh in 2024.</p>
+<table aria-label="Maryland utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>16,009</td><td>42.6%</td><td>39.3%</td></tr>
+<tr><th scope="row">Nuclear</th><td>14,795</td><td>39.3%</td><td>41.6%</td></tr>
+<tr><th scope="row">Coal</th><td>2,294</td><td>6.1%</td><td>7.0%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,563</td><td>4.2%</td><td>5.2%</td></tr>
+<tr><th scope="row">Solar</th><td>1,290</td><td>3.4%</td><td>2.9%</td></tr>
+<tr><th scope="row">Wind</th><td>685</td><td>1.8%</td><td>1.6%</td></tr>
+<tr><th scope="row">Petroleum</th><td>372</td><td>1.0%</td><td>0.6%</td></tr>
+<tr><th scope="row">Biomass</th><td>300</td><td>0.8%</td><td>0.9%</td></tr>
+<tr><th scope="row">Other energy</th><td>299</td><td>0.8%</td><td>1.0%</td></tr>
+</tbody></table>
+</details>
+<details id="MA" data-total="22456">
+<summary><strong>Massachusetts</strong> <span>Natural gas</span> <b style="--share:78.8%">78.8%</b></summary>
+<p>Net generation in 2025 was <strong>22,456 GWh</strong>, compared with 20,915 GWh in 2024.</p>
+<table aria-label="Massachusetts utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>17,696</td><td>78.8%</td><td>77.5%</td></tr>
+<tr><th scope="row">Solar</th><td>2,115</td><td>9.4%</td><td>10.2%</td></tr>
+<tr><th scope="row">Biomass</th><td>868</td><td>3.9%</td><td>4.4%</td></tr>
+<tr><th scope="row">Other energy</th><td>826</td><td>3.7%</td><td>4.4%</td></tr>
+<tr><th scope="row">Hydro</th><td>765</td><td>3.4%</td><td>4.2%</td></tr>
+<tr><th scope="row">Petroleum</th><td>430</td><td>1.9%</td><td>0.8%</td></tr>
+<tr><th scope="row">Wind</th><td>194</td><td>0.9%</td><td>0.8%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−439</td><td>−2.0%</td><td>−2.3%</td></tr>
+</tbody></table>
+</details>
+<details id="MI" data-total="128532">
+<summary><strong>Michigan</strong> <span>Natural gas</span> <b style="--share:42.2%">42.2%</b></summary>
+<p>Net generation in 2025 was <strong>128,532 GWh</strong>, compared with 124,200 GWh in 2024.</p>
+<table aria-label="Michigan utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>54,287</td><td>42.2%</td><td>44.9%</td></tr>
+<tr><th scope="row">Coal</th><td>29,291</td><td>22.8%</td><td>20.7%</td></tr>
+<tr><th scope="row">Nuclear</th><td>27,534</td><td>21.4%</td><td>21.2%</td></tr>
+<tr><th scope="row">Wind</th><td>10,125</td><td>7.9%</td><td>7.9%</td></tr>
+<tr><th scope="row">Solar</th><td>2,786</td><td>2.2%</td><td>1.5%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,968</td><td>1.5%</td><td>1.6%</td></tr>
+<tr><th scope="row">Petroleum</th><td>1,735</td><td>1.3%</td><td>1.2%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,286</td><td>1.0%</td><td>1.0%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>98</td><td>&lt;0.1%</td><td>0.8%</td></tr>
+<tr><th scope="row">Other energy</th><td>60</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−638</td><td>−0.5%</td><td>−0.8%</td></tr>
+</tbody></table>
+</details>
+<details id="MN" data-total="58830">
+<summary><strong>Minnesota</strong> <span>Wind</span> <b style="--share:25.5%">25.5%</b></summary>
+<p>Net generation in 2025 was <strong>58,830 GWh</strong>, compared with 58,595 GWh in 2024.</p>
+<table aria-label="Minnesota utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Wind</th><td>14,974</td><td>25.5%</td><td>25.2%</td></tr>
+<tr><th scope="row">Coal</th><td>14,153</td><td>24.1%</td><td>19.5%</td></tr>
+<tr><th scope="row">Nuclear</th><td>13,213</td><td>22.5%</td><td>20.2%</td></tr>
+<tr><th scope="row">Natural gas</th><td>11,350</td><td>19.3%</td><td>27.1%</td></tr>
+<tr><th scope="row">Solar</th><td>2,969</td><td>5.0%</td><td>3.9%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,085</td><td>1.8%</td><td>2.0%</td></tr>
+<tr><th scope="row">Hydro</th><td>775</td><td>1.3%</td><td>1.5%</td></tr>
+<tr><th scope="row">Other energy</th><td>288</td><td>0.5%</td><td>0.5%</td></tr>
+<tr><th scope="row">Petroleum</th><td>23</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="MS" data-total="78429">
+<summary><strong>Mississippi</strong> <span>Natural gas</span> <b style="--share:73.6%">73.6%</b></summary>
+<p>Net generation in 2025 was <strong>78,429 GWh</strong>, compared with 77,337 GWh in 2024.</p>
+<table aria-label="Mississippi utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>57,699</td><td>73.6%</td><td>77.6%</td></tr>
+<tr><th scope="row">Nuclear</th><td>11,807</td><td>15.1%</td><td>13.8%</td></tr>
+<tr><th scope="row">Coal</th><td>4,181</td><td>5.3%</td><td>4.3%</td></tr>
+<tr><th scope="row">Solar</th><td>2,881</td><td>3.7%</td><td>2.2%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,363</td><td>1.7%</td><td>1.7%</td></tr>
+<tr><th scope="row">Wind</th><td>500</td><td>0.6%</td><td>0.4%</td></tr>
+<tr><th scope="row">Petroleum</th><td>11</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−13</td><td>−0.02%</td><td>−0.005%</td></tr>
+</tbody></table>
+</details>
+<details id="MO" data-total="71527">
+<summary><strong>Missouri</strong> <span>Coal</span> <b style="--share:64.3%">64.3%</b></summary>
+<p>Net generation in 2025 was <strong>71,527 GWh</strong>, compared with 66,876 GWh in 2024.</p>
+<table aria-label="Missouri utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>45,993</td><td>64.3%</td><td>58.1%</td></tr>
+<tr><th scope="row">Natural gas</th><td>8,836</td><td>12.4%</td><td>13.6%</td></tr>
+<tr><th scope="row">Nuclear</th><td>7,116</td><td>9.9%</td><td>15.7%</td></tr>
+<tr><th scope="row">Wind</th><td>6,483</td><td>9.1%</td><td>10.2%</td></tr>
+<tr><th scope="row">Solar</th><td>1,577</td><td>2.2%</td><td>0.3%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,170</td><td>1.6%</td><td>1.5%</td></tr>
+<tr><th scope="row">Petroleum</th><td>134</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>119</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Biomass</th><td>98</td><td>0.1%</td><td>0.2%</td></tr>
+</tbody></table>
+</details>
+<details id="MT" data-total="26725">
+<summary><strong>Montana</strong> <span>Coal</span> <b style="--share:36.0%">36.0%</b></summary>
+<p>Net generation in 2025 was <strong>26,725 GWh</strong>, compared with 26,873 GWh in 2024.</p>
+<table aria-label="Montana utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>9,617</td><td>36.0%</td><td>36.4%</td></tr>
+<tr><th scope="row">Hydro</th><td>8,441</td><td>31.6%</td><td>34.3%</td></tr>
+<tr><th scope="row">Wind</th><td>6,232</td><td>23.3%</td><td>21.6%</td></tr>
+<tr><th scope="row">Natural gas</th><td>1,316</td><td>4.9%</td><td>3.7%</td></tr>
+<tr><th scope="row">Petroleum</th><td>468</td><td>1.8%</td><td>1.5%</td></tr>
+<tr><th scope="row">Solar</th><td>350</td><td>1.3%</td><td>1.4%</td></tr>
+<tr><th scope="row">Other energy</th><td>261</td><td>1.0%</td><td>1.0%</td></tr>
+<tr><th scope="row">Biomass</th><td>38</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>3</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="NE" data-total="39808">
+<summary><strong>Nebraska</strong> <span>Coal</span> <b style="--share:45.5%">45.5%</b></summary>
+<p>Net generation in 2025 was <strong>39,808 GWh</strong>, compared with 37,229 GWh in 2024.</p>
+<table aria-label="Nebraska utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>18,102</td><td>45.5%</td><td>43.9%</td></tr>
+<tr><th scope="row">Wind</th><td>11,677</td><td>29.3%</td><td>31.9%</td></tr>
+<tr><th scope="row">Nuclear</th><td>6,922</td><td>17.4%</td><td>16.4%</td></tr>
+<tr><th scope="row">Natural gas</th><td>1,547</td><td>3.9%</td><td>3.7%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,151</td><td>2.9%</td><td>3.2%</td></tr>
+<tr><th scope="row">Solar</th><td>266</td><td>0.7%</td><td>0.5%</td></tr>
+<tr><th scope="row">Petroleum</th><td>76</td><td>0.2%</td><td>0.1%</td></tr>
+<tr><th scope="row">Biomass</th><td>68</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>−0.23</td><td>−0.0006%</td><td>−0.0001%</td></tr>
+</tbody></table>
+</details>
+<details id="NV" data-total="45193">
+<summary><strong>Nevada</strong> <span>Natural gas</span> <b style="--share:50.6%">50.6%</b></summary>
+<p>Net generation in 2025 was <strong>45,193 GWh</strong>, compared with 45,528 GWh in 2024.</p>
+<table aria-label="Nevada utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>22,876</td><td>50.6%</td><td>54.9%</td></tr>
+<tr><th scope="row">Solar</th><td>13,913</td><td>30.8%</td><td>27.4%</td></tr>
+<tr><th scope="row">Geothermal</th><td>3,753</td><td>8.3%</td><td>8.5%</td></tr>
+<tr><th scope="row">Coal</th><td>2,589</td><td>5.7%</td><td>5.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,881</td><td>4.2%</td><td>3.5%</td></tr>
+<tr><th scope="row">Wind</th><td>351</td><td>0.8%</td><td>0.7%</td></tr>
+<tr><th scope="row">Biomass</th><td>51</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>7</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−227</td><td>−0.5%</td><td>−0.3%</td></tr>
+</tbody></table>
+</details>
+<details id="NH" data-total="19112">
+<summary><strong>New Hampshire</strong> <span>Nuclear</span> <b style="--share:57.1%">57.1%</b></summary>
+<p>Net generation in 2025 was <strong>19,112 GWh</strong>, compared with 16,942 GWh in 2024.</p>
+<table aria-label="New Hampshire utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nuclear</th><td>10,910</td><td>57.1%</td><td>57.1%</td></tr>
+<tr><th scope="row">Natural gas</th><td>5,319</td><td>27.8%</td><td>26.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,098</td><td>5.7%</td><td>8.3%</td></tr>
+<tr><th scope="row">Biomass</th><td>836</td><td>4.4%</td><td>3.9%</td></tr>
+<tr><th scope="row">Wind</th><td>476</td><td>2.5%</td><td>2.6%</td></tr>
+<tr><th scope="row">Coal</th><td>239</td><td>1.3%</td><td>1.3%</td></tr>
+<tr><th scope="row">Petroleum</th><td>180</td><td>0.9%</td><td>0.3%</td></tr>
+<tr><th scope="row">Other energy</th><td>50</td><td>0.3%</td><td>0.3%</td></tr>
+<tr><th scope="row">Solar</th><td>3</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="NJ" data-total="60963">
+<summary><strong>New Jersey</strong> <span>Natural gas</span> <b style="--share:49.3%">49.3%</b></summary>
+<p>Net generation in 2025 was <strong>60,963 GWh</strong>, compared with 60,175 GWh in 2024.</p>
+<table aria-label="New Jersey utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>30,065</td><td>49.3%</td><td>49.3%</td></tr>
+<tr><th scope="row">Nuclear</th><td>27,918</td><td>45.8%</td><td>46.0%</td></tr>
+<tr><th scope="row">Solar</th><td>1,593</td><td>2.6%</td><td>2.7%</td></tr>
+<tr><th scope="row">Other energy</th><td>612</td><td>1.0%</td><td>1.0%</td></tr>
+<tr><th scope="row">Biomass</th><td>610</td><td>1.0%</td><td>1.1%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>210</td><td>0.3%</td><td>0.3%</td></tr>
+<tr><th scope="row">Petroleum</th><td>165</td><td>0.3%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Wind</th><td>20</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>6</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−235</td><td>−0.4%</td><td>−0.4%</td></tr>
+</tbody></table>
+</details>
+<details id="NM" data-total="39440">
+<summary><strong>New Mexico</strong> <span>Wind</span> <b style="--share:36.5%">36.5%</b></summary>
+<p>Net generation in 2025 was <strong>39,440 GWh</strong>, compared with 39,697 GWh in 2024.</p>
+<table aria-label="New Mexico utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Wind</th><td>14,389</td><td>36.5%</td><td>38.1%</td></tr>
+<tr><th scope="row">Natural gas</th><td>10,505</td><td>26.6%</td><td>29.3%</td></tr>
+<tr><th scope="row">Coal</th><td>8,182</td><td>20.7%</td><td>21.2%</td></tr>
+<tr><th scope="row">Solar</th><td>6,265</td><td>15.9%</td><td>10.8%</td></tr>
+<tr><th scope="row">Hydro</th><td>125</td><td>0.3%</td><td>0.4%</td></tr>
+<tr><th scope="row">Geothermal</th><td>58</td><td>0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Biomass</th><td>15</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>0.42</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−100</td><td>−0.3%</td><td>−0.03%</td></tr>
+</tbody></table>
+</details>
+<details id="NY" data-total="130936">
+<summary><strong>New York</strong> <span>Natural gas</span> <b style="--share:48.2%">48.2%</b></summary>
+<p>Net generation in 2025 was <strong>130,936 GWh</strong>, compared with 129,015 GWh in 2024.</p>
+<table aria-label="New York utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>63,113</td><td>48.2%</td><td>48.3%</td></tr>
+<tr><th scope="row">Nuclear</th><td>28,408</td><td>21.7%</td><td>21.0%</td></tr>
+<tr><th scope="row">Hydro</th><td>24,935</td><td>19.0%</td><td>21.7%</td></tr>
+<tr><th scope="row">Wind</th><td>7,068</td><td>5.4%</td><td>4.7%</td></tr>
+<tr><th scope="row">Solar</th><td>4,277</td><td>3.3%</td><td>2.4%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,470</td><td>1.1%</td><td>1.2%</td></tr>
+<tr><th scope="row">Petroleum</th><td>1,231</td><td>0.9%</td><td>0.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>924</td><td>0.7%</td><td>0.8%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−490</td><td>−0.4%</td><td>−0.3%</td></tr>
+</tbody></table>
+</details>
+<details id="NC" data-total="134696">
+<summary><strong>North Carolina</strong> <span>Natural gas</span> <b style="--share:40.6%">40.6%</b></summary>
+<p>Net generation in 2025 was <strong>134,696 GWh</strong>, compared with 134,965 GWh in 2024.</p>
+<table aria-label="North Carolina utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>54,727</td><td>40.6%</td><td>41.1%</td></tr>
+<tr><th scope="row">Nuclear</th><td>43,047</td><td>32.0%</td><td>32.1%</td></tr>
+<tr><th scope="row">Coal</th><td>17,899</td><td>13.3%</td><td>12.7%</td></tr>
+<tr><th scope="row">Solar</th><td>12,012</td><td>8.9%</td><td>8.8%</td></tr>
+<tr><th scope="row">Hydro</th><td>4,153</td><td>3.1%</td><td>3.6%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,476</td><td>1.1%</td><td>1.1%</td></tr>
+<tr><th scope="row">Wind</th><td>936</td><td>0.7%</td><td>0.4%</td></tr>
+<tr><th scope="row">Petroleum</th><td>251</td><td>0.2%</td><td>0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>195</td><td>0.1%</td><td>0.2%</td></tr>
+</tbody></table>
+</details>
+<details id="ND" data-total="42873">
+<summary><strong>North Dakota</strong> <span>Coal</span> <b style="--share:52.7%">52.7%</b></summary>
+<p>Net generation in 2025 was <strong>42,873 GWh</strong>, compared with 42,557 GWh in 2024.</p>
+<table aria-label="North Dakota utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>22,598</td><td>52.7%</td><td>54.5%</td></tr>
+<tr><th scope="row">Wind</th><td>15,395</td><td>35.9%</td><td>34.7%</td></tr>
+<tr><th scope="row">Natural gas</th><td>2,777</td><td>6.5%</td><td>5.7%</td></tr>
+<tr><th scope="row">Hydro</th><td>2,005</td><td>4.7%</td><td>4.8%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>35</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>32</td><td>&lt;0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>32</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="OH" data-total="145331">
+<summary><strong>Ohio</strong> <span>Natural gas</span> <b style="--share:54.2%">54.2%</b></summary>
+<p>Net generation in 2025 was <strong>145,331 GWh</strong>, compared with 142,747 GWh in 2024.</p>
+<table aria-label="Ohio utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>78,785</td><td>54.2%</td><td>59.6%</td></tr>
+<tr><th scope="row">Coal</th><td>35,748</td><td>24.6%</td><td>21.1%</td></tr>
+<tr><th scope="row">Nuclear</th><td>17,142</td><td>11.8%</td><td>12.6%</td></tr>
+<tr><th scope="row">Solar</th><td>8,020</td><td>5.5%</td><td>2.8%</td></tr>
+<tr><th scope="row">Wind</th><td>2,950</td><td>2.0%</td><td>2.0%</td></tr>
+<tr><th scope="row">Petroleum</th><td>1,162</td><td>0.8%</td><td>0.8%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>756</td><td>0.5%</td><td>0.6%</td></tr>
+<tr><th scope="row">Hydro</th><td>483</td><td>0.3%</td><td>0.3%</td></tr>
+<tr><th scope="row">Biomass</th><td>286</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>−2</td><td>−0.001%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="OK" data-total="89895">
+<summary><strong>Oklahoma</strong> <span>Natural gas</span> <b style="--share:44.2%">44.2%</b></summary>
+<p>Net generation in 2025 was <strong>89,895 GWh</strong>, compared with 94,069 GWh in 2024.</p>
+<table aria-label="Oklahoma utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>39,725</td><td>44.2%</td><td>50.8%</td></tr>
+<tr><th scope="row">Wind</th><td>37,273</td><td>41.5%</td><td>40.4%</td></tr>
+<tr><th scope="row">Coal</th><td>9,414</td><td>10.5%</td><td>6.5%</td></tr>
+<tr><th scope="row">Hydro</th><td>2,456</td><td>2.7%</td><td>1.7%</td></tr>
+<tr><th scope="row">Solar</th><td>712</td><td>0.8%</td><td>0.3%</td></tr>
+<tr><th scope="row">Biomass</th><td>315</td><td>0.4%</td><td>0.4%</td></tr>
+<tr><th scope="row">Petroleum</th><td>35</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−2</td><td>−0.002%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−34</td><td>−0.04%</td><td>−0.05%</td></tr>
+</tbody></table>
+</details>
+<details id="OR" data-total="64283">
+<summary><strong>Oregon</strong> <span>Hydro</span> <b style="--share:44.7%">44.7%</b></summary>
+<p>Net generation in 2025 was <strong>64,283 GWh</strong>, compared with 64,661 GWh in 2024.</p>
+<table aria-label="Oregon utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hydro</th><td>28,706</td><td>44.7%</td><td>41.7%</td></tr>
+<tr><th scope="row">Natural gas</th><td>22,904</td><td>35.6%</td><td>38.5%</td></tr>
+<tr><th scope="row">Wind</th><td>8,965</td><td>13.9%</td><td>14.7%</td></tr>
+<tr><th scope="row">Solar</th><td>2,682</td><td>4.2%</td><td>3.1%</td></tr>
+<tr><th scope="row">Biomass</th><td>942</td><td>1.5%</td><td>1.7%</td></tr>
+<tr><th scope="row">Geothermal</th><td>152</td><td>0.2%</td><td>0.3%</td></tr>
+<tr><th scope="row">Petroleum</th><td>0.16</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−70</td><td>−0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="PA" data-total="245721">
+<summary><strong>Pennsylvania</strong> <span>Natural gas</span> <b style="--share:58.2%">58.2%</b></summary>
+<p>Net generation in 2025 was <strong>245,721 GWh</strong>, compared with 241,499 GWh in 2024.</p>
+<table aria-label="Pennsylvania utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>143,124</td><td>58.2%</td><td>59.6%</td></tr>
+<tr><th scope="row">Nuclear</th><td>75,049</td><td>30.5%</td><td>31.2%</td></tr>
+<tr><th scope="row">Coal</th><td>17,283</td><td>7.0%</td><td>5.4%</td></tr>
+<tr><th scope="row">Wind</th><td>3,852</td><td>1.6%</td><td>1.3%</td></tr>
+<tr><th scope="row">Hydro</th><td>2,533</td><td>1.0%</td><td>1.1%</td></tr>
+<tr><th scope="row">Solar</th><td>1,669</td><td>0.7%</td><td>0.5%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,447</td><td>0.6%</td><td>0.6%</td></tr>
+<tr><th scope="row">Other energy</th><td>824</td><td>0.3%</td><td>0.4%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>588</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Petroleum</th><td>294</td><td>0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−944</td><td>−0.4%</td><td>−0.4%</td></tr>
+</tbody></table>
+</details>
+<details id="RI" data-total="9812">
+<summary><strong>Rhode Island</strong> <span>Natural gas</span> <b style="--share:88.3%">88.3%</b></summary>
+<p>Net generation in 2025 was <strong>9,812 GWh</strong>, compared with 9,777 GWh in 2024.</p>
+<table aria-label="Rhode Island utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>8,660</td><td>88.3%</td><td>89.9%</td></tr>
+<tr><th scope="row">Solar</th><td>695</td><td>7.1%</td><td>6.1%</td></tr>
+<tr><th scope="row">Wind</th><td>192</td><td>2.0%</td><td>1.8%</td></tr>
+<tr><th scope="row">Biomass</th><td>185</td><td>1.9%</td><td>2.0%</td></tr>
+<tr><th scope="row">Petroleum</th><td>69</td><td>0.7%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−0.34</td><td>−0.003%</td><td>−0.004%</td></tr>
+<tr><th scope="row">Hydro</th><td>N/A</td><td>N/A</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+<p>2025 hydro is unavailable. EIA marks this figure as not meaningful.</p>
+</details>
+<details id="SC" data-total="103943">
+<summary><strong>South Carolina</strong> <span>Nuclear</span> <b style="--share:54.5%">54.5%</b></summary>
+<p>Net generation in 2025 was <strong>103,943 GWh</strong>, compared with 100,485 GWh in 2024.</p>
+<table aria-label="South Carolina utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nuclear</th><td>56,671</td><td>54.5%</td><td>53.5%</td></tr>
+<tr><th scope="row">Natural gas</th><td>22,659</td><td>21.8%</td><td>22.7%</td></tr>
+<tr><th scope="row">Coal</th><td>18,178</td><td>17.5%</td><td>16.8%</td></tr>
+<tr><th scope="row">Solar</th><td>3,226</td><td>3.1%</td><td>2.9%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,783</td><td>1.7%</td><td>2.4%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,589</td><td>1.5%</td><td>1.8%</td></tr>
+<tr><th scope="row">Petroleum</th><td>116</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>5</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−283</td><td>−0.3%</td><td>−0.2%</td></tr>
+</tbody></table>
+</details>
+<details id="SD" data-total="21866">
+<summary><strong>South Dakota</strong> <span>Wind</span> <b style="--share:58.2%">58.2%</b></summary>
+<p>Net generation in 2025 was <strong>21,866 GWh</strong>, compared with 20,872 GWh in 2024.</p>
+<table aria-label="South Dakota utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Wind</th><td>12,728</td><td>58.2%</td><td>57.8%</td></tr>
+<tr><th scope="row">Hydro</th><td>4,194</td><td>19.2%</td><td>22.0%</td></tr>
+<tr><th scope="row">Natural gas</th><td>2,441</td><td>11.2%</td><td>10.8%</td></tr>
+<tr><th scope="row">Coal</th><td>2,026</td><td>9.3%</td><td>7.5%</td></tr>
+<tr><th scope="row">Solar</th><td>449</td><td>2.1%</td><td>1.6%</td></tr>
+<tr><th scope="row">Biomass</th><td>20</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>7</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="TN" data-total="75446">
+<summary><strong>Tennessee</strong> <span>Nuclear</span> <b style="--share:38.9%">38.9%</b></summary>
+<p>Net generation in 2025 was <strong>75,446 GWh</strong>, compared with 76,167 GWh in 2024.</p>
+<table aria-label="Tennessee utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nuclear</th><td>29,333</td><td>38.9%</td><td>42.3%</td></tr>
+<tr><th scope="row">Coal</th><td>18,019</td><td>23.9%</td><td>22.9%</td></tr>
+<tr><th scope="row">Natural gas</th><td>17,903</td><td>23.7%</td><td>21.6%</td></tr>
+<tr><th scope="row">Hydro</th><td>8,840</td><td>11.7%</td><td>11.7%</td></tr>
+<tr><th scope="row">Solar</th><td>1,275</td><td>1.7%</td><td>1.4%</td></tr>
+<tr><th scope="row">Biomass</th><td>476</td><td>0.6%</td><td>0.6%</td></tr>
+<tr><th scope="row">Petroleum</th><td>127</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>10</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>0.21</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Wind</th><td>0</td><td>0.0%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−538</td><td>−0.7%</td><td>−0.7%</td></tr>
+</tbody></table>
+</details>
+<details id="TX" data-total="600982">
+<summary><strong>Texas</strong> <span>Natural gas</span> <b style="--share:48.3%">48.3%</b></summary>
+<p>Net generation in 2025 was <strong>600,982 GWh</strong>, compared with 566,503 GWh in 2024.</p>
+<table aria-label="Texas utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>290,246</td><td>48.3%</td><td>51.8%</td></tr>
+<tr><th scope="row">Wind</th><td>130,136</td><td>21.7%</td><td>21.9%</td></tr>
+<tr><th scope="row">Coal</th><td>68,889</td><td>11.5%</td><td>11.6%</td></tr>
+<tr><th scope="row">Solar</th><td>66,058</td><td>11.0%</td><td>7.2%</td></tr>
+<tr><th scope="row">Nuclear</th><td>41,841</td><td>7.0%</td><td>6.8%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>2,362</td><td>0.4%</td><td>0.4%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,038</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Hydro</th><td>885</td><td>0.1%</td><td>0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>244</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−717</td><td>−0.1%</td><td>−0.02%</td></tr>
+</tbody></table>
+</details>
+<details id="UT" data-total="38144">
+<summary><strong>Utah</strong> <span>Coal</span> <b style="--share:47.2%">47.2%</b></summary>
+<p>Net generation in 2025 was <strong>38,144 GWh</strong>, compared with 35,134 GWh in 2024.</p>
+<table aria-label="Utah utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>18,007</td><td>47.2%</td><td>45.4%</td></tr>
+<tr><th scope="row">Natural gas</th><td>11,519</td><td>30.2%</td><td>33.1%</td></tr>
+<tr><th scope="row">Solar</th><td>6,619</td><td>17.4%</td><td>15.1%</td></tr>
+<tr><th scope="row">Wind</th><td>794</td><td>2.1%</td><td>2.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>528</td><td>1.4%</td><td>2.2%</td></tr>
+<tr><th scope="row">Geothermal</th><td>470</td><td>1.2%</td><td>1.3%</td></tr>
+<tr><th scope="row">Other energy</th><td>127</td><td>0.3%</td><td>0.4%</td></tr>
+<tr><th scope="row">Biomass</th><td>48</td><td>0.1%</td><td>0.2%</td></tr>
+<tr><th scope="row">Petroleum</th><td>31</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>2</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="VT" data-total="2033">
+<summary><strong>Vermont</strong> <span>Hydro</span> <b style="--share:49.7%">49.7%</b></summary>
+<p>Net generation in 2025 was <strong>2,033 GWh</strong>, compared with 2,259 GWh in 2024.</p>
+<table aria-label="Vermont utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hydro</th><td>1,011</td><td>49.7%</td><td>56.8%</td></tr>
+<tr><th scope="row">Biomass</th><td>425</td><td>20.9%</td><td>17.6%</td></tr>
+<tr><th scope="row">Wind</th><td>384</td><td>18.9%</td><td>15.7%</td></tr>
+<tr><th scope="row">Solar</th><td>209</td><td>10.3%</td><td>9.6%</td></tr>
+<tr><th scope="row">Petroleum</th><td>4</td><td>0.2%</td><td>0.1%</td></tr>
+<tr><th scope="row">Natural gas</th><td>1</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−2</td><td>−0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="VA" data-total="106389">
+<summary><strong>Virginia</strong> <span>Natural gas</span> <b style="--share:57.9%">57.9%</b></summary>
+<p>Net generation in 2025 was <strong>106,389 GWh</strong>, compared with 102,699 GWh in 2024.</p>
+<table aria-label="Virginia utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>61,597</td><td>57.9%</td><td>59.4%</td></tr>
+<tr><th scope="row">Nuclear</th><td>28,214</td><td>26.5%</td><td>28.2%</td></tr>
+<tr><th scope="row">Solar</th><td>8,875</td><td>8.3%</td><td>6.8%</td></tr>
+<tr><th scope="row">Coal</th><td>3,607</td><td>3.4%</td><td>1.9%</td></tr>
+<tr><th scope="row">Biomass</th><td>3,382</td><td>3.2%</td><td>3.3%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,036</td><td>1.0%</td><td>1.2%</td></tr>
+<tr><th scope="row">Petroleum</th><td>645</td><td>0.6%</td><td>0.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>463</td><td>0.4%</td><td>0.4%</td></tr>
+<tr><th scope="row">Wind</th><td>50</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−1,481</td><td>−1.4%</td><td>−1.5%</td></tr>
+</tbody></table>
+</details>
+<details id="WA" data-total="101670">
+<summary><strong>Washington</strong> <span>Hydro</span> <b style="--share:63.6%">63.6%</b></summary>
+<p>Net generation in 2025 was <strong>101,670 GWh</strong>, compared with 102,398 GWh in 2024.</p>
+<table aria-label="Washington utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Hydro</th><td>64,662</td><td>63.6%</td><td>59.3%</td></tr>
+<tr><th scope="row">Natural gas</th><td>15,978</td><td>15.7%</td><td>17.7%</td></tr>
+<tr><th scope="row">Wind</th><td>8,081</td><td>7.9%</td><td>8.7%</td></tr>
+<tr><th scope="row">Nuclear</th><td>7,748</td><td>7.6%</td><td>9.7%</td></tr>
+<tr><th scope="row">Coal</th><td>3,160</td><td>3.1%</td><td>2.8%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,068</td><td>1.1%</td><td>1.1%</td></tr>
+<tr><th scope="row">Solar</th><td>629</td><td>0.6%</td><td>0.4%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>260</td><td>0.3%</td><td>0.2%</td></tr>
+<tr><th scope="row">Other energy</th><td>74</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>14</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−3</td><td>−0.003%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="WV" data-total="53389">
+<summary><strong>West Virginia</strong> <span>Coal</span> <b style="--share:86.7%">86.7%</b></summary>
+<p>Net generation in 2025 was <strong>53,389 GWh</strong>, compared with 50,595 GWh in 2024.</p>
+<table aria-label="West Virginia utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>46,272</td><td>86.7%</td><td>85.2%</td></tr>
+<tr><th scope="row">Natural gas</th><td>3,310</td><td>6.2%</td><td>7.5%</td></tr>
+<tr><th scope="row">Wind</th><td>1,991</td><td>3.7%</td><td>4.0%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,423</td><td>2.7%</td><td>2.7%</td></tr>
+<tr><th scope="row">Solar</th><td>233</td><td>0.4%</td><td>0.4%</td></tr>
+<tr><th scope="row">Petroleum</th><td>142</td><td>0.3%</td><td>0.2%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>17</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Biomass</th><td>7</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>−6</td><td>−0.01%</td><td>−0.02%</td></tr>
+</tbody></table>
+</details>
+<details id="WI" data-total="66253">
+<summary><strong>Wisconsin</strong> <span>Natural gas</span> <b style="--share:35.7%">35.7%</b></summary>
+<p>Net generation in 2025 was <strong>66,253 GWh</strong>, compared with 65,276 GWh in 2024.</p>
+<table aria-label="Wisconsin utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>23,653</td><td>35.7%</td><td>40.2%</td></tr>
+<tr><th scope="row">Coal</th><td>23,318</td><td>35.2%</td><td>31.8%</td></tr>
+<tr><th scope="row">Nuclear</th><td>10,176</td><td>15.4%</td><td>15.5%</td></tr>
+<tr><th scope="row">Solar</th><td>3,988</td><td>6.0%</td><td>4.4%</td></tr>
+<tr><th scope="row">Wind</th><td>1,960</td><td>3.0%</td><td>3.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>1,899</td><td>2.9%</td><td>3.2%</td></tr>
+<tr><th scope="row">Biomass</th><td>1,127</td><td>1.7%</td><td>1.7%</td></tr>
+<tr><th scope="row">Petroleum</th><td>109</td><td>0.2%</td><td>0.1%</td></tr>
+<tr><th scope="row">Other energy</th><td>24</td><td>&lt;0.1%</td><td>&lt;0.1%</td></tr>
+</tbody></table>
+</details>
+<details id="WY" data-total="45577">
+<summary><strong>Wyoming</strong> <span>Coal</span> <b style="--share:57.8%">57.8%</b></summary>
+<p>Net generation in 2025 was <strong>45,577 GWh</strong>, compared with 40,709 GWh in 2024.</p>
+<table aria-label="Wyoming utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Coal</th><td>26,361</td><td>57.8%</td><td>59.9%</td></tr>
+<tr><th scope="row">Wind</th><td>12,725</td><td>27.9%</td><td>22.1%</td></tr>
+<tr><th scope="row">Natural gas</th><td>4,664</td><td>10.2%</td><td>13.3%</td></tr>
+<tr><th scope="row">Hydro</th><td>830</td><td>1.8%</td><td>2.5%</td></tr>
+<tr><th scope="row">Solar</th><td>496</td><td>1.1%</td><td>1.0%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>363</td><td>0.8%</td><td>0.8%</td></tr>
+<tr><th scope="row">Other energy</th><td>85</td><td>0.2%</td><td>0.2%</td></tr>
+<tr><th scope="row">Petroleum</th><td>53</td><td>0.1%</td><td>0.1%</td></tr>
+</tbody></table>
+</details>
+<!-- end states -->
+        </div>
+        <p class="note">GWh means gigawatt-hours. N/A means a reliable figure was unavailable. Sources reported as zero in both years are omitted from the tables.</p>
+      </section>
+
+      <section>
+        <h2>How does your state compare with the U.S.?</h2>
+<!-- national -->
+<details id="US" data-total="4425029">
+<summary><strong>U.S. Total</strong> <span>Natural gas</span> <b style="--share:40.9%">40.9%</b></summary>
+<p>Net generation in 2025 was <strong>4,425,029 GWh</strong>, compared with 4,308,634 GWh in 2024.</p>
+<table aria-label="U.S. Total utility-scale net generation and annual shares">
+<thead><tr><th scope="col">Source</th><th scope="col">2025 GWh</th><th scope="col">2025 share</th><th scope="col">2024 share</th></tr></thead>
+<tbody>
+<tr><th scope="row">Natural gas</th><td>1,811,004</td><td>40.9%</td><td>43.4%</td></tr>
+<tr><th scope="row">Nuclear</th><td>785,304</td><td>17.7%</td><td>18.1%</td></tr>
+<tr><th scope="row">Coal</th><td>734,928</td><td>16.6%</td><td>15.1%</td></tr>
+<tr><th scope="row">Wind</th><td>461,577</td><td>10.4%</td><td>10.5%</td></tr>
+<tr><th scope="row">Solar</th><td>300,303</td><td>6.8%</td><td>5.1%</td></tr>
+<tr><th scope="row">Hydro</th><td>241,303</td><td>5.5%</td><td>5.6%</td></tr>
+<tr><th scope="row">Biomass</th><td>45,293</td><td>1.0%</td><td>1.1%</td></tr>
+<tr><th scope="row">Petroleum</th><td>19,245</td><td>0.4%</td><td>0.4%</td></tr>
+<tr><th scope="row">Geothermal</th><td>15,628</td><td>0.4%</td><td>0.4%</td></tr>
+<tr><th scope="row">Other fossil gas</th><td>9,528</td><td>0.2%</td><td>0.3%</td></tr>
+<tr><th scope="row">Other energy</th><td>6,279</td><td>0.1%</td><td>0.2%</td></tr>
+<tr><th scope="row">Pumped storage</th><td>−5,362</td><td>−0.1%</td><td>−0.1%</td></tr>
+</tbody></table>
+</details>
+<!-- end national -->
+        <p>Texas generated 130,136 GWh from wind in 2025, nearly three times Iowa’s 43,573 GWh. Iowa’s wind share fell from 62.8% in 2024 to 58.5% in 2025. Two things changed. Iowa’s wind output fell by 704 GWh while total generation grew by 4,041 GWh.</p>
+        <p>Solar shows a similar difference between output and share. Nevada generated 13,913 GWh from utility-scale solar, or 30.8% of its total. California produced almost four times as much at 54,888 GWh, yet solar made up 26.8% of its mix.</p>
+        <p><a href="../us-electricity-generation/">Compare the U.S. mix with a decade ago</a></p>
+      </section>
+
+      <section id="source">
+        <h2>What the figures include</h2>
+        <p>The U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> reports final 2024 and 2025 net generation across all sectors. USPowerData divides each source’s annual output by the same area’s <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">utility-scale total</a>. Electricity can cross state lines, so the mix at a customer’s outlet can differ.</p>
+        <p>Solar combines utility-scale <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_21.html">photovoltaics</a> and solar thermal. Small-scale solar estimates are separate in the CSV. This matters in DC, where EIA estimates 391 GWh of small-scale solar in 2025, more than the district’s entire 198 GWh of utility-scale generation.</p>
+        <p>Hydro means conventional hydropower. Pumped storage can consume more electricity than it returns. Negative values reflect net consumption. Petroleum combines liquids and petroleum coke. EIA marks <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_14.html">Rhode Island’s 2025 hydro</a> as NM (not meaningful), so that share is unavailable.</p>
+        <p>Source data come from EIA tables 3.7–3.22, primarily Form EIA-923. One thousand megawatt-hours equals 1 GWh. Totals and components are rounded separately, so shares may not add to 100%. The CSV keeps the non-hydro renewables subtotal for reference. Adding it to its components would count them twice.</p>
+      </section>
+    </main>
+    <footer><div><p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p><nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav></div></footer>
+  </body>
+</html>
