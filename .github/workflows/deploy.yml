@@ -71,7 +71,7 @@ jobs:
           for page in \
             about methodology contact terms privacy \
             us-electricity-generation us-electricity-demand \
-            us-cross-border-electricity-flow electricity-prices-by-state comed-hourly-pricing
+            us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity comed-hourly-pricing
           do
             test -s "public/$page/index.html"
           done
@@ -80,6 +80,8 @@ jobs:
           test -s public/comed-hourly-pricing/page.css
           test -s public/electricity-prices-by-state/prices.css
           test -s public/electricity-prices-by-state/residential-electricity-prices-2025.csv
+          test -s public/illinois-electricity/illinois.css
+          test -s public/illinois-electricity/illinois-electricity-2024-2025.csv
           node --check public/electricity-prices-by-state/prices.js
           node --check public/grid.js
           node --check public/comed-hourly-pricing/comed.js
@@ -107,6 +109,7 @@ jobs:
               'https://uspowerdata.com/us-electricity-demand/',
               'https://uspowerdata.com/us-cross-border-electricity-flow/',
               'https://uspowerdata.com/electricity-prices-by-state/',
+              'https://uspowerdata.com/illinois-electricity/',
               'https://uspowerdata.com/comed-hourly-pricing/',
           }
           if urls != expected:
@@ -180,7 +183,7 @@ jobs:
           for page in \
             about methodology contact terms privacy \
             us-electricity-generation us-electricity-demand \
-            us-cross-border-electricity-flow electricity-prices-by-state comed-hourly-pricing
+            us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity comed-hourly-pricing
           do
             curl --fail --silent --show-error --location \
               --retry 6 --retry-delay 10 --retry-all-errors \
@@ -199,6 +202,7 @@ jobs:
             if grep -Fq '<loc>https://uspowerdata.com/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/us-electricity-generation/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/electricity-prices-by-state/</loc>' /tmp/uspowerdata-sitemap.xml &&
+              grep -Fq '<loc>https://uspowerdata.com/illinois-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/comed-hourly-pricing/</loc>' /tmp/uspowerdata-sitemap.xml
             then
               sitemap_ready=true
