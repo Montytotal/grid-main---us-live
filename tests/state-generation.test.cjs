@@ -138,13 +138,15 @@ test('State mix is usable from both dashboard routes, with and without scripts',
       }
       await page.locator('#reset').click()
       assert.equal(await page.locator('#states details').first().getAttribute('id'), 'AL')
-    }
-    if (javaScriptEnabled) {
-      await page.getByRole('searchbox').fill('tx')
+      await input.fill('tx')
     } else {
+      // The width checks expanded every state. Start from the initial collapsed table.
+      await page.goto(origin + route)
+      assert.equal(await page.locator('#TX[open]').count(), 0)
       await page.locator('#TX summary').press('Enter')
     }
-    const texas = page.locator('#TX a')
+    const texas = page.locator('#TX[open] a')
+    await texas.waitFor({ state: 'visible' })
     assert.equal(await texas.getAttribute('href'), '../texas-electricity/')
     await texas.click()
     await page.waitForLoadState('load')
