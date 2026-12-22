@@ -503,6 +503,17 @@ body.us-grid.us-dashboard .graph[data-chart-label]:focus-visible {
   outline-offset: 4px;
   border-radius: 4px;
 }
+/* Keep both ends of a local time range and the fuel table inside the chart. */
+body.us-grid.us-dashboard .graph svg + div {
+  box-sizing: border-box;
+  max-width: min(100%, 18rem);
+}
+body.us-grid.us-dashboard .graph svg + div > div {
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
 body.us-grid.us-dashboard .graph rect[data-active] { fill: var(--graph-highlight); }
 body.us-grid.us-dashboard :is(.us-chart-time-axis, .us-chart-summary) {
   color: var(--us-muted);

@@ -127,8 +127,8 @@ class UsTabs {
       $operationAverageSeconds
     );
     $daily = $operationSource === 'daily';
-    $operationDate = $daily ? 'j M Y' : 'j M Y, g:ia';
-    $generationDate = $daily ? 'M Y' : 'j M Y, g:ia';
+    $operationDate = $daily ? 'j M Y' : null;
+    $generationDate = $daily ? 'M Y' : null;
     $operationGap = max($operationInterval, $operationAverageSeconds);
     $generationGap = $daily ? 32 * 86400 : max(3600, $averageSeconds);
 ?>

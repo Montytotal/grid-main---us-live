@@ -63,6 +63,10 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       await graph.press('ArrowLeft')
       assert.match(await summary.textContent(), /1:00 AM EDT/)
       await graph.press('End')
+      // A repeated wall-clock hour still represents two distinct source hours.
+      const points = graph.locator('rect[data-time]')
+      assert.equal(await points.nth(-2).getAttribute('data-utc-start'), '2026-11-01T05:00:00Z')
+      assert.equal(await points.last().getAttribute('data-utc-start'), '2026-11-01T06:00:00Z')
       for (const [i, label] of zones.entries()) {
         await zone.selectOption({ label })
         for (const period of ['day', 'week']) {
@@ -70,6 +74,9 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
           const panel = page.locator('#tab-panel-' + period)
           const plotted = await panel.locator('rect[data-time]').count()
           assert.ok(plotted > 24)
+          const source = panel.locator('.us-history-demand rect[data-time]').last()
+          assert.equal(await source.getAttribute('data-utc-end'), '2026-11-01T06:00:00Z')
+          assert.ok((await source.getAttribute('data-time')).includes(times[i]))
           const labels = await panel.locator('[data-zone-times]').evaluateAll((nodes, i) =>
             nodes.every(n => (n.dataset.time ?? n.textContent) === n.dataset.zoneTimes.split('|')[i]), i)
           assert.ok(labels)
@@ -93,6 +100,14 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       await graph.focus()
       assert.match(await summary.textContent(), /Oct 31, 2026 11:00 PM PDT/)
       assert.equal(await graph.locator('svg + div').isVisible(), true)
+      const week = page.locator('#tab-panel-week .us-history-generation .graph')
+      await page.locator('#tab-week').click()
+      await week.focus()
+      await week.press('ArrowLeft')
+      const key = week.locator('svg + div')
+      assert.match(await key.textContent(), /Oct 31, 2026 5:00 PM PDT – Oct 31, 2026 10:00 PM PDT/)
+      assert.ok(await key.evaluate(n => n.scrollWidth <= n.clientWidth + 1
+        && n.getBoundingClientRect().right <= innerWidth), 'Week chart key exceeds phone width')
       assert.equal(await page.locator('[data-observation]').count(), 2)
       assert.equal(await page.locator('[data-stale-at]:visible').count(), 1)
     }
