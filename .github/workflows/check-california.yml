@@ -1,0 +1,84 @@
+name: Check California and dashboard compatibility
+on:
+  push:
+    branches: ['codex/california-electricity-2025']
+    paths:
+      - 'public/california-electricity/**'
+      - 'public/texas-electricity/**'
+      - 'public/illinois-electricity/**'
+      - 'public/state-electricity.css'
+      - 'public/us-electricity-generation/index.html'
+      - 'public/electricity-prices-by-state/index.html'
+      - 'tests/state-electricity.test.cjs'
+      - '.github/workflows/check-california.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test static data, state links, charts, keyboard access, widths and CSV
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/check-ca" playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/check-ca/node_modules"
+          node --test tests/state-electricity.test.cjs
+      - name: Capture the public page fixture in Chrome
+        if: always()
+        run: |
+          NODE_PATH="$RUNNER_TEMP/check-ca/node_modules" node <<'JS'
+          const { chromium } = require('playwright-core')
+          const { resolve } = require('node:path')
+          const { pathToFileURL } = require('node:url')
+          ;(async () => {
+            const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+            const page = await browser.newPage()
+            await page.route(/^https?:/, r => r.abort())
+            await page.goto(pathToFileURL(resolve('public/california-electricity/index.html')).href)
+            await page.locator('summary').press('Enter')
+            for (const width of [320, 390, 1280]) {
+              await page.setViewportSize({width, height: 900})
+              await page.screenshot({path:'preview/CA-' + width + '.jpg', fullPage: true, quality: 82})
+            }
+            await browser.close()
+          })()
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: california-layout
+          path: preview/*.jpg
+          retention-days: 1
+
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Apply the two pinned dashboard drafts to this runner only
+        run: |
+          for draft in aeff0342282b7cb0ea127fde307d57e519df4cd9 7835f47556b7174a81f259e287b2660d69b11074
+          do
+            git diff --binary "HEAD...$draft" | git apply --3way
+          done
+          git diff --cached --check
+          php tests/latest-balance.php
+          php tests/reporting-times.php
+          node --check public/grid.js
+          node --check public/electricity-generation-by-state/mix.js
+          python3 scripts/render-state-mix.py
+      - name: Check the future profile link and both dashboard paths with local data
+        run: |
+          sed -i "/^PROFILES = /a PROFILES['CA'] = 'california-electricity'" scripts/render-state-mix.py
+          python3 scripts/render-state-mix.py --write
+          python3 scripts/render-state-mix.py
+          grep -Fq 'href="../california-electricity/"' public/electricity-generation-by-state/index.html
+          npm install --no-save --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/compare" playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/compare/node_modules"
+          node --test --test-concurrency=1 tests/state-generation.test.cjs tests/reporting-times.test.cjs

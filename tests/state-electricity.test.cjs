@@ -7,30 +7,51 @@ const { readFileSync } = require('node:fs')
 const { chromium } = require('playwright-core')
 
 const root = join(__dirname, '..', 'public')
-// Both downloads have the same columns. The profile ranks sources by local output.
-const sources = ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others']
+// California separates hydro and geothermal and combines utility PV with solar thermal.
+const columns = {
+  nuclear: 'nuclear_gwh', coal: 'coal_gwh', gas: 'natural_gas_gwh', wind: 'wind_gwh',
+  hydro: 'conventional_hydro_gwh', geothermal: 'geothermal_gwh', others: 'other_net_gwh'
+}
 const profiles = [
-  { code: 'IL', name: 'Illinois', order: sources },
-  { code: 'TX', name: 'Texas', order: ['gas', 'wind', 'coal', 'solar', 'nuclear', 'others'] }
+  { code: 'CA', name: 'California', anchor: 'solar',
+    order: ['gas', 'solar', 'hydro', 'nuclear', 'wind', 'geothermal', 'coal', 'others'] },
+  { code: 'IL', name: 'Illinois', order: ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others'] },
+  { code: 'TX', name: 'Texas', anchor: 'mix', order: ['gas', 'wind', 'coal', 'solar', 'nuclear', 'others'] }
 ]
 for (const profile of profiles) {
   test(profile.name + ' prices, bills, power mix and CSV with and without scripts',
     t => verifyProfile(t, profile))
 }
 
-async function verifyProfile(t, { code, name, order }) {
+async function verifyProfile(t, { code, name, order, anchor }) {
   const route = '/' + name.toLowerCase() + '-electricity/'
   const csv = name.toLowerCase() + '-electricity-2024-2025.csv'
   const file = readFileSync(join(root, route, csv), 'utf8')
-  const records = file.trim().split(/\r?\n/).slice(1).map(line => {
-    const [area, year, ...numbers] = line.split(',')
-    const [sales, revenue, rate, accounts, total, ...values] = numbers.map(Number)
-    const smallSolar = values.pop()
-    assert.ok(smallSolar > 0)
-    assert.equal(values.length, sources.length)
-    const mix = order.map(source => values[sources.indexOf(source)])
+  const [header, ...rows] = file.trim().split(/\r?\n/)
+  const fields = header.split(',').slice(2)
+  const records = rows.map(line => {
+    const [area, year, ...values] = line.split(',')
+    assert.equal(values.length, fields.length)
+    assert.ok(values.every(v => v.trim() && Number.isFinite(Number(v))))
+    const d = Object.fromEntries(fields.map((key, i) => [key, Number(values[i])]))
+    const total = d.utility_scale_net_gwh
+    const smallPV = d.estimated_small_scale_solar_pv_gwh
+    assert.ok(smallPV > 0 && total > 0)
+    const thermal = code === 'CA' ? d.solar_thermal_gwh : 0
+    const solar = d.utility_scale_solar_pv_gwh + thermal
+    const mix = order.map(source => source === 'solar' ? solar : d[columns[source]])
     assert.equal(mix.reduce((sum, n) => sum + n, 0), total)
-    return { area, year, sales, revenue, rate, accounts, total, mix }
+    let comparison
+    if (code === 'CA') {
+      // EIA rounds total PV separately from its two size categories.
+      const allSolar = d.estimated_all_scales_solar_pv_gwh + thermal
+      assert.ok(Math.abs(allSolar - solar - smallPV) <= 1)
+      assert.ok(d.estimated_residential_small_scale_solar_pv_gwh <= smallPV)
+      comparison = [solar, smallPV, allSolar, d.natural_gas_gwh]
+    }
+    return { area, year, total, mix, comparison, sales: d.residential_sales_gwh,
+      revenue: d.residential_revenue_million_usd, rate: d.residential_cents_per_kwh,
+      accounts: d.residential_customers }
   })
   assert.deepEqual(records.map(r => r.area + r.year), [code + '2024', code + '2025', 'US2024', 'US2025'])
   // Serve actual response bytes so Chrome can use its native downloader.
@@ -94,6 +115,12 @@ async function verifyProfile(t, { code, name, order }) {
       const shares = await page.locator('.mix-table tbody td:nth-child(' + col + ')').allTextContents()
       assert.deepEqual(shares, mix.map(n => (100 * n / total).toFixed(1) + '%'))
     }
+    if (code === 'CA') {
+      for (const [i, record] of records.filter(r => r.area === 'CA').entries()) {
+        const amounts = await page.locator('.solar-totals tbody td:nth-child(' + (i + 2) + ')').allTextContents()
+        assert.deepEqual(amounts, record.comparison.map(n => n.toLocaleString('en-US')))
+      }
+    }
     for (const width of [320, 360, 390, 391, 412, 520, 521, 620, 621, 768, 852, 1024, 1280, 1366]) {
       await page.setViewportSize({ width, height: 900 })
       const state = await page.evaluate(() => ({
@@ -111,11 +138,11 @@ async function verifyProfile(t, { code, name, order }) {
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('a[download]').click()])
     assert.equal(download.suggestedFilename(), csv)
     assert.equal(readFileSync(await download.path(), 'utf8'), file)
-    if (code === 'TX') {
+    if (anchor) {
       await page.goto(origin + '/us-electricity-generation/')
-      await page.locator('a[href="../texas-electricity/#mix"]').click()
-      assert.equal(page.url(), origin + route + '#mix')
-      assert.ok(await page.locator('#mix').isVisible())
+      await page.locator('a[href="..' + route + '#' + anchor + '"]').click()
+      assert.equal(page.url(), origin + route + '#' + anchor)
+      assert.ok(await page.locator('#' + anchor).isVisible())
     }
     assert.deepEqual(errors, [])
     await page.close()
