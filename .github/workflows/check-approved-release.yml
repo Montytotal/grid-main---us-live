@@ -1,0 +1,96 @@
+name: Verify approved dashboard release
+on:
+  push:
+    branches: ['codex/state-generation-mix-2025']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: PHP, annual data, syntax and consent decisions
+        run: |
+          php tests/latest-balance.php
+          php tests/reporting-times.php
+          python3 scripts/render-state-mix.py
+          node --check public/dashboard-selection.js
+          node --check public/grid.js
+          node --check public/electricity-generation-by-state/mix.js
+          node --check public/electricity-prices-by-state/prices.js
+          node --test tests/dashboard-selection.test.cjs
+      - name: Install test dependency only
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/release" playwright-core@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/release/node_modules" >> "$GITHUB_ENV"
+      - name: Check real dashboard HTML with isolated consent and a memory-only event sink
+        run: |
+          node <<'NODE'
+          const {chromium} = require('playwright-core')
+          const {execFileSync} = require('node:child_process')
+          const assert = require('node:assert/strict')
+          const {join}=require('node:path')
+          ;(async () => {
+            const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome'})
+            try {
+              for (const route of ['/','/us/']) {
+                const html=execFileSync('php',['tests/reporting-times.php','--page',route],{encoding:'utf8'})
+                const page=await browser.newPage({serviceWorkers:'block'})
+                page.setDefaultTimeout(5000)
+                const errors=[]
+                page.on('pageerror',e=>errors.push(e.message))
+                const origin='https://uspowerdata.com'
+                await page.route('**/*',r=>{
+                  const u=new URL(r.request().url())
+                  if (u.origin!==origin) return r.abort()
+                  if (u.pathname===route) return r.fulfill({contentType:'text/html',body:html})
+                  if (['/dashboard-selection.js','/grid.js','/grid.css','/dashboard.css','/uspowerdata-mark.webp'].includes(u.pathname)) {
+                    return r.fulfill({path:join('public',u.pathname)})
+                  }
+                  return r.abort()
+                })
+                await page.goto(origin+route)
+                await page.evaluate(()=>{
+                  window.events=[]
+                  window.gtag=(...event)=>window.events.push(event)
+                  window.addEventListener('click',e=>e.preventDefault())
+                })
+                const click=async slug=>page.locator('main a[href$="'+slug+'/"]').click()
+                const count=async n=>assert.equal(await page.evaluate(()=>window.events.length),n)
+                await click('us-electricity-generation')
+                await count(0)
+                await page.evaluate(()=>{
+                  const fc=window.googlefc
+                  fc.ConsentModePurposeStatusEnum={GRANTED:1,DENIED:2,NOT_APPLICABLE:3,NOT_CONFIGURED:4}
+                  fc.getGoogleConsentModeValues=()=>({analyticsStoragePurposeConsentStatus:window.statusCode})
+                  fc.callbackQueue.forEach(cb=>cb.CONSENT_MODE_DATA_READY())
+                })
+                const set=async n=>page.evaluate(value=>window.statusCode=value,n)
+                for (const status of [0,2,3,4]) {
+                  await set(status)
+                  await click('us-electricity-demand')
+                  await count(0)
+                }
+                await set(1)
+                for (const slug of ['us-electricity-generation','us-electricity-demand','us-cross-border-electricity-flow','comed-hourly-pricing']) await click(slug)
+                await click('electricity-prices-by-state')
+                await set(2)
+                await click('comed-hourly-pricing')
+                await count(4)
+                assert.deepEqual(await page.evaluate(()=>window.events.map(e=>e[2].content_id)),['generation','demand','electricity_trade','comed_planner'])
+                assert.equal(await page.evaluate(()=>window.events.every(e=>e[0]==='event' && e[1]==='select_content' && e[2].page_location===location.origin+'/' && e[2].page_referrer==='')),true)
+                assert.equal(await page.getByRole('link',{name:'State mix',exact:true}).count(),1)
+                assert.deepEqual(errors,[])
+                console.log('Isolated dashboard passed',route,'current grants only, four labels, withdrawal, relative links, no external traffic')
+                await page.close()
+              }
+            } finally { await browser.close() }
+          })()
+          NODE
+      - name: Test all interactive pages in Chrome
+        if: ${{ !cancelled() }}
+        run: |
+          node --test --test-concurrency=1 tests/reporting-times.test.cjs tests/state-generation.test.cjs tests/state-price-map.test.cjs tests/state-electricity.test.cjs
