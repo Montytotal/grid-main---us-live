@@ -1,0 +1,39 @@
+.overview p { margin: 16px 0 20px; color: #c4d6e4; font-size: 1.05rem; }
+body.us-grid .households {
+  padding-block: 18px;
+  border-block: 1px solid var(--us-border-soft);
+  justify-items: stretch;
+}
+body.us-grid .households :is(dt, dd) { white-space: normal; line-height: 1.35; }
+body.us-grid .households dt, .households small, .note { font-size: .9rem; color: #b1c8d9; }
+body.us-grid .households dd { font-size: clamp(26px, 3vw, 36px); color: var(--us-cyan); }
+.households small { display: block; }
+details { margin: 1rem 0; border-block: 1px solid var(--us-border-soft); }
+summary { cursor: pointer; color: #80e8e1; padding: 14px 0; font-size: .95rem; }
+summary:focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
+.annual { width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.annual :is(td, th) { padding: 10px 8px; text-align: right; font-weight: 400; }
+.annual th:first-child { text-align: left; }
+.annual thead { background: #102b41; color: #b1dcee; }
+.annual tr { border-bottom: 1px solid var(--us-border-soft); }
+.annual tbody tr:hover { background: #143652; }
+.mix-chart { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; margin: 20px 0; align-items: center; }
+.mix-bar { display: flex; height: 24px; border-radius: 4px; overflow: hidden; }
+.mix-bar span, .mix-table span { background: currentColor; }
+.mix-table span { display: inline-block; width: .65em; height: .65em; margin-right: .5em; border-radius: 2px; }
+.mix-table tr > :nth-child(3) { color: #81e8ff; background: #2fa9ea14; }
+.note { margin-top: 14px; }
+.download { display: inline-block; padding: 10px 14px; border-radius: 6px; border: 1px solid #30799c; background: #0d2f46; }
+@media (max-width: 620px) {
+  body.us-grid .households { grid-template-columns: 1fr; gap: 10px; text-align: left; }
+  .households div { display: grid; grid-template-columns: 1fr 1fr; align-items: baseline; }
+  body.us-grid .households dd { grid-area: 1 / 2; font-size: 1.1rem; text-align: right; }
+  .households small { font-size: .82rem; }
+  .annual { font-size: .85rem; }
+  .annual :is(td, th) { padding: 10px 4px; }
+}
+@media (max-width: 390px) {
+  .annual { font-size: .78rem; }
+  .annual :is(td, th) { padding-inline: 2px; }
+  .mix-table span { margin-right: .3em; }
+}
