@@ -6,7 +6,7 @@
   const hint = document.getElementById('hint')
   const initialHint = hint.textContent
   const normalize = text => text.toUpperCase().replace(/[.,]/g, '').trim().replace(/\s+/g, ' ')
-  const states = Array.from(list.querySelectorAll('details'), node => {
+  function readArea(node) {
     const summary = node.querySelector('summary')
     const name = normalize(summary.querySelector('strong').textContent)
     const label = summary.querySelector('span')
@@ -20,8 +20,9 @@
       const ratio = Number.isFinite(amount) && total > 0 ? amount / total : null
       fuels.set(fuel, { ratio, share })
     }
-    return { node, name, label, value, leader, fuels }
-  })
+    return { node, name, label, value, leader, fuels, total, title: summary.querySelector('strong').textContent }
+  }
+  const states = Array.from(list.querySelectorAll('details'), readArea)
 
   function filter() {
     let query = normalize(state.value)
