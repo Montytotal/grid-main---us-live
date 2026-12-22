@@ -69,9 +69,13 @@ test('State mix is usable from both dashboard routes, with and without scripts',
       assert.ok(ok, 'Header at ' + width)
     }
     await link.click()
+    // Navigation can commit before the deferred search script has executed.
+    await page.waitForLoadState('load')
+    assert.deepEqual(errors, [])
     assert.equal(page.url(), origin + route)
     assert.equal(await page.locator('#states details').count(), 51)
-    assert.equal(await page.locator('#tools').isVisible(), javaScriptEnabled)
+    assert.equal(await page.locator('#tools').isVisible(), javaScriptEnabled,
+      'Search controls after page load, JS enabled = ' + javaScriptEnabled)
     await page.locator('#IL summary').press('Enter')
     assert.ok(await page.locator('#IL table').isVisible())
     assert.equal(await page.locator('#IL a').getAttribute('href'), '../illinois-electricity/')
