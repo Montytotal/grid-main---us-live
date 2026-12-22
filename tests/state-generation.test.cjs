@@ -139,6 +139,17 @@ test('State mix is usable from both dashboard routes, with and without scripts',
       await page.locator('#reset').click()
       assert.equal(await page.locator('#states details').first().getAttribute('id'), 'AL')
     }
+    if (javaScriptEnabled) {
+      await page.getByRole('searchbox').fill('tx')
+    } else {
+      await page.locator('#TX summary').press('Enter')
+    }
+    const texas = page.locator('#TX a')
+    assert.equal(await texas.getAttribute('href'), '../texas-electricity/')
+    await texas.click()
+    await page.waitForLoadState('load')
+    assert.equal(page.url(), origin + '/texas-electricity/')
+    assert.equal(await page.locator('h1').innerText(), 'Texas electricity in 2025')
     assert.deepEqual(errors, [])
     await page.close()
   }
