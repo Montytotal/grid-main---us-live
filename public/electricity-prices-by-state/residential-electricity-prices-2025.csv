@@ -1,0 +1,53 @@
+area_code,area,residential_cents_per_kwh_2025,residential_cents_per_kwh_2024,change_percent
+AL,Alabama,16.09,15.18,6.0
+AK,Alaska,26.11,24.82,5.2
+AZ,Arizona,15.26,14.91,2.3
+AR,Arkansas,12.87,12.32,4.5
+CA,California,31.35,31.97,-1.9
+CO,Colorado,15.69,14.92,5.2
+CT,Connecticut,29.31,28.75,1.9
+DE,Delaware,17.15,16.57,3.5
+DC,District of Columbia,21.92,17.71,23.8
+FL,Florida,15.21,14.14,7.6
+GA,Georgia,14.74,14.08,4.7
+HI,Hawaii,40.40,42.86,-5.7
+ID,Idaho,11.83,11.52,2.7
+IL,Illinois,17.67,15.87,11.3
+IN,Indiana,15.96,14.77,8.1
+IA,Iowa,13.62,13.40,1.6
+KS,Kansas,14.44,14.15,2.0
+KY,Kentucky,13.13,12.79,2.7
+LA,Louisiana,12.52,11.73,6.7
+ME,Maine,27.69,24.29,14.0
+MD,Maryland,19.53,17.86,9.4
+MA,Massachusetts,30.41,29.35,3.6
+MI,Michigan,20.03,19.30,3.8
+MN,Minnesota,15.83,15.45,2.5
+MS,Mississippi,14.03,13.39,4.8
+MO,Missouri,13.30,12.91,3.0
+MT,Montana,12.99,12.66,2.6
+NE,Nebraska,12.05,11.53,4.5
+NV,Nevada,13.26,15.00,-11.6
+NH,New Hampshire,24.53,23.40,4.8
+NJ,New Jersey,22.48,19.34,16.2
+NM,New Mexico,14.85,14.20,4.6
+NY,New York,26.39,24.43,8.0
+NC,North Carolina,14.00,14.13,-0.9
+ND,North Dakota,11.82,11.51,2.7
+OH,Ohio,16.90,15.99,5.7
+OK,Oklahoma,13.21,12.24,7.9
+OR,Oregon,15.46,14.70,5.2
+PA,Pennsylvania,19.29,17.77,8.6
+RI,Rhode Island,29.48,28.65,2.9
+SC,South Carolina,15.12,14.23,6.3
+SD,South Dakota,13.32,12.86,3.6
+TN,Tennessee,13.22,12.42,6.4
+TX,Texas,15.40,14.94,3.1
+UT,Utah,13.02,12.22,6.5
+VT,Vermont,22.79,21.90,4.1
+VA,Virginia,15.28,14.41,6.0
+WA,Washington,13.17,11.90,10.7
+WV,West Virginia,15.39,15.07,2.1
+WI,Wisconsin,18.08,17.18,5.2
+WY,Wyoming,13.37,12.47,7.2
+US,U.S. Total,17.23,16.48,4.6

@@ -205,6 +205,7 @@ class UsUI {
               <p class="dashboard-price-period">The latest monthly figure is unavailable.</p>
 <?php } ?>
               <p>EIA publishes a monthly average based on residential retail sales across the United States. <a href="<?= EiaResidentialPrice::SOURCE_URL ?>">See the EIA price table</a>.</p>
+              <p><a href="<?= $path ?>electricity-prices-by-state/">Compare 2025 residential prices by state</a></p>
             </div>
             <div id="carbon-intensity" class="dashboard-carbon-intensity">
               <h3>U.S. grid carbon intensity</h3>

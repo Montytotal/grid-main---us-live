@@ -1,0 +1,67 @@
+.price-intro p { margin-top: 14px; color: #c4d6e4; font-size: 1.08rem; }
+body.us-grid .price-range {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  justify-items: stretch;
+  margin: 22px 0 0;
+  border-block: 1px solid var(--us-border-soft);
+  padding: 16px 0;
+  gap: 12px;
+}
+body.us-grid .price-range dt, .price-meta, .note { color: #b1c8d9; font-size: .93rem; }
+body.us-grid .price-range dt { white-space: normal; line-height: 1.35; }
+body.us-grid .price-range dd {
+  margin: 4px 0 0;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--us-cyan);
+}
+#tools:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+#tools label { min-width: 0; color: #c4d6e4; }
+#tools :is(input,select), #reset {
+  display: block;
+  width: 100%;
+  padding: 9px 10px;
+  margin-top: 6px;
+  min-height: 44px;
+  border: 1px solid #537894;
+  border-radius: 6px;
+  font: inherit;
+  color: #f4fbff;
+  background: var(--background);
+}
+#tools input::placeholder { color: var(--us-muted); }
+#tools :focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
+.price-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+#rates { width: 100%; font-variant-numeric: tabular-nums; }
+#rates :is(th,td) {
+  text-align: right;
+  font-weight: 400;
+  padding: 11px 10px;
+  border-bottom: 1px solid var(--us-border-soft);
+}
+#rates thead th { position: sticky; top: 0; background: #102b41; color: #9ee9ff; }
+#rates th:first-child { text-align: left; }
+#rates td:nth-child(2) {
+  width: 32%;
+  background: linear-gradient(to right, #16638799 var(--price), transparent var(--price));
+}
+#rates td:nth-child(3) { color: #b1c8d9; }
+#rates tbody tr:hover { background: #18436566; }
+#no-results, .note { margin-top: 16px; }
+#reset { width: auto; cursor: pointer; color: var(--us-cyan); }
+@media (max-width: 610px) {
+  body.us-grid .price-range { grid-template-columns: auto; gap: 6px; }
+  body.us-grid .price-range div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; text-align: left; }
+  body.us-grid .price-range dd { font-size: 1.2rem; margin: 0; flex-shrink: 0; }
+  #tools:not([hidden]) { grid-template-columns: 1fr; }
+  #rates { font-size: .91rem; }
+  #rates :is(th,td) { padding: 11px 4px; }
+  #rates td:nth-child(2) { width: 22%; }
+}
+@media (max-width: 380px) {
+  #rates { font-size: .84rem; }
+  #rates :is(th,td) { padding-inline: 2px; }
+  #rates td:nth-child(2) { width: auto; }
+  #rates th:first-child { overflow-wrap: anywhere; }
+}
