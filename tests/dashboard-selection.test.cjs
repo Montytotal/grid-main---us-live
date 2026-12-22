@@ -1,0 +1,115 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { runInNewContext } = require('node:vm')
+const path = require('node:path')
+
+const source = readFileSync(path.join(__dirname, '../public/dashboard-selection.js'), 'utf8')
+const origin = 'https://uspowerdata.com'
+
+function dashboard(site = origin, isDashboard = true) {
+  const listeners = new Set()
+  const events = []
+  const fc = {
+    callbackQueue: [],
+    ConsentModePurposeStatusEnum: { GRANTED: 1 },
+    getGoogleConsentModeValues: () => ({ analyticsStoragePurposeConsentStatus: 1 })
+  }
+  const window = { googlefc: fc, gtag: (...args) => events.push(args) }
+  const navigator = {}
+  const document = {
+    body: { classList: { contains: name => isDashboard && name === 'us-dashboard' } },
+    addEventListener(type, fn) {
+      assert.equal(type, 'click')
+      listeners.add(fn)
+    }
+  }
+  runInNewContext(source, { window, navigator, document, location: { origin: site } })
+  const ready = () => fc.callbackQueue.forEach(callback => callback.CONSENT_MODE_DATA_READY())
+  function click(href = '/us-electricity-demand/', overrides = {}) {
+    const target = { closest: selector => selector === 'main a[href]' ? new URL(href, site) : null }
+    for (const listener of listeners) listener({ isTrusted: true, button: 0, target, ...overrides })
+  }
+  return { window, navigator, fc, click, ready, events }
+}
+
+test('only four named destinations are reported once each, with fixed fields', () => {
+  const d = dashboard()
+  d.click()
+  d.ready()
+  d.ready()
+  for (const [url, type, id] of [
+    ['/us-electricity-demand/', 'guide', 'demand'],
+    ['/us-electricity-generation/', 'guide', 'generation'],
+    ['/us-cross-border-electricity-flow/', 'guide', 'electricity_trade'],
+    ['/comed-hourly-pricing/?private=omit#ignore', 'tool', 'comed_planner']
+  ]) {
+    d.click(url)
+    assert.deepEqual(JSON.parse(JSON.stringify(d.events)), [
+      ['event', 'select_content', { send_to: 'G-DDT6043DWS', content_type: type, content_id: id,
+        page_location: origin + '/', page_referrer: '' }]
+    ])
+    d.events.length = 0
+  }
+})
+
+test('an explicit current analytics grant is required, including after withdrawal', () => {
+  const d = dashboard()
+  d.ready()
+  for (const value of [0, 2, 3, 4, undefined, null, true, '1']) {
+    d.fc.getGoogleConsentModeValues = () => ({ analyticsStoragePurposeConsentStatus: value })
+    d.click()
+  }
+  assert.equal(d.events.length, 0)
+  d.fc.ConsentModePurposeStatusEnum = { CONSENT_MODE_PURPOSE_STATUS_GRANTED: 1 }
+  d.fc.getGoogleConsentModeValues = () => ({ analyticsStoragePurposeConsentStatus: 1 })
+  d.click()
+  d.fc.getGoogleConsentModeValues = () => ({ analyticsStoragePurposeConsentStatus: 2 })
+  d.click()
+  assert.equal(d.events.length, 1)
+})
+
+test('missing, incomplete and blocked providers leave links alone', () => {
+  const d = dashboard()
+  d.ready()
+  d.fc.getGoogleConsentModeValues = () => { throw new Error('blocked') }
+  d.click()
+  d.fc.getGoogleConsentModeValues = () => ({})
+  delete d.fc.ConsentModePurposeStatusEnum
+  d.click()
+  delete d.window.googlefc
+  d.click()
+  assert.equal(d.events.length, 0)
+  const noTag = dashboard()
+  noTag.ready()
+  delete noTag.window.gtag
+  noTag.click()
+  noTag.window.gtag = () => { throw new Error('blocked') }
+  noTag.click()
+  assert.equal(noTag.events.length, 0)
+})
+
+test('privacy signals, cancelled and synthetic clicks, and unrelated links are ignored', () => {
+  const d = dashboard()
+  d.ready()
+  d.navigator.globalPrivacyControl = true
+  d.click()
+  d.navigator.globalPrivacyControl = false
+  d.navigator.doNotTrack = '1'
+  d.click()
+  d.navigator.doNotTrack = '0'
+  for (const override of [{ button: 1 }, { defaultPrevented: true }, { isTrusted: false }, { target: {} }]) {
+    d.click(undefined, override)
+  }
+  for (const href of ['https://example.com/us-electricity-demand/', '/privacy/', '#history', '/']) d.click(href)
+  assert.equal(d.events.length, 0)
+})
+
+test('other sites and non-dashboard pages stay inactive', () => {
+  for (const d of [dashboard('https://example.com'), dashboard(origin, false)]) {
+    d.ready()
+    d.click()
+    assert.equal(d.fc.callbackQueue.length, 0)
+    assert.equal(d.events.length, 0)
+  }
+})

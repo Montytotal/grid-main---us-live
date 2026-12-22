@@ -3,26 +3,61 @@
   <head>
     <meta charset="utf-8">
     <title>Electricity Prices by State in 2025 | USPowerData</title>
-    <meta name="description" content="Compare residential electricity prices in all 50 states and DC, see how rates changed from 2024 to 2025 and download the EIA figures in cents per kWh.">
+    <meta name="description" content="Map 2025 residential electricity prices across all 50 states and DC, estimate a monthly bill and compare the same usage at 2024 prices. Download all rates.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/electricity-prices-by-state/">
-    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Electricity Prices by State in 2025"><meta property="og:description" content="Compare residential electricity prices in all 50 states and DC, see how rates changed from 2024 to 2025 and download the EIA figures in cents per kWh."><meta property="og:url" content="https://uspowerdata.com/electricity-prices-by-state/">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Electricity Prices by State in 2025"><meta property="og:description" content="Map 2025 residential electricity prices across all 50 states and DC, estimate a monthly bill and compare the same usage at 2024 prices. Download all rates."><meta property="og:url" content="https://uspowerdata.com/electricity-prices-by-state/">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="prices.css">
-    <script src="prices.js" defer></script>
+    <link rel="stylesheet" href="prices.css?v=20261222">
+    <script src="prices.js?v=20261222" defer></script>
   </head>
   <body class="us-grid privacy-page">
     <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#prices">U.S. dashboard</a><a href="#source">Data source</a></div></nav></header>
     <main>
       <div class="price-intro">
         <h1>Electricity prices by state in 2025</h1>
-        <p>U.S. households paid an average of <strong>17.23¢ per kilowatt-hour</strong> in 2025, up 4.6% from 16.48¢ in 2024. Residential prices rose in 46 states and the District of Columbia.</p>
+        <p>U.S. households paid an average of <strong><span id="us-2025">17.23¢</span> per kilowatt-hour</strong> in 2025, up 4.6% from <span id="us-2024">16.48¢</span> in 2024. Residential prices rose in 46 states and the District of Columbia.</p>
         <dl class="price-range">
           <div><dt>Lowest · North Dakota</dt><dd>11.82¢</dd></div>
           <div><dt>U.S. average</dt><dd>17.23¢</dd></div>
           <div><dt>Highest · Hawaii</dt><dd>40.40¢</dd></div>
         </dl>
       </div>
+
+      <section id="calculator" aria-labelledby="bill-heading" hidden>
+        <h2 id="bill-heading">Electricity price map and bill calculator</h2>
+        <p>Pick a state on the map or from the list. Enter a month’s usage to see what it would cost at each year’s average rate. <a href="#comparison">Skip to the full table</a></p>
+        <div class="bill-layout">
+          <div>
+            <div id="price-map" role="radiogroup" aria-label="2025 residential price by state in cents per kWh"></div>
+            <div class="map-key" aria-label="2025 price ranges" role="group">
+              <span class="tier-0">Under 15¢</span>
+              <span class="tier-1">15–19.99¢</span>
+              <span class="tier-2">20–24.99¢</span>
+              <span class="tier-3">25¢ and up</span>
+            </div>
+          </div>
+          <div>
+            <div class="bill-controls">
+              <label>State or DC
+                <select id="area"></select>
+              </label>
+              <label>Monthly use (kWh)
+                <input id="usage" type="text" inputmode="numeric" autocomplete="off" value="1000" aria-describedby="usage-error">
+              </label>
+            </div>
+            <div role="status" aria-atomic="true">
+              <p id="usage-error" hidden>Enter a whole number from 0 to 999,999 kWh.</p>
+              <div id="estimate">
+                <div id="bill-basis"></div>
+                <strong id="bill-total"></strong>
+                <div id="bill-change"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note">Each tile represents one state or DC. We multiply your usage by the annual average price in cents per kWh and divide by 100 for dollars. Your utility’s fixed charges, rate tiers and time-of-use pricing can change your actual bill. Your entry stays in this browser.</p>
+      </section>
 
       <section id="comparison" aria-labelledby="compare-heading">
         <h2 id="compare-heading">Residential rates in cents per kWh</h2>

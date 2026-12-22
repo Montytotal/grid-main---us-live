@@ -54,7 +54,12 @@ body.us-grid.us-dashboard .dashboard-nav {
   gap: 12px;
 }
 
-body.us-grid.us-dashboard .dashboard-nav-links { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+body.us-grid.us-dashboard .dashboard-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  justify-content: center;
+}
 
 body.us-grid.us-dashboard .dashboard-nav-links a {
   padding: 9px;
@@ -173,20 +178,12 @@ body.us-grid.us-dashboard .us-equation dd abbr {
 }
 
 body.us-grid.us-dashboard #status .us-observations {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
   margin: 15px 0 0;
   padding: 11px 0 0;
   border-top: 1px solid var(--us-border-soft);
   text-align: left;
-}
-
-body.us-grid.us-dashboard #status .us-observations > div {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 7px;
 }
 
 body.us-grid.us-dashboard #status .us-observations :is(dt, dd) {
@@ -196,7 +193,37 @@ body.us-grid.us-dashboard #status .us-observations :is(dt, dd) {
   text-shadow: none;
 }
 
-body.us-grid.us-dashboard #status .us-observations abbr { color: inherit; opacity: .9; }
+body.us-grid.us-dashboard #status .us-observations dt { font-weight: 600; }
+
+.us-dashboard .us-clocks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 6px 0;
+  color: var(--us-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  line-height: 1.45;
+}
+
+.us-dashboard .us-clocks > span {
+  padding-left: 9px;
+  border-left: 2px solid var(--dashboard-glow-border);
+}
+
+.us-dashboard .us-clocks strong {
+  display: block;
+  color: var(--heading-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+@media (min-width: 620px) {
+  .us-dashboard #status .us-clocks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .us-dashboard #status .us-clocks strong { font-size: 17px; }
+}
+
 body.us-grid.us-dashboard .us-observation-status { color: #ffd39a; font-size: inherit; }
 
 body.us-grid.us-dashboard #latest,
@@ -351,6 +378,23 @@ body.us-grid.us-dashboard #history [role="tab"][aria-selected="true"] {
   text-shadow: none;
 }
 
+.us-dashboard .history-zone {
+  color: var(--us-muted);
+  font-size: 14px;
+}
+
+.us-dashboard .history-zone select {
+  margin-left: 6px;
+  padding: 7px 10px;
+  min-height: 44px;
+  color: var(--heading-text);
+  background: var(--dashboard-inner);
+  border: 1px solid var(--dashboard-glow-border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+}
+
 body.us-grid.us-dashboard #history .history-lede,
 body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage) {
   margin: 0;
@@ -464,6 +508,17 @@ body.us-grid.us-dashboard .graph[data-chart-label]:focus-visible {
   outline-offset: 4px;
   border-radius: 4px;
 }
+/* Keep both ends of a local time range and the fuel table inside the chart. */
+body.us-grid.us-dashboard .graph svg + div {
+  box-sizing: border-box;
+  max-width: min(100%, 18rem);
+}
+body.us-grid.us-dashboard .graph svg + div > div {
+  line-height: 1.35;
+  text-transform: none;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
 body.us-grid.us-dashboard .graph rect[data-active] { fill: var(--graph-highlight); }
 body.us-grid.us-dashboard :is(.us-chart-time-axis, .us-chart-summary) {
   color: var(--us-muted);
@@ -541,16 +596,23 @@ body.us-grid.us-dashboard .us-ad-rail:has(ins[data-ad-status="unfilled"]) { disp
   }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 760px) {
   body.us-grid.us-dashboard .dashboard-nav {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     padding: 9px 0 4px;
   }
-  body.us-grid.us-dashboard .dashboard-nav > a { grid-area: auto; }
+  body.us-grid.us-dashboard .dashboard-nav > a { grid-area: auto; justify-self: center; }
   body.us-grid.us-dashboard .dashboard-nav-links { gap: 0 8px; }
-  body.us-grid.us-dashboard .dashboard-nav-links a { padding-inline: 4px; font-size: 14px; }
+  body.us-grid.us-dashboard .dashboard-nav-links a {
+    padding: 12px 5px;
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
+@media (max-width: 540px) {
   body.us-grid.us-dashboard #status,
   body.us-grid.us-dashboard #latest .dashboard-mix section,
   body.us-grid.us-dashboard .dashboard-flow > section,

@@ -59,7 +59,7 @@ class UsGraph {
     int    $decimalPlaces,
     bool   $isTransfers = false,
     string $label = 'Electricity history',
-    string $sampleFormat = 'j M Y, g:ia',
+    ?string $sampleFormat = null,
     int    $maxGap = 0
   ): void {
     $series = array_values(array_filter(
@@ -131,7 +131,7 @@ class UsGraph {
     int    $timeStep,
     string $timeFormat,
     int    $decimalPlaces,
-    string $sampleFormat = 'j M Y, g:ia',
+    ?string $sampleFormat = null,
     int    $maxGap = 0
   ): void {
     $series = self::normaliseSeries($series);
@@ -173,7 +173,7 @@ class UsGraph {
     int    $decimalPlaces,
     bool   $isTransfers = false,
     string $label = 'Electricity history',
-    string $sampleFormat = 'j M Y, g:ia',
+    ?string $sampleFormat = null,
     int    $maxGap = 0
   ): void {
     if (!$series || !$lines) {
@@ -200,7 +200,8 @@ class UsGraph {
     echo '">';
 
     self::outputValueAxis($minimum, $maximum, $step, $prefix, $suffix);
-    self::outputTimeAxis($series, $positions, $timeStep, $timeFormat);
+    // A fixed date format is only supplied for daily and monthly records.
+    self::outputTimeAxis($series, $positions, $timeStep, $timeFormat, $sampleFormat === null);
     echo '<span class="visually-hidden us-chart-summary" role="status"></span>';
 
     echo '<svg aria-hidden="true" viewBox="0 0 ';
@@ -318,7 +319,8 @@ class UsGraph {
     array  $series,
     array  $positions,
     int    $step,
-    string $format
+    string $format,
+    bool   $hourly
   ): void {
     $count = count($series);
     $step = min($step, max(1, (int)floor($count / 4)));
@@ -331,7 +333,9 @@ class UsGraph {
         echo '<div style="left:';
         echo number_format(100 * $positions[$index] / self::SIZE, 2, '.', '');
         echo '%">';
-        echo htmlspecialchars(gmdate($format, (int)$point['timestamp']), ENT_QUOTES, 'UTF-8');
+        echo $hourly
+          ? UsStatus::chartTime((int)$point['timestamp'], null, $format)
+          : htmlspecialchars(gmdate($format, (int)$point['timestamp']), ENT_QUOTES, 'UTF-8');
         echo '</div>';
       }
     }
@@ -379,7 +383,7 @@ class UsGraph {
     array  $series,
     array  $positions,
     array  $lines,
-    string $timeFormat,
+    ?string $timeFormat,
     int    $decimalPlaces
   ): void {
     $width = count($series);
@@ -390,12 +394,10 @@ class UsGraph {
       $right = $index === $width - 1 ? self::SIZE : ($positions[$index] + $positions[$index + 1]) / 2;
       $first = (int)($point['first_timestamp'] ?? $point['timestamp']);
       $last = (int)($point['last_timestamp'] ?? $first);
-      $time = gmdate($timeFormat, $first);
-      if ($last !== $first) {
+      $labels = $timeFormat === null ? UsStatus::chartLabels($first, $last) : [];
+      $time = $labels[0] ?? gmdate($timeFormat, $first);
+      if (!$labels && $last !== $first) {
         $time .= ' – ' . gmdate($timeFormat, $last);
-      }
-      if (str_contains($timeFormat, 'g:ia')) {
-        $time .= ' UTC';
       }
 
       echo '<rect x="';
@@ -404,6 +406,12 @@ class UsGraph {
       echo round($right - $left, 2);
       echo '" height="';
       echo self::SIZE;
+      if ($labels) {
+        echo '" data-utc-start="', gmdate('Y-m-d\TH:i:s\Z', $first);
+        echo '" data-utc-end="', gmdate('Y-m-d\TH:i:s\Z', $last);
+        echo '" data-zone-times="';
+        echo htmlspecialchars(implode('|', $labels), ENT_QUOTES, 'UTF-8');
+      }
       echo '" data-time="';
       echo htmlspecialchars($time, ENT_QUOTES, 'UTF-8');
       echo '" data-values="';
