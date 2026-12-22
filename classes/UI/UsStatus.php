@@ -6,13 +6,24 @@ use KateMorley\Grid\Data\UsLatestOperations;
 use KateMorley\Grid\State\UsState;
 
 class UsStatus {
+  public const ZONES = [
+    'Eastern' => 'America/New_York',
+    'Central' => 'America/Chicago',
+    'Mountain' => 'America/Denver',
+    'Pacific' => 'America/Los_Angeles',
+  ];
+
   public static function output(UsState $state): void {
     $balanceTime = (int)($state->view['equation']['timestamp'] ?? 0);
     $fuelMixTime = self::timestamp((string)($state->latest['time'] ?? ''));
 ?>
           <dl class="us-observations">
+<?php if ($balanceTime > 0 && $balanceTime === $fuelMixTime) { ?>
+<?php self::observation('National balance and generation by fuel', 'balance', $balanceTime, true); ?>
+<?php } else { ?>
 <?php self::observation('National balance', 'balance', $balanceTime); ?>
 <?php self::observation('Generation by fuel', 'fuel-mix', $fuelMixTime); ?>
+<?php } ?>
           </dl>
 <?php
   }
@@ -27,7 +38,7 @@ class UsStatus {
     return $date === false ? 0 : $date->getTimestamp();
   }
 
-  private static function observation(string $label, string $key, int $time): void {
+  private static function observation(string $label, string $key, int $time, bool $shared = false): void {
     $staleAt = $time + UsLatestOperations::MAX_OBSERVATION_AGE;
 ?>
             <div>
@@ -35,6 +46,9 @@ class UsStatus {
               <dd>
 <?php if ($time > 0) { ?>
                 <?= self::time($time, $key) ?>
+<?php if ($shared) { // Both feeds still need their own machine-readable timestamp. ?>
+                <time datetime="<?= gmdate('Y-m-d\TH:i:s\Z', $time) ?>" data-observation="fuel-mix" hidden></time>
+<?php } ?>
                 <span class="us-observation-status" data-stale-at="<?= $staleAt ?>"<?= time() < $staleAt ? ' hidden' : '' ?>>At least 3 days old</span>
 <?php } else { ?>
                 <span class="us-observation-status">Unavailable</span>
@@ -48,19 +62,16 @@ class UsStatus {
     $attribute = $observation === null
       ? ''
       : ' data-observation="' . htmlspecialchars($observation, ENT_QUOTES, 'UTF-8') . '"';
+    $instant = new \DateTimeImmutable('@' . $time);
+    $clocks = '';
 
-    return (
-      '<time datetime="'
-      . gmdate('Y-m-d\TH:i:s\Z', $time)
-      . '"'
-      . $attribute
-      . '>'
-      . gmdate('j M Y, ', $time)
-      . gmdate('g:i', $time)
-      . '<abbr>'
-      . gmdate('a', $time)
-      . ' UTC'
-      . '</abbr></time>'
-    );
+    foreach (self::ZONES as $name => $id) {
+      $local = $instant->setTimezone(new \DateTimeZone($id));
+      $clocks .= '<span><span>' . $name . '</span> <strong>' . $local->format('g:i A T')
+        . '</strong> ' . $local->format('M j, Y') . '</span>';
+    }
+
+    return '<time datetime="' . gmdate('Y-m-d\TH:i:s\Z', $time) . '"' . $attribute
+      . ' class="us-clocks">' . $clocks . '</time>';
   }
 }

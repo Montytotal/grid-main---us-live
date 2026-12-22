@@ -111,7 +111,9 @@ class UsLatestSection {
           <h3>Battery storage</h3>
 <?php if (is_numeric($value) && $timestamp > 0) { ?>
           <p class="us-storage-reading"><?= $value > 0 ? '+' : '' ?><?= Value::formatPower((float)$value) ?> <abbr>GW</abbr></p>
-          <p class="us-storage-note"><?= $value > 0 ? 'Net discharging' : ($value < 0 ? 'Net charging' : 'No net battery flow') ?> at <?= UsStatus::time($timestamp) ?>.</p>
+          <p class="us-storage-note"><?= $value > 0 ? 'Net discharging' : ($value < 0 ? 'Net charging' : 'No net battery flow') ?> during the fuel-mix hour</p>
+          <?= UsStatus::time($timestamp) ?>
+
 <?php } else { ?>
           <p class="us-storage-note">EIA has no battery reading for this fuel-mix hour.</p>
 <?php } ?>
@@ -334,7 +336,8 @@ class UsLatestSection {
     $hasHeadlineBalance = (bool)$transferData['has_headline_balance'];
 ?>
           <p class="transfer-reporting-time">
-            Reported hour <?= UsStatus::time($timestamp) ?>.
+            Reported hour
+            <?= UsStatus::time($timestamp) ?>
             <?= $bothCountries ? '' : 'One country report is unavailable.' ?>
 <?php if ($hasHeadlineBalance && !$alignedWithBalance) { ?>
             The headline balance refers to a separate reporting hour.
