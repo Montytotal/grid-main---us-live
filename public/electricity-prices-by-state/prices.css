@@ -17,8 +17,8 @@ body.us-grid .price-range dd {
   color: var(--us-cyan);
 }
 #tools:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-#tools label { min-width: 0; color: #c4d6e4; }
-#tools :is(input,select), #reset {
+:is(#tools, #calculator) label { min-width: 0; color: #c4d6e4; }
+:is(#tools, #calculator) :is(input,select), #reset {
   display: block;
   width: 100%;
   padding: 9px 10px;
@@ -31,7 +31,7 @@ body.us-grid .price-range dd {
   background: var(--background);
 }
 #tools input::placeholder { color: var(--us-muted); }
-#tools :focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
+:is(#tools, #calculator) :focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
 .price-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 #rates { width: 100%; font-variant-numeric: tabular-nums; }
 #rates :is(th,td) {
@@ -64,4 +64,24 @@ body.us-grid .price-range dd {
   #rates :is(th,td) { padding-inline: 2px; }
   #rates td:nth-child(2) { width: auto; }
   #rates th:first-child { overflow-wrap: anywhere; }
+}
+
+.bill-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  margin-block: 16px;
+  gap: 12px;
+}
+#estimate {
+  padding: 14px;
+  border-left: 3px solid var(--us-cyan);
+  background: #0b273e;
+  font-variant-numeric: tabular-nums;
+}
+#bill-total { display: block; font-size: 2rem; color: var(--us-cyan); font-weight: 400; }
+#usage-error { color: #ffbd99; }
+#calculator .note { margin-bottom: 0; }
+@media (max-width: 510px) {
+  .bill-controls { grid-template-columns: minmax(0, 1fr); }
+  #bill-total { font-size: 1.5rem; }
 }

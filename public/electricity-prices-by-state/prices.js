@@ -5,7 +5,7 @@
   const order = document.getElementById('order')
   const rows = Array.from(body.rows, row => {
     const [name, price, previous] = Array.from(row.cells, cell => cell.textContent)
-    return { row, name, code: row.dataset.code, price: Number(price), growth: price / previous }
+    return { row, name, code: row.dataset.code, price: Number(price), previous: Number(previous), growth: price / previous }
   })
 
   const compare = {
@@ -45,4 +45,49 @@
   showMatches()
   sortRows()
   document.getElementById('tools').hidden = false
+
+  const calculator = document.getElementById('calculator')
+  if (!calculator) return
+  const area = document.getElementById('area')
+  const usage = document.getElementById('usage')
+  const national = {
+    code: 'US', name: 'U.S. average',
+    price: parseFloat(document.getElementById('us-2025').textContent),
+    previous: parseFloat(document.getElementById('us-2024').textContent)
+  }
+  const rates = new Map([national, ...rows].map(item => [item.code, item]))
+  if (rates.size !== 52 || rows.length !== 51) return
+  for (const { name, code, price, previous } of rates.values()) {
+    if (![price, previous].every(rate => Number.isFinite(rate) && rate > 0)) return
+    area.add(new Option(name, code))
+  }
+
+  const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+  function estimate() {
+    const value = usage.value.trim()
+    const valid = /^(?:\d{1,6}|\d{1,3},\d{3})$/.test(value)
+    usage.setAttribute('aria-invalid', String(!valid))
+    document.getElementById('usage-error').hidden = valid
+    document.getElementById('estimate').hidden = !valid
+    if (!valid) return
+
+    const kwh = Number(value.replace(',', ''))
+    const { name, price, previous } = rates.get(area.value)
+    // Multiply in hundredths of a cent, then round each bill to whole cents.
+    const cents = rate => Math.round(kwh * Math.round(rate * 100) / 100)
+    const total = cents(price)
+    const last = cents(previous)
+    const change = total === last ? 'No change'
+      : dollars.format(Math.abs(total - last) / 100) + (total > last ? ' more' : ' less')
+    document.getElementById('bill-basis').textContent =
+      `${name} · ${kwh.toLocaleString('en-US')} kWh at ${price.toFixed(2)}¢/kWh in 2025`
+    document.getElementById('bill-total').textContent = dollars.format(total / 100)
+    document.getElementById('bill-change').textContent =
+      `${change} vs. 2024 (${dollars.format(last / 100)} at ${previous.toFixed(2)}¢/kWh).`
+  }
+
+  area.addEventListener('change', estimate)
+  usage.addEventListener('input', estimate)
+  estimate()
+  calculator.hidden = false
 })()
