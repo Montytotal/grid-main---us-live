@@ -1,7 +1,8 @@
 // With playwright-core installed, run CHROME=/path/to/chrome node --test tests/illinois-electricity.test.cjs
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
-const { join } = require('node:path')
+const { join, extname } = require('node:path')
+const { createServer } = require('node:http')
 const { readFileSync } = require('node:fs')
 const { chromium } = require('playwright-core')
 
@@ -20,6 +21,24 @@ const records = file.trim().split(/\r?\n/).slice(1).map(line => {
 
 test('Illinois rates, estimated bills, mix and download work with and without scripting', async t => {
   assert.equal(records.length, 4)
+  // Serve actual response bytes so Chrome can use its native downloader.
+  const mime = { '.csv': 'text/csv', '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
+    '.webp': 'image/webp', '.png': 'image/png' }
+  const server = createServer((req, res) => {
+    const { pathname } = new URL(req.url, 'http://localhost')
+    const path = join(root, pathname, pathname.endsWith('/') ? 'index.html' : '')
+    const type = mime[extname(path)]
+    try {
+      if (!type) return res.writeHead(404).end()
+      const body = readFileSync(path)
+      res.writeHead(200, { 'Content-Type': type }).end(body)
+    } catch {
+      res.writeHead(404).end()
+    }
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const origin = 'http://127.0.0.1:' + server.address().port
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
   for (const javaScriptEnabled of [true, false]) {
@@ -27,16 +46,12 @@ test('Illinois rates, estimated bills, mix and download work with and without sc
     page.setDefaultTimeout(4000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
-    await page.route('**/*', handler => {
-      const { origin, pathname } = new URL(handler.request().url())
-      if (origin === 'https://fonts.googleapis.com') return handler.abort()
-      if (origin !== 'https://test.invalid') {
-        errors.push('Unexpected resource ' + origin)
-        return handler.abort()
-      }
-      return handler.fulfill({ path: join(root, pathname, pathname.endsWith('/') ? 'index.html' : '') })
+    await page.route('https://**', handler => {
+      const url = new URL(handler.request().url())
+      if (url.hostname !== 'fonts.googleapis.com') errors.push('Unexpected request to ' + url.hostname)
+      return handler.abort()
     })
-    await page.goto('https://test.invalid/electricity-prices-by-state/')
+    await page.goto(origin + '/electricity-prices-by-state/')
     if (javaScriptEnabled) {
       await page.locator('#state').fill('IL')
       await page.locator('#order').selectOption('high')

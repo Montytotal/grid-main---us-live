@@ -1,15 +1,19 @@
-.overview p { margin: 16px 0 20px; color: #c4d6e4; font-size: 1.05rem; }
+body.us-grid main p { font-size: .92rem; font-weight: 400; color: #c4d6e4; }
+body.us-grid main p.note { font-size: .81rem; color: #aec5d8; }
+body.us-grid main p a:not(.download) { text-decoration-color: #417a96; }
+body.us-grid main p a:hover { text-decoration-color: currentColor; }
+body.us-grid main .overview p { margin: 16px 0 20px; color: #c4d6e4; font-size: 1rem; text-wrap: pretty; }
 body.us-grid .households {
   padding-block: 18px;
   border-block: 1px solid var(--us-border-soft);
   justify-items: stretch;
 }
 body.us-grid .households :is(dt, dd) { white-space: normal; line-height: 1.35; }
-body.us-grid .households dt, .households small, .note { font-size: .9rem; color: #b1c8d9; }
-body.us-grid .households dd { font-size: clamp(26px, 3vw, 36px); color: var(--us-cyan); }
+body.us-grid .households dt, .households small { font-size: .9rem; color: #b1c8d9; font-weight: 400; }
+body.us-grid .households dd { font-size: clamp(26px, 3vw, 36px); font-weight: 400; color: var(--us-cyan); }
 .households small { display: block; }
 details { margin: 1rem 0; border-block: 1px solid var(--us-border-soft); }
-summary { cursor: pointer; color: #80e8e1; padding: 14px 0; font-size: .95rem; }
+summary { cursor: pointer; font-weight: 400; color: #80e8e1; padding: 14px 0; font-size: .95rem; }
 summary:focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
 .annual { width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums; }
 .annual :is(td, th) { padding: 10px 8px; text-align: right; font-weight: 400; }
