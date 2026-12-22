@@ -12,7 +12,7 @@ class UsTabs {
    * operations interval and operations averaging seconds.
    */
   private const PERIODS = [
-    ['tab-panel-day', 'tab-day', 'Past day', 86400, 6, 'g:ia', 0, 'live', 'hourly', 3600, 0],
+    ['tab-panel-day', 'tab-day', 'Past day', 86400, 6, 'g A', 0, 'live', 'hourly', 3600, 0],
     ['tab-panel-week', 'tab-week', 'Past week', 604800, 24, 'D', 21600, 'live', 'hourly', 3600, 21600],
     ['tab-panel-year', 'tab-year', 'Past year', 31536000, 168, 'j M', 86400, 'year', 'daily', 86400, 604800],
     ['tab-panel-all', 'tab-all', 'All time', null, 168, 'Y', 86400, 'all', 'daily', 86400, 2592000],
@@ -54,6 +54,14 @@ class UsTabs {
           <button type="button" id="tab-year" role="tab" aria-label="Past year" aria-controls="tab-panel-year" aria-selected="false" data-period="past-year" tabindex="-1"><span>Past </span>year</button>
           <button type="button" id="tab-all" role="tab" aria-label="All time" aria-controls="tab-panel-all" aria-selected="false" data-period="all-time" tabindex="-1">All<span> time</span></button>
         </div>
+        <label class="history-zone" hidden>
+          Chart time zone
+          <select id="history-zone">
+<?php foreach (UsStatus::ZONES as $name => $zone) { ?>
+            <option value="<?= $zone ?>"><?= $name ?></option>
+<?php } ?>
+          </select>
+        </label>
         <p class="history-lede">
           Ranges end at the latest usable observation in each feed. The year and all-time fuel mix use monthly data and can end earlier than the operating data.
         </p>
@@ -119,8 +127,8 @@ class UsTabs {
       $operationAverageSeconds
     );
     $daily = $operationSource === 'daily';
-    $operationDate = $daily ? 'j M Y' : 'j M Y, g:ia';
-    $generationDate = $daily ? 'M Y' : 'j M Y, g:ia';
+    $operationDate = $daily ? 'j M Y' : null;
+    $generationDate = $daily ? 'M Y' : null;
     $operationGap = max($operationInterval, $operationAverageSeconds);
     $generationGap = $daily ? 32 * 86400 : max(3600, $averageSeconds);
 ?>
@@ -328,11 +336,14 @@ class UsTabs {
   ): void {
     $coverage = self::coverage($series, $interval, $seconds);
     $daily = $interval >= 86400;
-    $format = $daily ? 'j M Y' : 'j M Y, g:ia';
 ?>
             <p class="operation-coverage">
               EIA-930 coverage: <?= number_format($coverage['reported']) ?> of <?= number_format($coverage['expected']) ?> <?= $daily ? 'days' : 'hours' ?>.
-              <?= gmdate($format, $coverage['first']) ?>&ndash;<?= gmdate($format, $coverage['last']) ?><?= $daily ? '' : ' UTC' ?>.
+<?php if ($daily) { ?>
+              <?= gmdate('j M Y', $coverage['first']) ?>&ndash;<?= gmdate('j M Y', $coverage['last']) ?>.
+<?php } else { ?>
+              <?= UsStatus::chartTime($coverage['first'], $coverage['last']) ?>.
+<?php } ?>
             </p>
 <?php
   }
@@ -345,7 +356,7 @@ class UsTabs {
 <?php if ($monthly) { ?>
               EIA-923 monthly generation, <?= gmdate('M Y', $first) ?>&ndash;<?= gmdate('M Y', $last) ?>.
 <?php } else { ?>
-              EIA-930 hourly fuel mix, <?= gmdate('j M Y, g:ia', $first) ?>&ndash;<?= gmdate('j M Y, g:ia', $last) ?> UTC.
+              EIA-930 hourly fuel mix, <?= UsStatus::chartTime($first, $last) ?>.
 <?php } ?>
             </p>
 <?php
