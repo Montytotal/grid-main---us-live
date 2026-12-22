@@ -373,6 +373,23 @@ body.us-grid.us-dashboard #history [role="tab"][aria-selected="true"] {
   text-shadow: none;
 }
 
+.us-dashboard .history-zone {
+  color: var(--us-muted);
+  font-size: 14px;
+}
+
+.us-dashboard .history-zone select {
+  margin-left: 6px;
+  padding: 7px 10px;
+  min-height: 44px;
+  color: var(--heading-text);
+  background: var(--dashboard-inner);
+  border: 1px solid var(--dashboard-glow-border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+}
+
 body.us-grid.us-dashboard #history .history-lede,
 body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage) {
   margin: 0;

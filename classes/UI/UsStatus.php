@@ -74,4 +74,26 @@ class UsStatus {
     return '<time datetime="' . gmdate('Y-m-d\TH:i:s\Z', $time) . '"' . $attribute
       . ' class="us-clocks">' . $clocks . '</time>';
   }
+
+  // Hourly charts use these same zones in the selector's order. The endpoints
+  // can have different offsets, even within one six-hour average.
+  public static function chartLabels(int $first, ?int $last = null, string $format = 'M j, Y g:i A T'): array {
+    $labels = [];
+    $start = new \DateTimeImmutable('@' . $first);
+    $end = $last !== null && $last !== $first ? new \DateTimeImmutable('@' . $last) : null;
+
+    foreach (self::ZONES as $id) {
+      $zone = new \DateTimeZone($id);
+      $labels[] = $start->setTimezone($zone)->format($format)
+        . ($end ? ' – ' . $end->setTimezone($zone)->format($format) : '');
+    }
+
+    return $labels;
+  }
+
+  public static function chartTime(int $first, ?int $last = null, string $format = 'M j, Y g:i A T'): string {
+    $labels = self::chartLabels($first, $last, $format);
+    return '<span data-zone-times="' . htmlspecialchars(implode('|', $labels), ENT_QUOTES, 'UTF-8')
+      . '">' . htmlspecialchars($labels[0], ENT_QUOTES, 'UTF-8') . '</span>';
+  }
 }

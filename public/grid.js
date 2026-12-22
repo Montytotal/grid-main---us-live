@@ -56,6 +56,26 @@ document.body.addEventListener('click', handleClick)
 
 let tabList = document.querySelector('[role="tablist"]')
 
+const historyZone = document.getElementById('history-zone')
+historyZone?.addEventListener('change', () => {
+  hideGraphKey()
+  applyHistoryZone()
+})
+
+function applyHistoryZone() {
+  if (!historyZone) return
+
+  document.querySelectorAll('#history [data-zone-times]').forEach(node => {
+    const label = node.dataset.zoneTimes.split('|')[historyZone.selectedIndex]
+    if (!label) return
+    if (node.hasAttribute('data-time')) {
+      node.dataset.time = label
+    } else {
+      node.textContent = label
+    }
+  })
+}
+
 if (tabList) {
   const linkedTab = getTabFromHash(tabList)
   let initialTab = linkedTab
@@ -63,6 +83,7 @@ if (tabList) {
     || tabList.firstElementChild
 
   selectTab(tabList, initialTab)
+  applyHistoryZone()
   tabList.addEventListener('click', handleTabClick)
   tabList.addEventListener('keydown', handleTabKeyDown)
   window.addEventListener('hashchange', handleTabHashChange)
@@ -166,6 +187,10 @@ function selectTab(tabList, tab, updateHash = false) {
       panel.hidden = !selected
       panel.style.display = (selected ? 'grid' : 'none')
     }
+  }
+
+  if (historyZone) {
+    historyZone.parentElement.hidden = !['past-day', 'past-week'].includes(tab.dataset.period)
   }
 
   if (updateHash && tab.dataset.period) {
@@ -406,6 +431,7 @@ function update(unscheduled) {
           }
         })
 
+        applyHistoryZone()
         addGraphListeners()
         showStaleObservations()
       })
