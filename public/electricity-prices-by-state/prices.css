@@ -73,17 +73,24 @@ body.us-grid .price-range dd {
   gap: 12px;
 }
 #estimate {
+  container-type: inline-size;
   padding: 14px;
   border-left: 3px solid var(--us-cyan);
   background: #0b273e;
   font-variant-numeric: tabular-nums;
 }
-#bill-total { display: block; font-size: 2rem; color: var(--us-cyan); font-weight: 400; }
+#bill-total {
+  display: block;
+  font-size: 1.35rem;
+  font-size: clamp(1rem, 13cqi, 2rem);
+  color: var(--us-cyan);
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
 #usage-error { color: #ffbd99; }
 #calculator .note { margin-bottom: 0; }
 @media (max-width: 510px) {
   .bill-controls { grid-template-columns: minmax(0, 1fr); }
-  #bill-total { font-size: 1.5rem; }
 }
 
 .bill-layout {

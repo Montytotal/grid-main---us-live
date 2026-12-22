@@ -109,7 +109,10 @@ test('small screens, layout breakpoints and large estimates', async t => {
         if (box.width < 24 || box.height < 24 || box.left < 0 || box.right > innerWidth ||
             el.nextElementSibling.scrollWidth > el.nextElementSibling.clientWidth) found.push(el.value)
       }
-      if (document.querySelector('#bill-total').scrollWidth > document.querySelector('#bill-total').clientWidth) found.push('total')
+      const total = document.querySelector('#bill-total')
+      const line = document.createRange()
+      line.selectNodeContents(total)
+      if (total.scrollWidth > total.clientWidth || line.getClientRects().length !== 1) found.push('total')
       return found
     })
     assert.deepEqual(problems, [], 'width ' + width + 'px: ' + problems.join(', '))
