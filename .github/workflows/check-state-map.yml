@@ -1,0 +1,23 @@
+name: Test state map and bill estimates
+on:
+  push:
+    branches: ['codex/state-price-map-bill']
+    paths:
+      - 'public/electricity-prices-by-state/**'
+      - 'tests/state-price-map.test.cjs'
+      - '.github/workflows/check-state-map.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run local fixtures in Chrome
+        run: |
+          node --check public/electricity-prices-by-state/prices.js
+          npm install --no-save --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/map-tests" playwright-core@1.56.1
+          NODE_PATH="$RUNNER_TEMP/map-tests/node_modules" node --test tests/state-price-map.test.cjs
