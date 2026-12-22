@@ -135,24 +135,20 @@ class UsLatestOperations
             );
         }
 
-        // Prefer one common hour while it is recent. Older country reports
-        // can still be shown alongside a newer complete national balance.
-        $alignedTime = $latestAlignedBalance['timestamp'] ?? 0;
-        $newestTime = $newestBalance['timestamp'] ?? 0;
-        $useAlignedBalance = $latestAlignedBalance && (
-            time() - $alignedTime < self::MAX_OBSERVATION_AGE
-            || $newestTime <= $alignedTime
-        );
-        $latestBalance = $useAlignedBalance ? $latestAlignedBalance : $newestBalance;
+        // Direct interchange often arrives later. Compare country reports
+        // with their own hour's national flow without delaying the headline.
         $latestCountry = $latestAlignedBalance
-            ? self::countrySnapshotFromPoint($latestAlignedBalance, $useAlignedBalance)
+            ? self::countrySnapshotFromPoint(
+                $latestAlignedBalance,
+                $latestAlignedBalance['timestamp'] === $newestBalance['timestamp']
+            )
             : self::latestCountrySnapshot($history);
 
         return [
             'history' => $history,
             'by_time' => $byTime,
             'latest' => [
-                'balance' => $latestBalance,
+                'balance' => $newestBalance,
                 'newest_balance' => $newestBalance,
                 'demand' => self::latestField($history, 'demand'),
                 'generation' => self::latestField($history, 'generation'),

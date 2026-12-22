@@ -113,8 +113,8 @@
 
       <section>
         <h2>Timing and headline alignment</h2>
-        <p>EIA normally collects national total interchange about one day after the operating day. Checked direct balancing-authority-pair interchange normally arrives about two days after operation. USPowerData therefore prefers the newest complete demand, generation and national-flow hour that also has country data for the current comparison.</p>
-        <p>The headline uses the newest complete national balance when no common hour is available, or when the common hour is at least three days old and a newer complete balance exists. The country rows keep their reporting timestamp. Any reconciliation uses the national total for that same country-reporting hour.</p>
+        <p>EIA normally collects national total interchange about one day after the operating day. Checked direct balancing-authority-pair interchange normally arrives about two days after operation. The <a href="../#status">headline balance</a> shows the newest hour with demand, net generation and total interchange, even if country reports for that hour are still pending.</p>
+        <p>The <a href="../#transfers">cross-border table</a> shows its own reporting hour. It pairs the newest available reports for both countries with a complete national balance for that hour when possible. If only one country can be matched, the table flags the missing report. Without a matching national balance, it omits the national total and the reporting difference.</p>
       </section>
 
       <section>
