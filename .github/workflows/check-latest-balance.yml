@@ -1,0 +1,53 @@
+name: Check national and country reporting hours
+on:
+  push:
+    branches: ['codex/latest-complete-grid-balance']
+    paths:
+      - 'classes/Data/UsLatestOperations.php'
+      - 'tests/latest-balance.php'
+      - '.github/workflows/check-latest-balance.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Run regression and rendering tests without API requests
+        run: |
+          set -eu
+          php -l classes/Data/UsLatestOperations.php
+          php tests/latest-balance.php
+          php <<'PHP'
+          <?php
+          use KateMorley\Grid\State\UsState;
+          use KateMorley\Grid\UI\UsStatus;
+          use KateMorley\Grid\UI\UsLatestSection;
+          use KateMorley\Grid\UI\UsEquation;
+          foreach (['State/UsState','UI/UsLatestSection','UI/Value','UI/UsStatus','UI/UsEquation'] as $class) {
+              require "classes/$class.php";
+          }
+          require 'tests/latest-balance.php';
+          $state = (new ReflectionClass(UsState::class))->newInstanceWithoutConstructor();
+          $state->latest = ['operations' => $ops, 'time' => $recent];
+          $state->view = $view;
+          ob_start();
+          UsEquation::output($state);
+          UsStatus::output($state);
+          UsLatestSection::output($state);
+          $html = ob_get_clean();
+          check(str_contains($html, 'Net exports') && str_contains($html, '490.0<abbr>GW'), 'Headline values');
+          check(str_contains($html, $recent.':00:00Z" data-observation="balance"'), 'Headline timestamp');
+          check(str_contains($html, $earlier.':00:00Z"') && str_contains($html, 'separate reporting hour'), 'Country timestamp');
+          file_put_contents('/tmp/latest-balance.html', $html);
+          echo "Passed UI timestamps, country disclosure and net exports.\n";
+          PHP
+          python3 scripts/check-freshness.py /tmp/latest-balance.html
+          git show 8723064fdd32f3352e9f8ec09fc120282f477a63:classes/Data/UsLatestOperations.php > classes/Data/UsLatestOperations.php
+          if php tests/latest-balance.php > /tmp/negative-test 2>&1; then exit 1; fi
+          grep -F 'Delayed borders held back the complete balance' /tmp/negative-test
+          echo "Confirmed the previous code failed the regression case."
