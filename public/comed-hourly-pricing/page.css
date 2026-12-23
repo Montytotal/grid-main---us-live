@@ -275,29 +275,6 @@ body.us-grid.comed-page main {
   }
 }
 
-@media (max-width: 480px) {
-  body.us-grid.comed-page header nav {
-    grid-template-columns: auto auto;
-    justify-content: center;
-  }
-
-  body.us-grid.comed-page header nav > .us-brand {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    justify-self: center;
-  }
-
-  body.us-grid.comed-page header nav > div > a {
-    grid-row: 2;
-    padding-inline: .35rem;
-    font-size: .75rem;
-  }
-
-  body.us-grid.comed-page header nav > div > a:last-child {
-    grid-column: 2;
-  }
-}
-
 @media (max-width: 390px) {
   .comed-planner-controls {
     grid-template-columns: minmax(0, 1fr);

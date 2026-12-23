@@ -118,11 +118,12 @@ class UsUI {
           <span>USPower<span class="us-brand-accent">Data</span></span>
         </a>
         <div class="dashboard-nav-links">
-          <a href="#latest">Fuel mix</a>
-          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>electricity-generation-by-state/">State mix</a>
-          <a href="#history">Trends</a>
-          <a href="#prices">Prices &amp; CO₂</a>
-          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>methodology/">Methodology</a>
+          <a class="nav-fuel" href="#latest">Fuel mix</a>
+          <a class="nav-mix" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>electricity-generation-by-state/">State mix</a>
+          <a class="nav-rates" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>electricity-prices-by-state/">State prices</a>
+          <a class="nav-trends" href="#history">Trends</a>
+          <a class="nav-prices" href="#prices">Prices &amp; CO₂</a>
+          <a class="nav-book" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>methodology/">Methodology</a>
         </div>
       </nav>
     </header>
