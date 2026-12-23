@@ -343,7 +343,7 @@ class UsLatestSection {
             The headline balance refers to a separate reporting hour.
 <?php } ?>
           </p>
-          <details class="us-transfer-notes read-more">
+          <details id="country-notes" class="us-transfer-notes read-more">
             <summary>How to read the country reports</summary>
             <p>
               EIA reports national net interchange and direct flows with Canada and Mexico separately. Revisions, different reporting schedules, and missing submissions can leave a difference between the two series.

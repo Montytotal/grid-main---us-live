@@ -427,6 +427,11 @@ function update(unscheduled) {
             if (currentNode.contains(activeSample)) {
               hideGraphKey()
             }
+            // Preserve expanded notes while still replacing their text and all readings.
+            for (const note of currentNode.querySelectorAll('details.read-more[open][id]')) {
+              const next = updatedDocument.getElementById(note.id)
+              if (next?.matches('details.read-more') && updatedNode.contains(next)) next.open = true
+            }
             currentNode.replaceChildren(...updatedNode.children)
           }
         })
