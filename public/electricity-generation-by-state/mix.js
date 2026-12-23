@@ -18,7 +18,7 @@
       const [fuel, gwh, share] = Array.from(row.cells, cell => cell.textContent)
       const amount = Number(gwh.replaceAll(',', '').replace('−', '-'))
       const ratio = Number.isFinite(amount) && total > 0 ? amount / total : null
-      fuels.set(fuel, { ratio, share })
+      fuels.set(fuel, { ratio, share, gwh })
     }
     return { node, name, label, value, leader, fuels, total, title: summary.querySelector('strong').textContent }
   }
@@ -87,6 +87,11 @@
   const panel = document.getElementById('state-comparison')
   const add = document.getElementById('add-state')
   const benchmark = document.getElementById('benchmark')
+  const addButton = document.getElementById('add-area')
+  const setButton = document.getElementById('set-reference')
+  const output = document.getElementById('show-gwh')
+  const scroll = document.getElementById('share-scroll')
+  const hintScroll = document.getElementById('scroll-hint')
   const chart = document.getElementById('mix-bars')
   const table = document.getElementById('share-table')
   const status = document.getElementById('comparison-status')
@@ -102,6 +107,22 @@
   let codes = ['US', 'TX', 'CA']
   let started = false
 
+  function checkWidth() {
+    hintScroll.hidden = scroll.scrollWidth <= scroll.clientWidth
+  }
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(checkWidth)
+    observer.observe(scroll)
+    observer.observe(table)
+  } else window.addEventListener('resize', checkWidth)
+
+  // Browsing a native select with arrow keys fires change on every step.
+  // Only the adjacent button commits a new area or reference.
+  function checkSelection() {
+    addButton.disabled = !areas.has(add.value) || codes.includes(add.value)
+    setButton.disabled = !areas.has(benchmark.value) || benchmark.value === codes[0]
+  }
+
   function draw() {
     const areasShown = codes.map(code => areas.get(code))
     // Negative net output is not a slice. Keep one common scale, even when
@@ -112,6 +133,7 @@
     add.value = ''
     for (const option of add.options) option.disabled = codes.includes(option.value)
     add.disabled = codes.length === areas.size
+    checkSelection()
     chart.replaceChildren()
     const header = table.tHead
     const body = table.tBodies[0]
@@ -176,9 +198,16 @@
       th.prepend(swatch(fuel))
       line.append(th)
       // Only sources zero in both years are omitted from the static tables.
-      for (const v of values) line.insertCell().textContent = v?.share ?? '0.0%'
+      for (const v of values) {
+        const cell = line.insertCell()
+        cell.textContent = v?.share ?? '0.0%'
+        if (output.checked && v?.ratio !== null) {
+          cell.append(element('small', (v?.gwh ?? '0') + ' GWh'))
+        }
+      }
     }
     document.getElementById('one-area').hidden = codes.length > 1
+    checkWidth()
   }
 
   function setView(comparing) {
@@ -202,7 +231,7 @@
   function update(message) {
     draw()
     save(true)
-    status.textContent = message + ' ' + codes.length + ' areas in the comparison.'
+    status.textContent = message + ' ' + codes.length + (codes.length === 1 ? ' area' : ' areas') + ' in the comparison.'
   }
 
   function fromLink() {
@@ -232,19 +261,24 @@
     })
     item.node.append(choose)
   }
-  add.addEventListener('change', () => {
+  add.addEventListener('change', checkSelection)
+  benchmark.addEventListener('change', checkSelection)
+  output.addEventListener('change', draw)
+  addButton.addEventListener('click', () => {
     const code = add.value
     if (!areas.has(code) || codes.includes(code)) return
     codes.push(code)
     update(areas.get(code).title + ' added.')
     if (add.disabled) benchmark.focus()
+    else add.focus()
   })
-  benchmark.addEventListener('change', () => {
+  setButton.addEventListener('click', () => {
     const next = benchmark.value
     if (!areas.has(next) || next === codes[0]) return
     const rest = codes.slice(1).filter(code => code !== next)
     codes = [next, ...(rest.length ? rest : [codes[0]])]
     update('Comparing with ' + areas.get(next).title + '.')
+    benchmark.focus()
   })
   for (const tab of [lookupTab, compareTab]) {
     tab.addEventListener('click', () => {

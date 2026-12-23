@@ -24,8 +24,14 @@ test('compare state profiles, change the reference, restore a link and check eve
     return handler.fulfill({ path: join(root, file) })
   })
   const headers = () => page.locator('#share-table thead th').allTextContents()
-  const choose = code => page.selectOption('#add-state', code)
-  const setReference = code => page.selectOption('#benchmark', code)
+  const choose = async code => {
+    await page.selectOption('#add-state', code)
+    await page.click('#add-area')
+  }
+  const setReference = async code => {
+    await page.selectOption('#benchmark', code)
+    await page.click('#set-reference')
+  }
   const remove = name => page.getByRole('button', { name: 'Remove ' + name, exact: true }).click()
   const tab = page.getByRole('tab', { name: 'State comparison', exact: true })
   await page.goto(url)
@@ -34,12 +40,12 @@ test('compare state profiles, change the reference, restore a link and check eve
   assert.deepEqual(await headers(), ['Source', 'U.S.', 'TX', 'CA'])
   assert.ok(await page.isHidden('#comparison'))
   assert.equal(await page.locator('#benchmark option').count(), 52)
-  for (const width of [320, 360, 380, 381, 390, 430, 540, 680, 768, 1024, 1366]) {
+  for (const width of [320, 360, 380, 381, 390, 430, 540, 680, 681, 768, 1024, 1366]) {
     await page.setViewportSize({ width, height: 900 })
     const layout = await page.evaluate(() => {
       const issues = []
       if (document.documentElement.scrollWidth > innerWidth) issues.push('document')
-      for (const el of document.querySelectorAll('#mix-tabs button, .mix-row, .mix-label, .mix-bar, #mix-key, .pickers, .pickers select')) {
+      for (const el of document.querySelectorAll('#mix-tabs button, .mix-row, .mix-label, .mix-bar, #mix-key, .pickers, .pickers select, .pickers button')) {
         const box = el.getBoundingClientRect()
         if (box.left < 0 || box.right > innerWidth || box.height < 20 || el.scrollWidth > el.clientWidth + 1) issues.push(el.className || el.id)
       }
@@ -47,6 +53,24 @@ test('compare state profiles, change the reference, restore a link and check eve
     })
     assert.deepEqual(layout, [], 'width ' + width + 'px: ' + layout)
   }
+  // A closed select changes its value on each arrow key. Explore two options,
+  // commit only the second, then remove it without reaching for the pointer.
+  const picker = page.locator('#add-state')
+  await picker.press('ArrowDown')
+  await picker.press('ArrowDown')
+  assert.equal(await picker.inputValue(), 'AK')
+  assert.deepEqual(await headers(), ['Source', 'U.S.', 'TX', 'CA'])
+  await picker.press('Tab')
+  assert.equal(await page.locator('#add-area:focus').count(), 1)
+  await page.keyboard.press('Enter')
+  assert.deepEqual(await headers(), ['Source', 'U.S.', 'TX', 'CA', 'AK'])
+  assert.equal(await page.locator('#add-state:focus').count(), 1)
+  await page.getByRole('button', { name: 'Remove Alaska' }).press('Space')
+  await page.locator('#benchmark').press('ArrowDown')
+  assert.deepEqual(await headers(), ['Source', 'U.S.', 'TX', 'CA'])
+  await page.locator('#benchmark').press('Home')
+  assert.ok(await page.isDisabled('#set-reference'))
+  assert.ok(await page.isHidden('#scroll-hint'))
   await choose('IL')
   await choose('DC')
   await setReference('CA')
@@ -73,6 +97,12 @@ test('compare state profiles, change the reference, restore a link and check eve
   await page.waitForSelector('#mix-bars small')
   assert.deepEqual(await headers(), ['Source', 'U.S.', 'RI', 'VA'])
   assert.match(await page.locator('#mix-bars small').textContent(), /Hydro unavailable/)
+  await page.check('#show-gwh')
+  const rowFor = name => page.locator('#share-table tbody tr').filter({ hasText: name })
+  assert.equal(await rowFor('Hydro').locator('td').nth(1).innerText(), 'N/A')
+  assert.equal(await rowFor('Pumped storage').locator('td small').nth(2).innerText(), '−1,481 GWh')
+  assert.equal(await rowFor('Other energy').locator('td small').nth(1).innerText(), '−0.34 GWh')
+  await page.uncheck('#show-gwh')
   await remove('Rhode Island')
   await remove('Virginia')
   assert.ok(await page.isVisible('#one-area'))
@@ -111,6 +141,21 @@ test('compare state profiles, change the reference, restore a link and check eve
   assert.ok(await page.isDisabled('#add-state'))
   await page.setViewportSize({ width: 320, height: 720 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  assert.ok(await page.isVisible('#scroll-hint'))
+  const scroller = page.locator('#share-scroll')
+  await scroller.press('ArrowRight')
+  await page.waitForFunction(() => document.getElementById('share-scroll').scrollLeft > 0)
+  await page.check('#show-gwh')
+  const amounts = await page.locator('#share-table tbody tr').evaluateAll(rows => Object.fromEntries(
+    rows.map(r => [r.cells[0].textContent, Array.from(r.cells).slice(1).map(c => c.querySelector('small')?.textContent ?? null)])))
+  for (const [i, row] of data.entries()) {
+    for (const [fuel, fields] of Object.entries(columns)) {
+      const amount = fields.reduce((sum, k) => sum + Number(row[k]), 0)
+      const actualGWh = amounts[fuel][i]
+      if (Number.isNaN(amount)) assert.equal(actualGWh, null)
+      else assert.equal(actualGWh, amount.toLocaleString('en-US').replace('-', '−') + ' GWh', row[0] + ' ' + fuel)
+    }
+  }
   await remove('District of Columbia')
   assert.ok(await page.isEnabled('#add-state'))
   assert.deepEqual(errors, [])

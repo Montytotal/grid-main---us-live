@@ -12,8 +12,8 @@
     <meta property="og:description" content="See which sources generated electricity in each state and how their shares changed from 2024 to 2025.">
     <meta property="og:url" content="https://uspowerdata.com/electricity-generation-by-state/">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="mix.css?v=20261222-2">
-    <script defer src="mix.js?v=20261222-2"></script>
+    <link rel="stylesheet" href="mix.css?v=20261223-1">
+    <script defer src="mix.js?v=20261223-1"></script>
   </head>
   <body class="us-grid privacy-page">
     <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#latest">Dashboard</a><a href="#source">Sources</a></div></nav></header>
@@ -31,17 +31,23 @@
       <section id="state-comparison" role="tabpanel" aria-labelledby="compare-tab" hidden>
         <h2>2025 generation by source</h2>
         <div class="pickers">
-          <label>Add a state
+          <div>
+            <label for="add-state">Add a state</label>
             <select id="add-state"><option value="">Choose a state…</option></select>
-          </label>
-          <label>Compare with
+            <button type="button" id="add-area" aria-label="Add to comparison" disabled>Add</button>
+          </div>
+          <div>
+            <label for="benchmark">Compare with</label>
             <select id="benchmark"></select>
-          </label>
+            <button type="button" id="set-reference" aria-label="Set reference" disabled>Set</button>
+          </div>
         </div>
         <p class="visually-hidden" id="comparison-status" role="status"></p>
         <div id="mix-bars"></div>
         <p id="one-area" hidden>Choose another area above to compare generation shares.</p>
         <div id="mix-key" aria-hidden="true"></div>
+        <label class="show-output"><input type="checkbox" id="show-gwh"> Show GWh below each share</label>
+        <p class="note" id="scroll-hint" hidden>Scroll sideways or focus the table and use the left and right arrow keys to see more columns.</p>
         <div id="share-scroll" role="region" aria-label="Generation shares by source" tabindex="0">
           <table id="share-table">
             <caption class="visually-hidden">Share of 2025 utility-scale net generation</caption>
@@ -49,7 +55,7 @@
             <tbody></tbody>
           </table>
         </div>
-        <p class="note">The U.S. average uses total U.S. generation. Bars use the same scale for every area and show positive shares. Negative values represent net consumption. N/A means unavailable.</p>
+        <p class="note">Each share divides the source’s annual output by the area’s net generation. The U.S. average uses national totals. Bars show positive shares on a common scale. Negative values mean net consumption. N/A means unavailable.</p>
       </section>
 
       <section id="comparison" aria-labelledby="compare">

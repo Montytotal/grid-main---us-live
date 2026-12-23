@@ -43,9 +43,15 @@ jobs:
             await page.locator('#compare-tab').click()
             for (const width of [320,390,1280]) await capture('compare',width)
             await page.selectOption('#benchmark','IL')
-            await page.selectOption('#add-state','DC')
-            await page.selectOption('#add-state','RI')
+            await page.click('#set-reference')
+            for (const code of ['DC','RI']) {
+              await page.selectOption('#add-state',code)
+              await page.click('#add-area')
+            }
             await capture('many',390)
+            await page.check('#show-gwh')
+            await page.locator('#share-scroll').scrollIntoViewIfNeeded()
+            await capture('output',390)
             await browser.close()
           })()
           NODE
