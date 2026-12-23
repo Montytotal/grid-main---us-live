@@ -1,0 +1,24 @@
+name: Check profile comparison links
+on:
+  push:
+    branches: ['codex/profile-mix-links']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check generation data, reporting dates and dashboard safeguards
+        run: |
+          python3 scripts/render-state-mix.py
+          php tests/latest-balance.php
+          php tests/reporting-times.php
+          node --test tests/dashboard-selection.test.cjs
+          npm install --ignore-scripts --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/browser" playwright-core@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+      - name: Check profile links, charts, search, phones and keyboard in Chrome
+        run: node --test --test-concurrency=1 tests/state-electricity.test.cjs tests/state-comparison.test.cjs tests/state-generation.test.cjs tests/reporting-times.test.cjs tests/state-price-map.test.cjs

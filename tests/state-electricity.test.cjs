@@ -13,19 +13,19 @@ const columns = {
   biomass: 'biomass_gwh', hydro: 'conventional_hydro_gwh', geothermal: 'geothermal_gwh', others: 'other_net_gwh'
 }
 const profiles = [
-  { code: 'CA', name: 'California', anchor: 'solar',
+  { code: 'CA', peer: 'TX', name: 'California', anchor: 'solar',
     order: ['gas', 'solar', 'hydro', 'nuclear', 'wind', 'geothermal', 'coal', 'others'] },
-  { code: 'FL', name: 'Florida', anchor: 'solar',
+  { code: 'FL', peer: 'LA', name: 'Florida', anchor: 'solar',
     order: ['gas', 'nuclear', 'solar', 'coal', 'biomass', 'wind', 'others'] },
-  { code: 'IL', name: 'Illinois', order: ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others'] },
-  { code: 'TX', name: 'Texas', anchor: 'mix', order: ['gas', 'wind', 'coal', 'solar', 'nuclear', 'others'] }
+  { code: 'IL', peer: 'PA', name: 'Illinois', order: ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others'] },
+  { code: 'TX', peer: 'OK', name: 'Texas', anchor: 'mix', order: ['gas', 'wind', 'coal', 'solar', 'nuclear', 'others'] }
 ]
 for (const profile of profiles) {
   test(profile.name + ' prices, bills, power mix and CSV with and without scripts',
     t => verifyProfile(t, profile))
 }
 
-async function verifyProfile(t, { code, name, order, anchor }) {
+async function verifyProfile(t, { code, peer, name, order, anchor }) {
   const route = '/' + name.toLowerCase() + '-electricity/'
   const csv = name.toLowerCase() + '-electricity-2024-2025.csv'
   const file = readFileSync(join(root, route, csv), 'utf8')
@@ -169,6 +169,26 @@ async function verifyProfile(t, { code, name, order, anchor }) {
       assert.equal(page.url(), origin + route + '#' + anchor)
       assert.ok(await page.locator('#' + anchor).isVisible())
     }
+    // Open the article's suggested comparison with a keyboard on a narrow screen.
+    await page.setViewportSize({ width: 320, height: 760 })
+    await page.goto(origin + route)
+    const destination = '/electricity-generation-by-state/#state-comparison=US,' + code + ',' + peer
+    const link = page.locator('a[href*="#state-comparison="]')
+    assert.equal(await link.getAttribute('href'), '..' + destination)
+    await link.press('Enter')
+    await page.waitForURL(origin + destination)
+    if (javaScriptEnabled) {
+      assert.equal(await page.locator('#compare-tab').getAttribute('aria-selected'), 'true')
+      assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', code, peer])
+      assert.equal(await page.locator('#mix-bars .mix-bar:visible').count(), 3)
+      assert.equal(await page.locator('#mix-bars a').first().evaluate(a => a.pathname), route)
+    } else {
+      for (const area of [code, peer]) {
+        await page.locator('#' + area + ' summary').press('Enter')
+        assert.ok(await page.locator('#' + area + ' table').isVisible())
+      }
+    }
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert.deepEqual(errors, [])
     await page.close()
   }
