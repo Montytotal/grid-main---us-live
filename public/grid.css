@@ -984,6 +984,7 @@ body.us-grid > header nav > div a {
   background: #122538;
   color: #dae8f4;
   font: 550 15px/1.25 system-ui, sans-serif;
+  letter-spacing: -.01em;
   text-transform: none;
   text-align: center;
   text-wrap: balance;
@@ -1009,56 +1010,81 @@ body.us-dashboard:has(#prices:target) .dashboard-nav-links a[href="#prices"] {
   text-underline-offset: 4px;
 }
 
-/* The labels work on their own. Icons use local, decorative line drawings. */
-@media (min-width: 860px) {
-  body.us-grid > header nav > div a::before {
-    content: '';
-    width: 18px;
-    height: 18px;
-    background: #80e8e1;
-    mask: var(--symbol) center / contain no-repeat;
+/* Decorative line icons never replace text. Keep a single row on tablets. */
+body.us-grid > header nav > div a::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  background: #80e8e1;
+  mask: var(--symbol) center / contain no-repeat;
+}
+.nav-grid { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'/%3E%3C/svg%3E"); }
+.nav-fuel { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8z'/%3E%3C/svg%3E"); }
+.nav-mix { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 4h18v6H3zM9 4v6M16 4v6M3 14h18v6H3zM13 14v6M17 14v6'/%3E%3C/svg%3E"); }
+.nav-rates { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 3h9l10 10-9 9L3 12zM8 7a1 1 0 1 0 .01 0z'/%3E%3C/svg%3E"); }
+.nav-trends { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 18l6-7 4 3 8-10M15 4h6v6'/%3E%3C/svg%3E"); }
+.nav-prices { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 20h18M6 16v-5M12 16V4M18 16V8'/%3E%3C/svg%3E"); }
+.nav-book { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'/%3E%3C/svg%3E"); }
+.nav-download { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 3v12M7 10l5 5 5-5M3 16v4h18v-4'/%3E%3C/svg%3E"); }
+.nav-planner { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l4 2'/%3E%3C/svg%3E"); }
+
+@media (max-width: 959px) {
+  body.us-dashboard > header nav > div a::before { content: none; }
+  body.us-grid > header nav > div a {
+    padding-inline: 9px;
+    font-size: 14px;
   }
-  .nav-grid { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'/%3E%3C/svg%3E"); }
-  .nav-fuel { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M10 3a9 9 0 1 0 11 11H10zM14 2v8h8a9 9 0 0 0-8-8z'/%3E%3C/svg%3E"); }
-  .nav-mix { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 4h18v6H3zM9 4v6M16 4v6M3 14h18v6H3zM13 14v6M17 14v6'/%3E%3C/svg%3E"); }
-  .nav-rates { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 3h9l10 10-9 9L3 12zM8 7a1 1 0 1 0 .01 0z'/%3E%3C/svg%3E"); }
-  .nav-trends { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 18l6-7 4 3 8-10M15 4h6v6'/%3E%3C/svg%3E"); }
-  .nav-prices { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 20h18M6 16v-5M12 16V4M18 16V8'/%3E%3C/svg%3E"); }
-  .nav-book { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14'/%3E%3C/svg%3E"); }
-  .nav-download { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 3v12M7 10l5 5 5-5M3 16v4h18v-4'/%3E%3C/svg%3E"); }
-  .nav-planner { --symbol: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l4 2'/%3E%3C/svg%3E"); }
 }
 
-@media (max-width: 859px) {
-  body.us-grid > header nav > div {
-    display: grid;
-    grid-auto-flow: row;
-    width: min(100%, 460px);
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 719px) {
+  body.us-grid > header {
+    padding: 5px 10px 10px;
+  }
+
+  body.us-grid > header nav { gap: 5px; }
+  body.us-grid > header nav > div a {
+    padding-inline: 3px;
+    font-size: clamp(13px, 3.7vw, 15px);
+    font-weight: 500;
+    overflow-wrap: anywhere;
   }
 
   body.us-dashboard > header nav > div {
-    width: min(100%, 540px);
+    display: grid;
+    grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 540px);
+    gap: 5px;
   }
+}
 
-  body.us-grid > header nav > div a {
-    padding: 5px 2px;
-    font-size: clamp(13px, 3.6vw, 15px);
-    overflow-wrap: anywhere;
+@media (max-width: 659px) {
+  body.us-grid:not(.us-dashboard) > header nav > div {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 430px);
+    gap: 5px;
   }
+}
+
+@media (max-width: 319px) {
+  body.us-dashboard > header nav > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.us-grid > header nav > div a::before { content: none; }
 }
 
 /* Centre page introductions without centring charts, controls or long prose. */
 body.us-grid main h1 {
   text-align: center;
+  font-weight: 650;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-body.us-grid main :is(.dashboard-intro, .overview, .intro, .price-intro, .comed-hero > div) > p,
+body.us-grid main :is(.dashboard-intro, .intro, .price-intro, .comed-hero > div) > p,
 body.us-grid main > p.privacy-updated {
   text-align: center;
+  font-weight: 400;
   text-wrap: pretty;
   margin-inline: auto;
   max-width: 65ch;
