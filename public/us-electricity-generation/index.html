@@ -82,16 +82,19 @@
       </section>
 
       <section>
-        <h2>Fuel categories</h2>
-        <p>USPowerData displays coal, gas, oil, solar, wind, hydroelectric, nuclear, biomass and Other. In monthly history, conventional hydroelectric and pumped-storage generation are combined as hydroelectric. Geothermal and the EIA Other group are placed in Other. A source row appears only when its displayed contribution is positive.</p>
-        <p>Fossil fuels combine coal, gas and oil. Renewables combine solar, wind, hydroelectric and separately reported biomass. Nuclear has its own group. Other includes geothermal, EIA’s Other group and combined solar-and-battery and wind-and-battery rows.</p>
-        <p>Recent hourly fuel shares exclude the standalone storage categories. The <a href="../#storage">battery storage card</a> reports signed net battery flow for the latest fuel-mix hour when EIA supplies it. Monthly history retains EIA-923’s combined hydroelectric and pumped-storage treatment.</p>
-      </section>
-
-      <section>
-        <h2>Power, energy and averaging</h2>
-        <p>Recent generation observations are hourly energy totals reported in megawatt-hours. Dividing by 1,000 gives average gigawatts over each hour. Monthly EIA-923 values are energy totals in thousand megawatt-hours. USPowerData divides monthly energy by the hours in the month to display average gigawatts. When months are combined, the generation mix is weighted by the hours represented.</p>
-        <p>This conversion makes hourly and monthly charts share a readable power unit, but it does not give the monthly series hourly detail. A monthly average cannot show within-day peaks or short events.</p>
+        <h2>Behind the generation figures</h2>
+        <p>The hourly fuel mix reports standalone battery storage separately. Monthly hydro includes pumped storage. Monthly averages smooth out short peaks.</p>
+        <details class="read-more">
+          <summary>Which sources count as renewables, hydro and Other?</summary>
+          <p>USPowerData displays coal, gas, oil, solar, wind, hydroelectric, nuclear, biomass and Other. In monthly history, conventional hydroelectric and pumped-storage generation are combined as hydroelectric. Geothermal and the EIA Other group are placed in Other. A source row appears only when its displayed contribution is positive.</p>
+          <p>Fossil fuels combine coal, gas and oil. Renewables combine solar, wind, hydroelectric and separately reported biomass. Nuclear has its own group. Other includes geothermal, EIA’s Other group and combined solar-and-battery and wind-and-battery rows.</p>
+          <p>Recent hourly fuel shares exclude the standalone storage categories. The <a href="../#storage">battery storage card</a> reports signed net battery flow for the latest fuel-mix hour when EIA supplies it. Monthly history retains EIA-923’s combined hydroelectric and pumped-storage treatment.</p>
+        </details>
+        <details class="read-more">
+          <summary>How are energy totals converted to average power?</summary>
+          <p>Recent generation observations are hourly energy totals reported in megawatt-hours. Dividing by 1,000 gives average gigawatts over each hour. Monthly EIA-923 values are energy totals in thousand megawatt-hours. USPowerData divides monthly energy by the hours in the month to display average gigawatts. When months are combined, the generation mix is weighted by the hours represented.</p>
+          <p>This conversion makes hourly and monthly charts share a readable power unit, but it does not give the monthly series hourly detail. A monthly average cannot show within-day peaks or short events.</p>
+        </details>
       </section>
 
       <section>

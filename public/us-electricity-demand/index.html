@@ -56,15 +56,18 @@
       </section>
 
       <section>
-        <h2>Aligned observations</h2>
-        <p>A timestamp enters the displayed balance only when demand, net generation and US48 total interchange are all present for that same timestamp. Demand graphs, net-flow graphs and their period equation use the same complete timestamp set. This avoids comparing a demand average from one set of hours with a net-flow average from a different set.</p>
-        <p>If an isolated demand observation lacks the other balance fields, it is not used in the aligned period presentation. Missing values are not assumed to be zero.</p>
-      </section>
-
-      <section>
-        <h2>Hourly and daily views</h2>
-        <p>Past-day and past-week views use hourly EIA-930 data. Past-year and all-time operational views use the EIA-930 daily US48 route beginning in 2019. The daily source reports energy in megawatt-hours; USPowerData divides by 24 hours and by 1,000 to display average gigawatts.</p>
-        <p>The fixed-offset Arizona reporting-day option is used for the daily query so each bucket represents 24 hours. It sets the aggregation boundary only; it does not make the values specific to Arizona.</p>
+        <h2>How we compare demand over time</h2>
+        <p>The balance uses demand, generation and net interchange from the same reporting interval. Missing values are never counted as zero.</p>
+        <details class="read-more">
+          <summary>Why must the three readings match?</summary>
+          <p>A timestamp enters the displayed balance only when demand, net generation and US48 total interchange are all present for that same timestamp. Demand graphs, net-flow graphs and their period equation use the same complete timestamp set. This avoids comparing a demand average from one set of hours with a net-flow average from a different set.</p>
+          <p>If an isolated demand observation lacks the other balance fields, it is not used in the aligned period presentation. Missing values are not assumed to be zero.</p>
+        </details>
+        <details class="read-more">
+          <summary>How are daily averages calculated?</summary>
+          <p>Past-day and past-week views use hourly EIA-930 data. Past-year and all-time operational views use the EIA-930 daily US48 route beginning in 2019. The daily source reports energy in megawatt-hours; USPowerData divides by 24 hours and by 1,000 to display average gigawatts.</p>
+          <p>The fixed-offset Arizona reporting-day option is used for the daily query so each bucket represents 24 hours. It sets the aggregation boundary only; it does not make the values specific to Arizona.</p>
+        </details>
       </section>
 
       <section>

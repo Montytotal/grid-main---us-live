@@ -66,52 +66,49 @@
       </section>
 
       <section>
-        <h2>Timestamp alignment</h2>
-        <p>Demand, net generation and national net flow are included in a balance only when all three fields exist for the same timestamp. The day and week equation and graphs are based on that same complete hourly set. The year and all-time operational equation and graphs similarly use complete daily records. This prevents a demand average from one set of hours being compared with a flow average from another.</p>
-        <p>Each reporting hour is shown in Eastern, Central, Mountain and Pacific time using the local date and daylight saving rules for New York, Chicago, Denver and Los Angeles. The four clocks describe the same reading. The day and week charts start in Eastern time. Changing the chart time zone changes the labels only. Daily and monthly reporting periods stay fixed.</p>
-        <p>The headline shows the newest hour with all three national readings. Canada and Mexico reports can arrive later. The cross-border table shows its own reporting hour and compares country reports only with the national total for that hour.</p>
-      </section>
-
-      <section>
-        <h2>Units and averages</h2>
-        <p>Hourly EIA power values reported in megawatts are divided by 1,000 and displayed in gigawatts. Daily EIA-930 energy values reported in megawatt-hours are divided by 24 hours and then by 1,000 to produce average gigawatts. The historical daily query uses an Arizona reporting day, a fixed-offset boundary that avoids daylight-saving days of unequal length.</p>
-        <p>Monthly EIA-923 generation is reported in thousand megawatt-hours. USPowerData divides each month’s energy by the number of hours in that calendar month to calculate average gigawatts. Multi-month generation summaries are weighted by the number of hours represented.</p>
-      </section>
-
-      <section>
-        <h2>Generation categories</h2>
-        <p>Fossil fuels include coal, gas and oil. Renewables include solar, wind, hydroelectric and separately reported biomass. Nuclear has its own group. Geothermal, EIA&rsquo;s Other group and unmapped fuels appear in Other. For monthly EIA-923 history, the hydroelectric series combines conventional hydroelectric generation and reported net pumped-storage generation. The monthly source query uses mutually exclusive EIA fuel groups.</p>
-        <p>Negative generation values are set to zero for display. This keeps the fuel-share pie from representing negative wedges, but it also means the displayed fuel total should not be treated as a complete accounting identity. Learn more in the <a href="../us-electricity-generation/">generation-data guide</a>.</p>
-      </section>
-
-      <section>
-        <h2>Net battery storage flow</h2>
-        <p>The <a href="../#storage">battery storage card</a> uses the US48 battery storage row, code <code>BAT</code>, for the same reporting hour as the latest fuel mix. Hourly energy in megawatt-hours is divided by 1,000 to display the average power in gigawatts over that hour. Positive values mean net discharging, negative values mean net charging, and a reported zero means those flows balanced at the precision shown. A missing row is shown as unavailable.</p>
-        <p>The hourly generation mix excludes separate battery, pumped, other and unknown storage rows from its fuel shares. Combined solar-and-battery and wind-and-battery categories remain in Other because the reported rows combine both technologies. The signed battery measure does not include separate charging and discharging totals, stored energy, installed capacity or state of charge. <a href="https://www.eia.gov/electricity/930-content/about.html">EIA-930 survey documentation</a></p>
-      </section>
-
-      <section>
-        <h2>U.S. residential electricity prices</h2>
-        <p>The <a href="../#prices">residential price benchmark</a> is EIA’s average residential retail revenue per kilowatt-hour sold across the United States, displayed in cents per kWh. The year-over-year percentage compares the latest published month with the same calendar month a year earlier, when both observations are available.</p>
-        <p>This nationwide measure is based on retail sales. Household bills depend on the individual utility tariff and usage. Hourly market prices use a different source and cadence. <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_5_06_a">EIA Electric Power Monthly price table</a></p>
-      </section>
-
-      <section>
-        <h2>Annual carbon intensity of U.S. generation</h2>
-        <p>The <a href="../#carbon-intensity">carbon intensity benchmark</a> uses the annual U.S. generation rate from EIA’s State Electricity Profiles. USPowerData multiplies pounds of CO₂ per megawatt-hour by 0.45359237 to display grams of CO₂ per kilowatt-hour. The reported year is shown with the figure.</p>
-        <p>The annual rate measures emissions from electricity generation nationwide. Hourly, marginal and consumption-based emissions each use different methods. <a href="https://www.eia.gov/electricity/State/unitedstates/">EIA United States Electricity Profile</a></p>
-      </section>
-
-      <section>
-        <h2>Demand and national balance</h2>
-        <p>The site displays EIA’s reported US48 demand and net-generation values. Under EIA’s source convention, demand is normally net generation minus total interchange. After USPowerData reverses the interchange sign, the readable relationship is demand approximately equals generation plus net imports. Approximate equality is used because preliminary and separately processed reports may not reconcile perfectly.</p>
-        <p>The headline national flow is never reconstructed as demand minus generation. It remains the transformed EIA total-net-interchange field. The <a href="../us-electricity-demand/">demand guide</a> explains how to read this balance.</p>
-      </section>
-
-      <section>
-        <h2>Cross-border sign and reconciliation</h2>
-        <p>EIA total interchange is positive for net outflow from US48 and negative for net inflow. USPowerData multiplies it by minus one so values above zero are net imports and values below zero are net exports. The flow graph uses one shared zero baseline and does not stack independent totals.</p>
-        <p>Canada and Mexico rows come from a separate direct-interchange feed. When shown beside a same-hour national total, a reporting/reconciliation difference equals the national value minus the sum of the available country rows. It is an arithmetic bridge between reports, not an estimate of another country. See the <a href="../us-cross-border-electricity-flow/">cross-border methodology guide</a>.</p>
+        <h2>Time periods and calculations</h2>
+        <p>Read the dates on each chart separately. The dashboard shows net imports as positive and net exports as negative. In the dashboard fuel mix pie, negative generation contributes no slice. The annual State mix tables retain signed values.</p>
+        <details class="read-more">
+          <summary>How we match readings across four time zones</summary>
+          <p>Demand, net generation and national net flow are included in a balance only when all three fields exist for the same timestamp. The day and week equation and graphs are based on that same complete hourly set. The year and all-time operational equation and graphs similarly use complete daily records. This prevents a demand average from one set of hours being compared with a flow average from another.</p>
+          <p>Each reporting hour is shown in Eastern, Central, Mountain and Pacific time using the local date and daylight saving rules for New York, Chicago, Denver and Los Angeles. The four clocks describe the same reading. The day and week charts start in Eastern time. Changing the chart time zone changes the labels only. Daily and monthly reporting periods stay fixed.</p>
+          <p>The headline shows the newest hour with all three national readings. Canada and Mexico reports can arrive later. The cross-border table shows its own reporting hour and compares country reports only with the national total for that hour.</p>
+        </details>
+        <details class="read-more">
+          <summary>How we convert hourly, daily and monthly figures to GW</summary>
+          <p>Hourly EIA power values reported in megawatts are divided by 1,000 and displayed in gigawatts. Daily EIA-930 energy values reported in megawatt-hours are divided by 24 hours and then by 1,000 to produce average gigawatts. The historical daily query uses an Arizona reporting day, a fixed-offset boundary that avoids daylight-saving days of unequal length.</p>
+          <p>Monthly EIA-923 generation is reported in thousand megawatt-hours. USPowerData divides each month’s energy by the number of hours in that calendar month to calculate average gigawatts. Multi-month generation summaries are weighted by the number of hours represented.</p>
+        </details>
+        <details class="read-more">
+          <summary>How we group fuels in the dashboard charts</summary>
+          <p>Fossil fuels include coal, gas and oil. Renewables include solar, wind, hydroelectric and separately reported biomass. Nuclear has its own group. Geothermal, EIA&rsquo;s Other group and unmapped fuels appear in Other. For monthly EIA-923 history, the hydroelectric series combines conventional hydroelectric generation and reported net pumped-storage generation. The monthly source query uses mutually exclusive EIA fuel groups.</p>
+          <p>Negative generation values are set to zero for display. This keeps the fuel-share pie from representing negative wedges, but it also means the displayed fuel total should not be treated as a complete accounting identity. Learn more in the <a href="../us-electricity-generation/">generation-data guide</a>.</p>
+        </details>
+        <details class="read-more">
+          <summary>How we separate charging and discharging</summary>
+          <p>The <a href="../#storage">battery storage card</a> uses the US48 battery storage row, code <code>BAT</code>, for the same reporting hour as the latest fuel mix. Hourly energy in megawatt-hours is divided by 1,000 to display the average power in gigawatts over that hour. Positive values mean net discharging, negative values mean net charging, and a reported zero means those flows balanced at the precision shown. A missing row is shown as unavailable.</p>
+          <p>The hourly generation mix excludes separate battery, pumped, other and unknown storage rows from its fuel shares. Combined solar-and-battery and wind-and-battery categories remain in Other because the reported rows combine both technologies. The signed battery measure does not include separate charging and discharging totals, stored energy, installed capacity or state of charge. <a href="https://www.eia.gov/electricity/930-content/about.html">EIA-930 survey documentation</a></p>
+        </details>
+        <details class="read-more">
+          <summary>Residential prices and year-on-year changes</summary>
+          <p>The <a href="../#prices">residential price benchmark</a> is EIA’s average residential retail revenue per kilowatt-hour sold across the United States, displayed in cents per kWh. The year-over-year percentage compares the latest published month with the same calendar month a year earlier, when both observations are available.</p>
+          <p>This nationwide measure is based on retail sales. Household bills depend on the individual utility tariff and usage. Hourly market prices use a different source and cadence. <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_5_06_a">EIA Electric Power Monthly price table</a></p>
+        </details>
+        <details class="read-more">
+          <summary>Annual carbon intensity of U.S. generation</summary>
+          <p>The <a href="../#carbon-intensity">carbon intensity benchmark</a> uses the annual U.S. generation rate from EIA’s State Electricity Profiles. USPowerData multiplies pounds of CO₂ per megawatt-hour by 0.45359237 to display grams of CO₂ per kilowatt-hour. The reported year is shown with the figure.</p>
+          <p>The annual rate measures emissions from electricity generation nationwide. Hourly, marginal and consumption-based emissions each use different methods. <a href="https://www.eia.gov/electricity/State/unitedstates/">EIA United States Electricity Profile</a></p>
+        </details>
+        <details class="read-more">
+          <summary>Demand and national balance</summary>
+          <p>The site displays EIA’s reported US48 demand and net-generation values. Under EIA’s source convention, demand is normally net generation minus total interchange. After USPowerData reverses the interchange sign, the readable relationship is demand approximately equals generation plus net imports. Approximate equality is used because preliminary and separately processed reports may not reconcile perfectly.</p>
+          <p>The headline national flow is never reconstructed as demand minus generation. It remains the transformed EIA total-net-interchange field. The <a href="../us-electricity-demand/">demand guide</a> explains how to read this balance.</p>
+        </details>
+        <details class="read-more">
+          <summary>How we reconcile U.S., Canadian and Mexican reports</summary>
+          <p>EIA total interchange is positive for net outflow from US48 and negative for net inflow. USPowerData multiplies it by minus one so values above zero are net imports and values below zero are net exports. The flow graph uses one shared zero baseline and does not stack independent totals.</p>
+          <p>Canada and Mexico rows come from a separate direct-interchange feed. When shown beside a same-hour national total, a reporting/reconciliation difference equals the national value minus the sum of the available country rows. It is an arithmetic bridge between reports, not an estimate of another country. See the <a href="../us-cross-border-electricity-flow/">cross-border methodology guide</a>.</p>
+        </details>
       </section>
 
       <section>

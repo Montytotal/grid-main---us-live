@@ -110,21 +110,23 @@
       </section>
 
       <section>
-        <h2>Canada and Mexico reports</h2>
-        <p>The country rows come from EIA direct-interchange reports involving Canada and Mexico. Only country observations actually returned for the selected hour are displayed; a missing country is not inserted as zero. These rows provide useful border context, but their sum is not substituted for EIA’s separately reported US48 total.</p>
-        <p>Net interchange is an accounting measure across connected systems. The national value does not identify a contract path, source plant, destination state, balancing authority or the physical route taken by electricity.</p>
-      </section>
-
-      <section>
-        <h2>Reporting and reconciliation difference</h2>
-        <p>When the country card has a complete national balance for the same hour, it shows a reporting/reconciliation difference. This is calculated as the US48 national net-flow value minus the sum of the displayed country reports. Country rows plus that difference reconcile exactly to the national total.</p>
-        <p>The difference is not a fabricated third-country flow and is not assigned to Canada or Mexico. It makes separate-feed disagreement visible. Missing submissions, anomaly handling, interchange checkout and revisions can all contribute.</p>
-      </section>
-
-      <section>
-        <h2>Timing and headline alignment</h2>
-        <p>EIA normally collects national total interchange about one day after the operating day. Checked direct balancing-authority-pair interchange normally arrives about two days after operation. The <a href="../#status">headline balance</a> shows the newest hour with demand, net generation and total interchange, even if country reports for that hour are still pending.</p>
-        <p>The <a href="../#transfers">cross-border table</a> shows its own reporting hour. It pairs the newest available reports for both countries with a complete national balance for that hour when possible. If only one country can be matched, the table flags the missing report. Without a matching national balance, it omits the national total and the reporting difference.</p>
+        <h2>Comparing national and country reports</h2>
+        <p>Check the hour on the country table. It can lag the national balance. A missing report is never counted as zero, and a reporting difference does not represent another country.</p>
+        <details class="read-more">
+          <summary>Which country reports does EIA provide?</summary>
+          <p>The country rows come from EIA direct-interchange reports involving Canada and Mexico. Only country observations actually returned for the selected hour are displayed; a missing country is not inserted as zero. These rows provide useful border context, but their sum is not substituted for EIA’s separately reported US48 total.</p>
+          <p>Net interchange is an accounting measure across connected systems. The national value does not identify a contract path, source plant, destination state, balancing authority or the physical route taken by electricity.</p>
+        </details>
+        <details class="read-more">
+          <summary>Why can the country rows differ from the U.S. total?</summary>
+          <p>When the country card has a complete national balance for the same hour, it shows a reporting/reconciliation difference. This is calculated as the US48 national net-flow value minus the sum of the displayed country reports. Country rows plus that difference reconcile exactly to the national total.</p>
+          <p>The difference is not a fabricated third-country flow and is not assigned to Canada or Mexico. It makes separate-feed disagreement visible. Missing submissions, anomaly handling, interchange checkout and revisions can all contribute.</p>
+        </details>
+        <details class="read-more">
+          <summary>When do the reports arrive and how are they matched?</summary>
+          <p>EIA normally collects national total interchange about one day after the operating day. Checked direct balancing-authority-pair interchange normally arrives about two days after operation. The <a href="../#status">headline balance</a> shows the newest hour with demand, net generation and total interchange, even if country reports for that hour are still pending.</p>
+          <p>The <a href="../#transfers">cross-border table</a> shows its own reporting hour. It pairs the newest available reports for both countries with a complete national balance for that hour when possible. If only one country can be matched, the table flags the missing report. Without a matching national balance, it omits the national total and the reporting difference.</p>
+        </details>
       </section>
 
       <section>
