@@ -1,0 +1,79 @@
+name: Review Pennsylvania electricity profile
+on:
+  push:
+    branches: ['codex/pennsylvania-electricity-2025']
+    paths:
+      - '.github/workflows/review-pennsylvania-profile.yml'
+      - 'public/pennsylvania-electricity/**'
+      - 'tests/state-electricity.test.cjs'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify annual lookup and reject a missing profile or broken link
+        run: |
+          python3 scripts/render-state-mix.py
+          mv public/pennsylvania-electricity/index.html "$RUNNER_TEMP/profile.html"
+          if python3 scripts/render-state-mix.py >"$RUNNER_TEMP/lookup-error" 2>&1; then
+            exit 1
+          fi
+          grep -F 'Missing profile for PA' "$RUNNER_TEMP/lookup-error"
+          mv "$RUNNER_TEMP/profile.html" public/pennsylvania-electricity/index.html
+          cp public/electricity-generation-by-state/index.html "$RUNNER_TEMP/lookup.html"
+          sed -i 's|\.\./pennsylvania-electricity/|../missing-profile/|' public/electricity-generation-by-state/index.html
+          if python3 scripts/render-state-mix.py >"$RUNNER_TEMP/lookup-error" 2>&1; then
+            exit 1
+          fi
+          grep -F 'Tables differ from the CSV' "$RUNNER_TEMP/lookup-error"
+          mv "$RUNNER_TEMP/lookup.html" public/electricity-generation-by-state/index.html
+      - name: Prepare Chrome
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/browser" playwright-core@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+      - name: Capture local previews with third-party requests blocked
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright-core')
+          const { pathToFileURL } = require('node:url')
+          const { resolve } = require('node:path')
+          ;(async () => {
+            const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+            const page = await browser.newPage({ reducedMotion: 'reduce', hasTouch: true })
+            await page.route(/^https?:/, request => request.abort())
+            const file = pathToFileURL(resolve('public/pennsylvania-electricity/index.html')).href
+            for (const width of [320, 390, 1366]) {
+              await page.setViewportSize({width, height: 860})
+              await page.goto(file)
+              await page.screenshot({ path: 'preview/profile-' + width + '.png' })
+              const button = page.locator('.annual-figures summary')
+              await button.press('Enter')
+              await button.evaluate(el => el.scrollIntoView({block: 'start'}))
+              await page.screenshot({ path: 'preview/bills-' + width + '.png' })
+              await page.locator('#mix').evaluate(el => el.scrollIntoView({block: 'start'}))
+              await page.screenshot({ path: 'preview/mix-' + width + '.png' })
+            }
+            await browser.close()
+          })().catch(error => {
+            console.error(error)
+            process.exit(1)
+          })
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pennsylvania-review
+          path: preview/*.png
+          retention-days: 7
+      - name: Verify dashboard reporting and consent
+        run: |
+          php tests/latest-balance.php
+          php tests/reporting-times.php
+          node --test tests/dashboard-selection.test.cjs
+      - name: Test all profiles and state tools in Chrome
+        run: |
+          node --test --test-concurrency=1 tests/state-electricity.test.cjs tests/state-comparison.test.cjs tests/state-generation.test.cjs tests/reporting-times.test.cjs tests/state-price-map.test.cjs
