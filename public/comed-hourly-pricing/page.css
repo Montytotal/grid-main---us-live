@@ -161,27 +161,18 @@ body.us-grid.comed-page main {
   font-size: 0.86rem;
 }
 
-.comed-page .comed-input-formats {
-  margin-bottom: 14px;
+.comed-input-formats {
   font-size: 0.88rem;
 }
 
-.comed-input-formats summary {
-  width: fit-content;
-  cursor: pointer;
-  color: #84e2fc;
-}
-
-.comed-input-formats[open] summary {
-  margin-bottom: 8px;
-}
-
 .comed-input-formats label {
+  margin: 14px 15px 6px;
   line-height: 1.4;
 }
 
-.comed-input-formats select {
-  margin-bottom: 10px;
+.comed-page .comed-input-formats select {
+  width: calc(100% - 30px);
+  margin-inline: 15px;
 }
 
 .comed-input-formats code {

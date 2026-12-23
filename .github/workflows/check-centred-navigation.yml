@@ -28,12 +28,12 @@ jobs:
           const { pathToFileURL } = require('node:url')
           ;(async () => {
             const browser = await chromium.launch({executablePath:'/usr/bin/google-chrome'})
-            const page = await browser.newPage()
+            const page = await browser.newPage({reducedMotion:'reduce'})
             await page.route(/^https?:/, r => r.abort())
             for (const [slug, widths] of [
               ['', [320,390,719,720,860,960,1366]], ['electricity-generation-by-state',[360,1100]],
               ['california-electricity',[390,1280]], ['florida-electricity',[320,390]], ['us-electricity-demand',[390]],
-              ['methodology',[900]], ['comed-hourly-pricing',[390]], ['electricity-prices-by-state',[360]]
+              ['methodology',[900]], ['comed-hourly-pricing',[390,320]], ['electricity-prices-by-state',[360]]
             ]) {
               await page.goto(pathToFileURL(resolve('public',slug,'index.html')).href)
               const save = async (label, height) => {

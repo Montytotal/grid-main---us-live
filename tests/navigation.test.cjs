@@ -75,6 +75,11 @@ test('centred headers, touch targets and optional notes on every published page'
           assert.deepEqual(result, { issues: [], rows: expected }, path + ' at ' + width + ' ' + JSON.stringify(result))
         }
         await page.setViewportSize({ width: 320, height: 760 })
+        await nav.locator('.us-brand').focus()
+        for (const link of await nav.locator('div a').all()) {
+          await page.keyboard.press('Tab')
+          assert.ok(await link.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== 'none'), path)
+        }
         const notes = page.locator('details.read-more')
         if (!['/privacy/', '/terms/'].includes(path)) assert.ok(await notes.count(), path)
         assert.equal(await notes.locator('a[download], [data-observation], .mix-bar, .graph, [role="alert"]').count(), 0)
@@ -85,6 +90,16 @@ test('centred headers, touch targets and optional notes on every published page'
           assert.ok(await panel.locator(':scope > :nth-child(2)').isVisible(), path)
           assert.ok(await button.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== 'none'))
           assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), path + ' ' + await button.innerText())
+          const select = panel.locator('#comed-price-kind')
+          if (await select.count()) {
+            await page.keyboard.press('Tab')
+            assert.ok(await select.evaluate(el => {
+              const box = el.getBoundingClientRect()
+              const panel = el.closest('details').getBoundingClientRect()
+              return el === document.activeElement && box.left - panel.left >= 10 && panel.right - box.right >= 10
+            }))
+            await page.keyboard.press('Shift+Tab')
+          }
           await button.press('Space')
           assert.equal(await panel.getAttribute('open'), null)
         }
