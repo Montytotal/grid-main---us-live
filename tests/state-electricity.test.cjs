@@ -104,9 +104,9 @@ async function verifyProfile(t, { code, peer, name, order, anchor }) {
     const keys = await page.locator('.mix-table tbody th span').evaluateAll(nodes => nodes.map(el => el.className))
     assert.deepEqual(keys, order)
     assert.equal(await page.locator('details[open]').count(), 0)
-    await page.locator('summary').press('Enter')
-    assert.ok(await page.locator('details table').isVisible())
-    const bills = page.locator('details tbody tr')
+    await page.locator('.annual-figures summary').press('Enter')
+    assert.ok(await page.locator('.annual-figures table').isVisible())
+    const bills = page.locator('.annual-figures tbody tr')
     assert.equal(await bills.count(), 4)
     for (const { area, year, sales, revenue, rate, accounts, total, mix } of records) {
       const label = (area === code ? name + ' ' : 'U.S. ') + year

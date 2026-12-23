@@ -57,7 +57,7 @@
               <label for="comed-prices-input">Hour ending and price</label>
               <textarea id="comed-prices-input" rows="6" spellcheck="false" autocomplete="off" aria-describedby="comed-input-help" placeholder="01:00, 2.6&#10;02:00, 1.8&#10;03:00, 2.1"></textarea>
               <p class="comed-help" id="comed-input-help">For manual entry, use one hour ending and its price in cents per kWh per line. An hour ending at 2 a.m. starts at 1 a.m.</p>
-              <details class="comed-input-formats">
+              <details class="comed-input-formats read-more">
                 <summary>Price column and input formats</summary>
                 <label for="comed-price-kind">Which prices to use if both columns are included</label>
                 <select id="comed-price-kind">
@@ -123,8 +123,12 @@
         </section>
         <section aria-labelledby="comed-carbon-heading">
           <h2 id="comed-carbon-heading">Grid emissions during your window</h2>
-          <p>Power prices and grid emissions can move independently. PJM publishes regional estimates of hourly emissions and marginal emissions, which estimate the emissions associated with the last megawatt of demand.</p>
-          <p>PJM timestamps are in Eastern time, one hour ahead of Central. Use the matching hour to compare price and emissions. <a href="https://www.pjm.com/markets-and-operations/m/emissions">PJM regional emissions and methodology</a></p>
+          <p>Power prices and grid emissions can move independently.</p>
+          <details class="read-more">
+            <summary>How to compare prices with PJM emissions</summary>
+            <p>PJM publishes regional estimates of hourly emissions and marginal emissions, which estimate the emissions associated with the last megawatt of demand.</p>
+            <p>PJM timestamps are in Eastern time, one hour ahead of Central. Use the matching hour to compare price and emissions. <a href="https://www.pjm.com/markets-and-operations/m/emissions">PJM regional emissions and methodology</a></p>
+          </details>
         </section>
       </div>
 

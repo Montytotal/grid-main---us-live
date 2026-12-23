@@ -999,9 +999,14 @@
         <h2>What the figures include</h2>
         <p>These figures cover electricity generated within each state over a full year. See <a href="../electricity-prices-by-state/">residential prices</a> for what households paid or the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly readings.</p>
         <p>The U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> reports final 2024 and 2025 net generation across all sectors. USPowerData divides each source’s annual output by the same area’s <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">utility-scale total</a>. Electricity can cross state lines, so the mix at a customer’s outlet can differ.</p>
-        <p>Solar combines utility-scale <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_21.html">photovoltaics</a> and solar thermal. Small-scale solar estimates are separate in the CSV. This matters in DC, where EIA estimates 391 GWh of small-scale solar in 2025, more than the district’s entire 198 GWh of utility-scale generation.</p>
+        <p>Solar combines utility-scale <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_21.html">photovoltaics</a> and solar thermal. Small-scale solar estimates are separate in the CSV.</p>
         <p>Hydro means conventional hydropower. Pumped storage can consume more electricity than it returns. Negative values reflect net consumption. Petroleum combines liquids and petroleum coke. EIA marks <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_14.html">Rhode Island’s 2025 hydro</a> as NM (not meaningful), so that share is unavailable.</p>
-        <p>Source data come from EIA tables 3.7–3.22, primarily Form EIA-923. One thousand megawatt-hours equals 1 GWh. Totals and components are rounded separately, so shares may not add to 100%. The CSV keeps the non-hydro renewables subtotal for reference. Adding it to its components would count them twice.</p>
+        <p>Source data come from EIA tables 3.7–3.22, primarily Form EIA-923. One thousand megawatt-hours equals 1 GWh. Totals and components are rounded separately, so shares may not add to 100%.</p>
+        <details class="read-more">
+          <summary>Small solar systems and subtotals in the CSV</summary>
+          <p>In DC, EIA estimates 391 GWh of small-scale solar in 2025, more than the district’s entire 198 GWh of utility-scale generation.</p>
+          <p>The CSV keeps the non-hydro renewables subtotal for reference. Adding it to its components would count them twice.</p>
+        </details>
       </section>
     </main>
     <footer><div><p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p><nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav></div></footer>
