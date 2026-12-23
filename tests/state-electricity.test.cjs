@@ -7,14 +7,16 @@ const { readFileSync } = require('node:fs')
 const { chromium } = require('playwright-core')
 
 const root = join(__dirname, '..', 'public')
-// California separates hydro and geothermal and combines utility PV with solar thermal.
+// Florida and California combine utility PV with solar thermal. The older profiles show PV alone.
 const columns = {
   nuclear: 'nuclear_gwh', coal: 'coal_gwh', gas: 'natural_gas_gwh', wind: 'wind_gwh',
-  hydro: 'conventional_hydro_gwh', geothermal: 'geothermal_gwh', others: 'other_net_gwh'
+  biomass: 'biomass_gwh', hydro: 'conventional_hydro_gwh', geothermal: 'geothermal_gwh', others: 'other_net_gwh'
 }
 const profiles = [
   { code: 'CA', name: 'California', anchor: 'solar',
     order: ['gas', 'solar', 'hydro', 'nuclear', 'wind', 'geothermal', 'coal', 'others'] },
+  { code: 'FL', name: 'Florida', anchor: 'solar',
+    order: ['gas', 'nuclear', 'solar', 'coal', 'biomass', 'wind', 'others'] },
   { code: 'IL', name: 'Illinois', order: ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others'] },
   { code: 'TX', name: 'Texas', anchor: 'mix', order: ['gas', 'wind', 'coal', 'solar', 'nuclear', 'others'] }
 ]
@@ -29,6 +31,7 @@ async function verifyProfile(t, { code, name, order, anchor }) {
   const file = readFileSync(join(root, route, csv), 'utf8')
   const [header, ...rows] = file.trim().split(/\r?\n/)
   const fields = header.split(',').slice(2)
+  const compareSolar = code === 'CA' || code === 'FL'
   const records = rows.map(line => {
     const [area, year, ...values] = line.split(',')
     assert.equal(values.length, fields.length)
@@ -37,17 +40,17 @@ async function verifyProfile(t, { code, name, order, anchor }) {
     const total = d.utility_scale_net_gwh
     const smallPV = d.estimated_small_scale_solar_pv_gwh
     assert.ok(smallPV > 0 && total > 0)
-    const thermal = code === 'CA' ? d.solar_thermal_gwh : 0
+    const thermal = compareSolar ? d.solar_thermal_gwh : 0
     const solar = d.utility_scale_solar_pv_gwh + thermal
     const mix = order.map(source => source === 'solar' ? solar : d[columns[source]])
     assert.equal(mix.reduce((sum, n) => sum + n, 0), total)
     let comparison
-    if (code === 'CA') {
+    if (compareSolar) {
       // EIA rounds total PV separately from its two size categories.
       const allSolar = d.estimated_all_scales_solar_pv_gwh + thermal
       assert.ok(Math.abs(allSolar - solar - smallPV) <= 1)
-      assert.ok(d.estimated_residential_small_scale_solar_pv_gwh <= smallPV)
-      comparison = [solar, smallPV, allSolar, d.natural_gas_gwh]
+      if (code === 'CA') assert.ok(d.estimated_residential_small_scale_solar_pv_gwh <= smallPV)
+      comparison = [solar, smallPV, allSolar, code === 'FL' ? d.nuclear_gwh : d.natural_gas_gwh]
     }
     return { area, year, total, mix, comparison, sales: d.residential_sales_gwh,
       revenue: d.residential_revenue_million_usd, rate: d.residential_cents_per_kwh,
@@ -115,8 +118,8 @@ async function verifyProfile(t, { code, name, order, anchor }) {
       const shares = await page.locator('.mix-table tbody td:nth-child(' + col + ')').allTextContents()
       assert.deepEqual(shares, mix.map(n => (100 * n / total).toFixed(1) + '%'))
     }
-    if (code === 'CA') {
-      for (const [i, record] of records.filter(r => r.area === 'CA').entries()) {
+    if (compareSolar) {
+      for (const [i, record] of records.filter(r => r.area === code).entries()) {
         const amounts = await page.locator('.solar-totals tbody td:nth-child(' + (i + 2) + ')').allTextContents()
         assert.deepEqual(amounts, record.comparison.map(n => n.toLocaleString('en-US')))
       }
@@ -138,6 +141,28 @@ async function verifyProfile(t, { code, name, order, anchor }) {
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('a[download]').click()])
     assert.equal(download.suggestedFilename(), csv)
     assert.equal(readFileSync(await download.path(), 'utf8'), file)
+    if (code === 'FL') {
+      const [last, current] = records
+      const article = await page.locator('main').innerText()
+      for (const { comparison, rate } of [last, current]) {
+        const gap = comparison[3] - comparison[2]
+        assert.ok(article.includes(gap.toLocaleString('en-US') + ' GWh') ||
+          article.includes(gap.toLocaleString('en-US') + ' gigawatt-hours'))
+        assert.ok(article.includes('$' + (rate * 11).toFixed(2)))
+      }
+      if (javaScriptEnabled) {
+        await page.getByRole('link', { name: 'state bill calculator' }).click()
+        await page.selectOption('#area', 'FL')
+        await page.fill('#usage', '1,100')
+        assert.equal(await page.locator('#bill-total').innerText(), '$167.31')
+        assert.match(await page.locator('#bill-change').innerText(), /\$11\.77 more/)
+      }
+      await page.goto(origin + '/electricity-generation-by-state/')
+      if (javaScriptEnabled) await page.fill('#state', 'fl')
+      else await page.locator('#FL summary').press('Enter')
+      await page.locator('#FL a').click()
+      assert.equal(page.url(), origin + route)
+    }
     if (anchor) {
       await page.goto(origin + '/us-electricity-generation/')
       await page.locator('a[href="..' + route + '#' + anchor + '"]').click()
