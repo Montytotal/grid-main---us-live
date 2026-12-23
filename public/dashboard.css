@@ -515,7 +515,8 @@ body.us-grid.us-dashboard .graph > .us-chart-time-axis > div {
 }
 
 body.us-grid.us-dashboard .dashboard-price-grid > div > p,
-body.us-grid.us-dashboard .dashboard-explainers p { margin: 10px 0 0; color: var(--us-muted); }
+body.us-grid.us-dashboard .dashboard-explainers > section > p { margin: 10px 0 0; color: var(--us-muted); }
+body.us-grid.us-dashboard .dashboard-explainers { align-items: start; }
 body.us-grid.us-dashboard .dashboard-price-grid .dashboard-price-value {
   color: var(--heading-text);
   font-size: 35px;

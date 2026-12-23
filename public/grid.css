@@ -1260,14 +1260,76 @@ body.us-grid .us-balance-note {
   text-align: center;
 }
 
-body.us-grid .us-transfer-notes {
-  margin-top: 1rem;
+/* The whole summary is a native, keyboard-operable control. Keep panels independent. */
+body.us-grid main details.read-more {
+  min-width: 0;
+  margin: 14px 0;
+  padding: 0;
+  border: 1px solid #344e65;
+  border-radius: 10px;
+  background: #0b1929;
+  color: #d4e3ee;
 }
 
-body.us-grid .us-transfer-notes summary {
-  color: #b9e5f7;
+body.us-grid main .read-more:first-child { margin-top: 0; }
+body.us-grid main .read-more:last-child { margin-bottom: 0; }
+body.us-grid main .read-more + .read-more { margin-top: -5px; }
+
+body.us-grid main .read-more > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 15px;
+  list-style: none;
+  color: #d9f3f4;
+  background: #13283c;
+  border-radius: 9px;
   cursor: pointer;
+  font: 550 clamp(15px, 1.6vw, 17px)/1.4 system-ui, sans-serif;
+  text-align: left;
 }
+
+.read-more > summary::-webkit-details-marker { display: none; }
+
+body.us-grid main .read-more > summary::after {
+  content: '';
+  flex: none;
+  width: 9px;
+  height: 9px;
+  margin: -4px 3px 0 0;
+  border: solid #80e8e1;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform .16s;
+}
+
+body.us-grid main .read-more[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+body.us-grid main .read-more[open] > summary {
+  border-bottom: 1px solid #344e65;
+  border-radius: 9px 9px 0 0;
+  color: #8cf2e9;
+}
+
+body.us-grid main .read-more > summary:hover { background: #1c394e; }
+body.us-grid main .read-more > summary:focus-visible {
+  outline: 2px solid #80e8e1;
+  outline-offset: 3px;
+}
+
+body.us-grid main .read-more > :is(p, ul) {
+  margin: 14px 15px;
+  font-size: clamp(16px, 1.6vw, 18px);
+  font-weight: 400;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+body.us-grid main .read-more a { text-decoration: underline; text-underline-offset: .15em; }
+body.us-grid main .read-more a:hover { color: white; }
 
 body.us-grid #transfers .us-transfer-notes p {
   text-align: left;

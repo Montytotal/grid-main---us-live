@@ -221,7 +221,7 @@ class UsUI {
 <?php } else { ?>
               <p class="dashboard-price-period">The latest annual figure is unavailable.</p>
 <?php } ?>
-              <p>EIA estimates the average CO₂ emitted per unit of electricity generated nationwide. <a href="<?= EiaCarbonIntensity::SOURCE_URL ?>">See the EIA emissions data</a>.</p>
+              <p>EIA estimates the annual average CO₂ emitted per unit of electricity generated nationwide. <a href="<?= EiaCarbonIntensity::SOURCE_URL ?>">See the EIA emissions data</a>.</p>
             </div>
             <div class="dashboard-comed-link">
               <h3>ComEd Hourly Pricing</h3>
