@@ -18,6 +18,7 @@ const profiles = [
   { code: 'FL', peer: 'LA', name: 'Florida', anchor: 'solar',
     order: ['gas', 'nuclear', 'solar', 'coal', 'biomass', 'wind', 'others'] },
   { code: 'IL', peer: 'PA', name: 'Illinois', order: ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others'] },
+  { code: 'PA', peer: 'IL', name: 'Pennsylvania', order: ['gas', 'nuclear', 'coal', 'wind', 'solar', 'others'] },
   { code: 'TX', peer: 'OK', name: 'Texas', anchor: 'mix', order: ['gas', 'wind', 'coal', 'solar', 'nuclear', 'others'] }
 ]
 for (const profile of profiles) {
@@ -104,7 +105,7 @@ async function verifyProfile(t, { code, peer, name, order, anchor }) {
     const keys = await page.locator('.mix-table tbody th span').evaluateAll(nodes => nodes.map(el => el.className))
     assert.deepEqual(keys, order)
     assert.equal(await page.locator('details[open]').count(), 0)
-    await page.locator('summary').press('Enter')
+    await page.locator('details:has(table) summary').press('Enter')
     assert.ok(await page.locator('details table').isVisible())
     const bills = page.locator('details tbody tr')
     assert.equal(await bills.count(), 4)
@@ -161,6 +162,20 @@ async function verifyProfile(t, { code, peer, name, order, anchor }) {
       if (javaScriptEnabled) await page.fill('#state', 'fl')
       else await page.locator('#FL summary').press('Enter')
       await page.locator('#FL a').click()
+      assert.equal(page.url(), origin + route)
+    }
+    if (code === 'PA') {
+      if (javaScriptEnabled) {
+        await page.getByRole('link', { name: 'state bill calculator' }).click()
+        await page.selectOption('#area', code)
+        await page.fill('#usage', '800')
+        assert.equal(await page.locator('#bill-total').innerText(), '$154.32')
+        assert.match(await page.locator('#bill-change').innerText(), /\$12\.16 more/)
+      }
+      await page.goto(origin + '/electricity-generation-by-state/')
+      if (javaScriptEnabled) await page.fill('#state', 'pa')
+      else await page.locator('#PA summary').press('Enter')
+      await page.locator('#PA a').press('Enter')
       assert.equal(page.url(), origin + route)
     }
     if (anchor) {
