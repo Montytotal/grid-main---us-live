@@ -51,8 +51,14 @@ test('compare state profiles, change the reference, restore a link and check eve
   await choose('DC')
   await setReference('CA')
   assert.deepEqual(await headers(), ['Source', 'CA', 'TX', 'IL', 'DC'])
-  assert.ok(await page.locator('#add-state option[value="TX"]').isDisabled())
+  // Inspect the option itself. A role-based disabled check can resolve to the
+  // enclosing select, which must remain enabled for all the other states.
+  const texas = page.locator('#add-state option[value="TX"]')
+  assert.ok(await texas.evaluate(option => option.matches(':disabled')))
+  assert.ok(await page.isEnabled('#add-state'))
   await remove('Texas')
+  assert.ok(await texas.evaluate(option => option.matches(':enabled')))
+  assert.ok(await page.getByRole('button', { name: 'Remove Illinois' }).evaluate(b => b === document.activeElement))
   assert.deepEqual(await headers(), ['Source', 'CA', 'IL', 'DC'])
   await page.reload()
   assert.deepEqual(await headers(), ['Source', 'CA', 'IL', 'DC'])
