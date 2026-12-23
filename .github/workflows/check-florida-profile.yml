@@ -1,0 +1,56 @@
+name: Check Florida profile
+on:
+  push:
+    branches: ['codex/florida-electricity-2025']
+permissions:
+  contents: read
+jobs:
+  profile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate generation, reporting safeguards and consent
+        run: |
+          python3 scripts/render-state-mix.py
+          php tests/latest-balance.php
+          php tests/reporting-times.php
+          node --test tests/dashboard-selection.test.cjs
+          npm install --ignore-scripts --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/browser" playwright-core@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+      - name: Check four profiles, both dashboard routes, state search, clocks and price map
+        run: node --test --test-concurrency=1 tests/state-electricity.test.cjs tests/state-generation.test.cjs tests/reporting-times.test.cjs tests/state-price-map.test.cjs
+      - name: Preview the local page with external requests blocked
+        if: always()
+        run: |
+          node <<'NODE'
+          const { chromium } = require('playwright-core')
+          const { resolve } = require('node:path')
+          const { pathToFileURL } = require('node:url')
+          ;(async () => {
+            const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+            const page = await browser.newPage()
+            await page.route(/^https?:/, r => r.abort())
+            await page.goto(pathToFileURL(resolve('public/florida-electricity/index.html')).href)
+            await page.locator('summary').press('Enter')
+            for (const width of [320,390,1280]) {
+              await page.setViewportSize({width, height: 900})
+              await page.screenshot({path:'preview/FL-' + width + '.jpg', fullPage:true, quality:88})
+            }
+            await browser.close()
+          })()
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: florida-layout
+          path: preview/*.jpg
+          retention-days: 1
+      - name: Check compatibility with the pinned comparison draft in this disposable checkout only
+        run: |
+          git diff b4162415aa0e0d28bf331bc3ead4e5d35c5c8381 75c451d1e33122123b6dbcde26bde3e627ddd7ab -- public/electricity-generation-by-state tests/state-comparison.test.cjs | git apply -
+          python3 scripts/render-state-mix.py
+          node --test tests/state-comparison.test.cjs
