@@ -6,7 +6,7 @@
   const hint = document.getElementById('hint')
   const initialHint = hint.textContent
   const normalize = text => text.toUpperCase().replace(/[.,]/g, '').trim().replace(/\s+/g, ' ')
-  const states = Array.from(list.querySelectorAll('details'), node => {
+  function readArea(node) {
     const summary = node.querySelector('summary')
     const name = normalize(summary.querySelector('strong').textContent)
     const label = summary.querySelector('span')
@@ -18,10 +18,11 @@
       const [fuel, gwh, share] = Array.from(row.cells, cell => cell.textContent)
       const amount = Number(gwh.replaceAll(',', '').replace('−', '-'))
       const ratio = Number.isFinite(amount) && total > 0 ? amount / total : null
-      fuels.set(fuel, { ratio, share })
+      fuels.set(fuel, { ratio, share, gwh })
     }
-    return { node, name, label, value, leader, fuels }
-  })
+    return { node, name, label, value, leader, fuels, total, title: summary.querySelector('strong').textContent }
+  }
+  const states = Array.from(list.querySelectorAll('details'), readArea)
 
   function filter() {
     let query = normalize(state.value)
@@ -70,4 +71,236 @@
   compare()
   filter()
   document.getElementById('tools').hidden = false
+
+  // Build the second view from exactly the same 2025 figures as the lookup.
+  const national = readArea(document.getElementById('US'))
+  national.title = 'U.S. average'
+  const areas = new Map([national, ...states].map(item => [item.node.id, item]))
+  const colors = new Map([
+    ['Natural gas', 'gas'], ['Nuclear', 'nuclear'], ['Coal', 'coal'], ['Wind', 'wind'],
+    ['Solar', 'solar'], ['Hydro', 'hydro'], ['Biomass', 'biomass'], ['Geothermal', 'geothermal'],
+    ['Petroleum', 'oil'], ['Other fossil gas', 'fossil-gas'], ['Other energy', 'other-energy'],
+    ['Pumped storage', 'pumped']
+  ])
+  const tabs = document.getElementById('mix-tabs')
+  const lookup = document.getElementById('comparison')
+  const panel = document.getElementById('state-comparison')
+  const add = document.getElementById('add-state')
+  const benchmark = document.getElementById('benchmark')
+  const addButton = document.getElementById('add-area')
+  const setButton = document.getElementById('set-reference')
+  const output = document.getElementById('show-gwh')
+  const scroll = document.getElementById('share-scroll')
+  const hintScroll = document.getElementById('scroll-hint')
+  const chart = document.getElementById('mix-bars')
+  const table = document.getElementById('share-table')
+  const status = document.getElementById('comparison-status')
+  const [lookupTab, compareTab] = tabs.querySelectorAll('button')
+  const element = (tag, text, className = '') => {
+    const node = document.createElement(tag)
+    node.textContent = text
+    node.className = className
+    return node
+  }
+  const swatch = fuel => element('i', '', colors.get(fuel))
+  const display = code => code === 'US' ? 'U.S.' : code
+  let codes = ['US', 'TX', 'CA']
+  let started = false
+
+  function checkWidth() {
+    hintScroll.hidden = scroll.scrollWidth <= scroll.clientWidth
+  }
+  if ('ResizeObserver' in window) {
+    const observer = new ResizeObserver(checkWidth)
+    observer.observe(scroll)
+    observer.observe(table)
+  } else window.addEventListener('resize', checkWidth)
+
+  // Browsing a native select with arrow keys fires change on every step.
+  // Only the adjacent button commits a new area or reference.
+  function checkSelection() {
+    addButton.disabled = !areas.has(add.value) || codes.includes(add.value)
+    setButton.disabled = !areas.has(benchmark.value) || benchmark.value === codes[0]
+  }
+
+  function draw() {
+    const areasShown = codes.map(code => areas.get(code))
+    // Negative net output is not a slice. Keep one common scale, even when
+    // generation from the positive sources is slightly above the net total.
+    const scale = Math.max(1, ...areasShown.map(item =>
+      [...item.fuels.values()].reduce((sum, v) => sum + Math.max(0, v.ratio ?? 0), 0)))
+    benchmark.value = codes[0]
+    add.value = ''
+    for (const option of add.options) option.disabled = codes.includes(option.value)
+    add.disabled = codes.length === areas.size
+    checkSelection()
+    chart.replaceChildren()
+    const header = table.tHead
+    const body = table.tBodies[0]
+    header.replaceChildren()
+    body.replaceChildren()
+    const row = header.insertRow()
+    row.append(element('th', 'Source'))
+    for (const [i, item] of areasShown.entries()) {
+      const code = codes[i]
+      const column = element('th', display(code))
+      column.scope = 'col'
+      column.setAttribute('aria-label', item.title)
+      row.append(column)
+      const group = element('div', '', 'mix-row')
+      const label = element('div', '', 'mix-label')
+      const profile = item.node.querySelector('a')
+      const title = element(profile ? 'a' : 'strong', item.title)
+      if (profile) title.href = profile.href
+      label.append(title, element('span', item.total.toLocaleString('en-US') + ' GWh'))
+      if (i) {
+        const remove = element('button', '×')
+        remove.type = 'button'
+        remove.setAttribute('aria-label', 'Remove ' + item.title)
+        remove.addEventListener('click', () => {
+          codes.splice(i, 1)
+          update(item.title + ' removed.')
+          const buttons = chart.querySelectorAll('button')
+          ;(buttons[i - 1] || buttons[i - 2] || add).focus()
+        })
+        label.append(remove)
+      }
+      const bar = element('div', '', 'mix-bar')
+      bar.setAttribute('aria-hidden', 'true')
+      for (const [fuel, color] of colors) {
+        const result = item.fuels.get(fuel)
+        if (!result || !(result.ratio > 0)) continue
+        const part = element('span', '', color)
+        part.style.width = result.ratio / scale * 100 + '%'
+        part.title = fuel + ' · ' + result.share
+        part.append(element('b', result.share))
+        bar.append(part)
+      }
+      group.append(label, bar)
+      for (const [fuel, entry] of item.fuels) {
+        if (entry.ratio === null) group.append(element('small', fuel + ' unavailable'))
+      }
+      chart.append(group)
+    }
+    const key = document.getElementById('mix-key')
+    key.replaceChildren()
+    for (const [fuel] of colors) {
+      const values = areasShown.map(a => a.fuels.get(fuel))
+      if (!values.some(v => v && v.ratio !== 0)) continue
+      if (values.some(v => v?.ratio >= .03)) {
+        const entry = element('span', fuel)
+        entry.prepend(swatch(fuel))
+        key.append(entry)
+      }
+      const line = body.insertRow()
+      const th = element('th', fuel)
+      th.scope = 'row'
+      th.prepend(swatch(fuel))
+      line.append(th)
+      // Only sources zero in both years are omitted from the static tables.
+      for (const v of values) {
+        const cell = line.insertCell()
+        cell.textContent = v?.share ?? '0.0%'
+        if (output.checked && v?.ratio !== null) {
+          cell.append(element('small', (v?.gwh ?? '0') + ' GWh'))
+        }
+      }
+    }
+    document.getElementById('one-area').hidden = codes.length > 1
+    checkWidth()
+  }
+
+  function setView(comparing) {
+    lookup.hidden = comparing
+    panel.hidden = !comparing
+    for (const tab of [lookupTab, compareTab]) {
+      const active = tab === (comparing ? compareTab : lookupTab)
+      tab.setAttribute('aria-selected', String(active))
+      tab.tabIndex = active ? 0 : -1
+    }
+    if (comparing) draw()
+  }
+
+  // Keep a bookmarkable selection locally in the fragment. Only known codes
+  // are read or written. The first code is always the reference area.
+  function save(comparing) {
+    const hash = comparing ? '#state-comparison=' + codes.join(',') : '#comparison'
+    history.replaceState(history.state, '', hash)
+  }
+
+  function update(message) {
+    draw()
+    save(true)
+    status.textContent = message + ' ' + codes.length + (codes.length === 1 ? ' area' : ' areas') + ' in the comparison.'
+  }
+
+  function fromLink() {
+    const [view, values] = location.hash.split('=')
+    const comparing = view === '#state-comparison'
+    if (comparing && values) {
+      const known = values.toUpperCase().split(',').filter(code => areas.has(code))
+      if (known.length) codes = [...new Set(known)]
+    }
+    if (comparing || !view || view === '#comparison') setView(comparing)
+    if (comparing) started = true
+  }
+
+  for (const [code, item] of areas) {
+    const name = code === 'US' ? item.title : item.title + ' (' + code + ')'
+    add.add(new Option(name, code))
+    benchmark.add(new Option(name, code))
+    if (item === national) continue
+    const choose = element('button', 'Compare ' + item.title, 'compare-area')
+    choose.type = 'button'
+    choose.addEventListener('click', () => {
+      if (!started) codes = ['US']
+      if (!codes.includes(code)) codes.push(code)
+      compareTab.click()
+      compareTab.focus({ preventScroll: true })
+      tabs.scrollIntoView({ block: 'start' })
+    })
+    item.node.append(choose)
+  }
+  add.addEventListener('change', checkSelection)
+  benchmark.addEventListener('change', checkSelection)
+  output.addEventListener('change', draw)
+  addButton.addEventListener('click', () => {
+    const code = add.value
+    if (!areas.has(code) || codes.includes(code)) return
+    codes.push(code)
+    update(areas.get(code).title + ' added.')
+    if (add.disabled) benchmark.focus()
+    else add.focus()
+  })
+  setButton.addEventListener('click', () => {
+    const next = benchmark.value
+    if (!areas.has(next) || next === codes[0]) return
+    const rest = codes.slice(1).filter(code => code !== next)
+    codes = [next, ...(rest.length ? rest : [codes[0]])]
+    update('Comparing with ' + areas.get(next).title + '.')
+    benchmark.focus()
+  })
+  for (const tab of [lookupTab, compareTab]) {
+    tab.addEventListener('click', () => {
+      const comparing = tab === compareTab
+      if (comparing) started = true
+      setView(comparing)
+      save(comparing)
+    })
+    tab.addEventListener('keydown', event => {
+      let next
+      if (event.key === 'Home') next = lookupTab
+      if (event.key === 'End') next = compareTab
+      if (['ArrowLeft', 'ArrowRight'].includes(event.key)) next = tab === lookupTab ? compareTab : lookupTab
+      if (!next) return
+      event.preventDefault()
+      next.focus()
+      next.click()
+    })
+  }
+  lookup.setAttribute('role', 'tabpanel')
+  lookup.setAttribute('aria-labelledby', 'lookup-tab')
+  tabs.hidden = false
+  window.addEventListener('hashchange', fromLink)
+  fromLink()
 })()

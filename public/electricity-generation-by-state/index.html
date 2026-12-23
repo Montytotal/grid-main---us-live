@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <title>Electricity Generation by State and Source, 2025 | USPowerData</title>
-    <meta name="description" content="Find your state's 2025 electricity mix, compare each source with 2024 and download annual EIA generation figures for all 50 states and DC.">
+    <meta name="description" content="Compare 2025 electricity generation by source across all 50 states, DC and the U.S. See each state’s fuel mix and download annual EIA figures for 2024 and 2025.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/electricity-generation-by-state/">
     <meta property="og:type" content="article">
@@ -12,8 +12,8 @@
     <meta property="og:description" content="See which sources generated electricity in each state and how their shares changed from 2024 to 2025.">
     <meta property="og:url" content="https://uspowerdata.com/electricity-generation-by-state/">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="mix.css">
-    <script defer src="mix.js"></script>
+    <link rel="stylesheet" href="mix.css?v=20261223-1">
+    <script defer src="mix.js?v=20261223-1"></script>
   </head>
   <body class="us-grid privacy-page">
     <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#latest">Dashboard</a><a href="#source">Sources</a></div></nav></header>
@@ -21,9 +21,42 @@
       <div class="intro">
         <p class="eyebrow">Annual data · 2025 · U.S. EIA</p>
         <h1>Electricity generation by state</h1>
-        <p>Where did wind supply the biggest share of electricity? In 2025, wind accounted for 58.5% of Iowa’s utility-scale generation and 58.2% of South Dakota’s. Texas generated more wind power than either, but wind made up just 21.7% of its much larger total.</p>
-        <p>These figures cover electricity generated within each state over a full year. See <a href="../electricity-prices-by-state/">residential prices</a> for what households paid or the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly readings.</p>
+        <p>Compare the sources of electricity generated at utility-scale plants in all 50 states and DC.</p>
+        <div id="mix-tabs" role="tablist" aria-label="State mix views" hidden>
+          <button type="button" role="tab" id="lookup-tab" aria-controls="comparison" aria-selected="true">State lookup</button>
+          <button type="button" role="tab" id="compare-tab" aria-controls="state-comparison" aria-selected="false" tabindex="-1">State comparison</button>
+        </div>
       </div>
+
+      <section id="state-comparison" role="tabpanel" aria-labelledby="compare-tab" hidden>
+        <h2>2025 generation by source</h2>
+        <div class="pickers">
+          <div>
+            <label for="add-state">Add a state</label>
+            <select id="add-state"><option value="">Choose a state…</option></select>
+            <button type="button" id="add-area" aria-label="Add to comparison" disabled>Add</button>
+          </div>
+          <div>
+            <label for="benchmark">Compare with</label>
+            <select id="benchmark"></select>
+            <button type="button" id="set-reference" aria-label="Set reference" disabled>Set</button>
+          </div>
+        </div>
+        <p class="visually-hidden" id="comparison-status" role="status"></p>
+        <div id="mix-bars"></div>
+        <p id="one-area" hidden>Choose another area above to compare generation shares.</p>
+        <div id="mix-key" aria-hidden="true"></div>
+        <label class="show-output"><input type="checkbox" id="show-gwh"> Show GWh below each share</label>
+        <p class="note" id="scroll-hint" hidden>Scroll sideways or focus the table and use the left and right arrow keys to see more columns.</p>
+        <div id="share-scroll" role="region" aria-label="Generation shares by source" tabindex="0">
+          <table id="share-table">
+            <caption class="visually-hidden">Share of 2025 utility-scale net generation</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="note">Each share divides the source’s annual output by the area’s net generation. The U.S. average uses national totals. Bars show positive shares on a common scale. Negative values mean net consumption. N/A means unavailable.</p>
+      </section>
 
       <section id="comparison" aria-labelledby="compare">
         <h2 id="compare">2025 generation mix</h2>
@@ -947,13 +980,14 @@
 </tbody></table>
 </details>
 <!-- end national -->
-        <p>Texas generated 130,136 GWh from wind in 2025, nearly three times Iowa’s 43,573 GWh. Iowa’s wind share fell from 62.8% in 2024 to 58.5% in 2025. Two things changed. Iowa’s wind output fell by 704 GWh while total generation grew by 4,041 GWh.</p>
+        <p>In 2025, wind supplied 58.5% of utility-scale generation in Iowa and 21.7% in Texas. Texas generated 130,136 GWh from wind, nearly three times Iowa’s 43,573 GWh. Iowa’s wind share fell from 62.8% in 2024 to 58.5% in 2025. Two things changed. Iowa’s wind output fell by 704 GWh while total generation grew by 4,041 GWh.</p>
         <p>Solar shows a similar difference between output and share. Nevada generated 13,913 GWh from utility-scale solar, or 30.8% of its total. California produced almost four times as much at 54,888 GWh, yet solar made up 26.8% of its mix.</p>
         <p><a href="../us-electricity-generation/">Compare the U.S. mix with a decade ago</a></p>
       </section>
 
       <section id="source">
         <h2>What the figures include</h2>
+        <p>These figures cover electricity generated within each state over a full year. See <a href="../electricity-prices-by-state/">residential prices</a> for what households paid or the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly readings.</p>
         <p>The U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> reports final 2024 and 2025 net generation across all sectors. USPowerData divides each source’s annual output by the same area’s <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">utility-scale total</a>. Electricity can cross state lines, so the mix at a customer’s outlet can differ.</p>
         <p>Solar combines utility-scale <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_21.html">photovoltaics</a> and solar thermal. Small-scale solar estimates are separate in the CSV. This matters in DC, where EIA estimates 391 GWh of small-scale solar in 2025, more than the district’s entire 198 GWh of utility-scale generation.</p>
         <p>Hydro means conventional hydropower. Pumped storage can consume more electricity than it returns. Negative values reflect net consumption. Petroleum combines liquids and petroleum coke. EIA marks <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_14.html">Rhode Island’s 2025 hydro</a> as NM (not meaningful), so that share is unavailable.</p>
