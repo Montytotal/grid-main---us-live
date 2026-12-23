@@ -961,7 +961,7 @@ body.us-grid > header nav > a.us-brand {
 }
 
 body.us-grid > header nav > a.us-brand:hover { background: #203c53; }
-.us-brand .us-brand-mark { width: clamp(50px, 6vw, 66px); height: auto; mix-blend-mode: screen; }
+body.us-grid > header .us-brand .us-brand-mark { width: clamp(50px, 6vw, 66px); height: auto; mix-blend-mode: screen; }
 .us-brand-accent { color: #80e8e1; }
 
 body.us-grid > header nav > div {
@@ -1032,6 +1032,7 @@ body.us-dashboard:has(#prices:target) .dashboard-nav-links a[href="#prices"] {
 @media (max-width: 859px) {
   body.us-grid > header nav > div {
     display: grid;
+    grid-auto-flow: row;
     width: min(100%, 460px);
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1055,7 +1056,7 @@ body.us-grid main h1 {
   overflow-wrap: anywhere;
 }
 
-body.us-grid main :is(.dashboard-intro, .overview, .intro, .price-intro, .comed-hero) > p,
+body.us-grid main :is(.dashboard-intro, .overview, .intro, .price-intro, .comed-hero > div) > p,
 body.us-grid main > p.privacy-updated {
   text-align: center;
   text-wrap: pretty;

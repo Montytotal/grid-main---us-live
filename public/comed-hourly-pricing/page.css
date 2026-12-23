@@ -67,7 +67,7 @@ body.us-grid.comed-page main {
 
 .comed-hero p:not(.section-kicker) {
   max-width: 59ch;
-  margin: 10px 0 0;
+  margin: 10px auto 0;
   color: var(--comed-muted);
   font-size: clamp(1rem, 2vw, 1.24rem);
 }
