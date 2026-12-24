@@ -1,0 +1,60 @@
+name: Check dashboard and state tools
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/check-dashboard.yml'
+      - '.github/workflows/deploy.yml'
+      - 'classes/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'update*.php'
+      - 'public/grid.*'
+      - 'public/dashboard*'
+      - 'public/state-electricity.css'
+      - 'public/uspowerdata-mark.webp'
+      - 'public/electricity-generation-by-state/**'
+      - 'public/electricity-prices-by-state/**'
+      - 'public/*-electricity/**'
+      - 'public/us-electricity-generation/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-checks-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check annual state tables and dashboard data fixtures
+        run: |
+          python3 scripts/render-state-mix.py
+          php tests/latest-balance.php
+          php tests/reporting-times.php
+
+      - name: Check consent-aware dashboard links
+        run: node --test tests/dashboard-selection.test.cjs
+
+      - name: Prepare Chrome tests
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund \
+            --prefix "$RUNNER_TEMP/browser" playwright-core@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+
+      - name: Check comparison, lookup, prices, profiles and reporting times
+        run: |
+          node --test --test-concurrency=1 \
+            tests/state-comparison.test.cjs \
+            tests/state-generation.test.cjs \
+            tests/state-price-map.test.cjs \
+            tests/state-electricity.test.cjs \
+            tests/reporting-times.test.cjs
