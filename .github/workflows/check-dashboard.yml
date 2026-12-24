@@ -53,6 +53,7 @@ jobs:
       - name: Check comparison, lookup, prices, profiles and reporting times
         run: |
           node --test --test-concurrency=1 \
+            tests/navigation.test.cjs \
             tests/state-comparison.test.cjs \
             tests/state-generation.test.cjs \
             tests/state-price-map.test.cjs \

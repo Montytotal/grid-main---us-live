@@ -7,10 +7,20 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-cross-border-electricity-flow/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="U.S. Electricity Imports and Exports in 2025"><meta property="og:description" content="Compare U.S. electricity trade with Canada and Mexico in 2025. Explore ten years of imports, exports and net imports, and download the data as a CSV."><meta property="og:url" content="https://uspowerdata.com/us-cross-border-electricity-flow/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#transfers">Latest flow</a><a href="../#history">Flow history</a></div></nav></header>
+    <header aria-label="Site">
+      <nav aria-label="Primary">
+        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
+        <div>
+          <a class="nav-grid" href="../">Dashboard</a>
+          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+          <a class="nav-trends" href="../#history">Trends</a>
+        </div>
+      </nav>
+    </header>
     <main>
       <h1>U.S. electricity imports and exports in 2025</h1>
       <p class="privacy-updated">Updated <time datetime="2026-12-21">December 21, 2026</time></p>
@@ -100,21 +110,23 @@
       </section>
 
       <section>
-        <h2>Canada and Mexico reports</h2>
-        <p>The country rows come from EIA direct-interchange reports involving Canada and Mexico. Only country observations actually returned for the selected hour are displayed; a missing country is not inserted as zero. These rows provide useful border context, but their sum is not substituted for EIA’s separately reported US48 total.</p>
-        <p>Net interchange is an accounting measure across connected systems. The national value does not identify a contract path, source plant, destination state, balancing authority or the physical route taken by electricity.</p>
-      </section>
-
-      <section>
-        <h2>Reporting and reconciliation difference</h2>
-        <p>When the country card has a complete national balance for the same hour, it shows a reporting/reconciliation difference. This is calculated as the US48 national net-flow value minus the sum of the displayed country reports. Country rows plus that difference reconcile exactly to the national total.</p>
-        <p>The difference is not a fabricated third-country flow and is not assigned to Canada or Mexico. It makes separate-feed disagreement visible. Missing submissions, anomaly handling, interchange checkout and revisions can all contribute.</p>
-      </section>
-
-      <section>
-        <h2>Timing and headline alignment</h2>
-        <p>EIA normally collects national total interchange about one day after the operating day. Checked direct balancing-authority-pair interchange normally arrives about two days after operation. The <a href="../#status">headline balance</a> shows the newest hour with demand, net generation and total interchange, even if country reports for that hour are still pending.</p>
-        <p>The <a href="../#transfers">cross-border table</a> shows its own reporting hour. It pairs the newest available reports for both countries with a complete national balance for that hour when possible. If only one country can be matched, the table flags the missing report. Without a matching national balance, it omits the national total and the reporting difference.</p>
+        <h2>Comparing national and country reports</h2>
+        <p>Check the hour on the country table. It can lag the national balance. A missing report is never counted as zero, and a reporting difference does not represent another country.</p>
+        <details class="read-more">
+          <summary>Which country reports does EIA provide?</summary>
+          <p>The country rows come from EIA direct-interchange reports involving Canada and Mexico. Only country observations actually returned for the selected hour are displayed; a missing country is not inserted as zero. These rows provide useful border context, but their sum is not substituted for EIA’s separately reported US48 total.</p>
+          <p>Net interchange is an accounting measure across connected systems. The national value does not identify a contract path, source plant, destination state, balancing authority or the physical route taken by electricity.</p>
+        </details>
+        <details class="read-more">
+          <summary>Why can the country rows differ from the U.S. total?</summary>
+          <p>When the country card has a complete national balance for the same hour, it shows a reporting/reconciliation difference. This is calculated as the US48 national net-flow value minus the sum of the displayed country reports. Country rows plus that difference reconcile exactly to the national total.</p>
+          <p>The difference is not a fabricated third-country flow and is not assigned to Canada or Mexico. It makes separate-feed disagreement visible. Missing submissions, anomaly handling, interchange checkout and revisions can all contribute.</p>
+        </details>
+        <details class="read-more">
+          <summary>When do the reports arrive and how are they matched?</summary>
+          <p>EIA normally collects national total interchange about one day after the operating day. Checked direct balancing-authority-pair interchange normally arrives about two days after operation. The <a href="../#status">headline balance</a> shows the newest hour with demand, net generation and total interchange, even if country reports for that hour are still pending.</p>
+          <p>The <a href="../#transfers">cross-border table</a> shows its own reporting hour. It pairs the newest available reports for both countries with a complete national balance for that hour when possible. If only one country can be matched, the table flags the missing report. Without a matching national balance, it omits the national total and the reporting difference.</p>
+        </details>
       </section>
 
       <section>

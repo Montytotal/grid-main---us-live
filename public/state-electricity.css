@@ -2,7 +2,7 @@ body.us-grid main p { font-size: .92rem; font-weight: 400; color: #c4d6e4; }
 body.us-grid main p.note { font-size: .81rem; color: #aec5d8; }
 body.us-grid main p a:not(.download) { text-decoration-color: #417a96; }
 body.us-grid main p a:hover { text-decoration-color: currentColor; }
-body.us-grid main .overview p { margin: 16px 0 20px; color: #c4d6e4; font-size: 1rem; text-wrap: pretty; }
+body.us-grid main .overview p { margin: 16px auto 20px; text-align: center; max-width: 65ch; color: #c4d6e4; font-size: 1rem; text-wrap: pretty; }
 body.us-grid .households {
   padding-block: 18px;
   border-block: 1px solid var(--us-border-soft);

@@ -7,10 +7,20 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-electricity-demand/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="US Electricity Demand Data Explained"><meta property="og:description" content="A practical guide to the EIA-930 US48 demand series shown by USPowerData."><meta property="og:url" content="https://uspowerdata.com/us-electricity-demand/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261205" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#status">Latest balance</a><a href="../#history">Demand history</a></div></nav></header>
+    <header aria-label="Site">
+      <nav aria-label="Primary">
+        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
+        <div>
+          <a class="nav-grid" href="../">Dashboard</a>
+          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+          <a class="nav-trends" href="../#history">Trends</a>
+        </div>
+      </nav>
+    </header>
     <main>
       <h1>US Electricity Demand Data Explained</h1>
       <p class="privacy-updated">Reviewed: 15 July 2026</p>
@@ -46,15 +56,18 @@
       </section>
 
       <section>
-        <h2>Aligned observations</h2>
-        <p>A timestamp enters the displayed balance only when demand, net generation and US48 total interchange are all present for that same timestamp. Demand graphs, net-flow graphs and their period equation use the same complete timestamp set. This avoids comparing a demand average from one set of hours with a net-flow average from a different set.</p>
-        <p>If an isolated demand observation lacks the other balance fields, it is not used in the aligned period presentation. Missing values are not assumed to be zero.</p>
-      </section>
-
-      <section>
-        <h2>Hourly and daily views</h2>
-        <p>Past-day and past-week views use hourly EIA-930 data. Past-year and all-time operational views use the EIA-930 daily US48 route beginning in 2019. The daily source reports energy in megawatt-hours; USPowerData divides by 24 hours and by 1,000 to display average gigawatts.</p>
-        <p>The fixed-offset Arizona reporting-day option is used for the daily query so each bucket represents 24 hours. It sets the aggregation boundary only; it does not make the values specific to Arizona.</p>
+        <h2>How we compare demand over time</h2>
+        <p>The balance uses demand, generation and net interchange from the same reporting interval. Missing values are never counted as zero.</p>
+        <details class="read-more">
+          <summary>Why must the three readings match?</summary>
+          <p>A timestamp enters the displayed balance only when demand, net generation and US48 total interchange are all present for that same timestamp. Demand graphs, net-flow graphs and their period equation use the same complete timestamp set. This avoids comparing a demand average from one set of hours with a net-flow average from a different set.</p>
+          <p>If an isolated demand observation lacks the other balance fields, it is not used in the aligned period presentation. Missing values are not assumed to be zero.</p>
+        </details>
+        <details class="read-more">
+          <summary>How are daily averages calculated?</summary>
+          <p>Past-day and past-week views use hourly EIA-930 data. Past-year and all-time operational views use the EIA-930 daily US48 route beginning in 2019. The daily source reports energy in megawatt-hours; USPowerData divides by 24 hours and by 1,000 to display average gigawatts.</p>
+          <p>The fixed-offset Arizona reporting-day option is used for the daily query so each bucket represents 24 hours. It sets the aggregation boundary only; it does not make the values specific to Arizona.</p>
+        </details>
       </section>
 
       <section>

@@ -63,7 +63,7 @@ class UsTabs {
           </select>
         </label>
         <p class="history-lede">
-          Ranges end at the latest usable observation in each feed. The year and all-time fuel mix use monthly data and can end earlier than the operating data.
+          Ranges end at the latest usable observation in each feed. The year and all-time fuel mix use monthly data and can end earlier than the operating data. Gaps in the curves show missing reporting intervals.
         </p>
 <?php
 

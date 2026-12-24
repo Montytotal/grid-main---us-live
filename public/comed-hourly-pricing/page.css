@@ -67,7 +67,7 @@ body.us-grid.comed-page main {
 
 .comed-hero p:not(.section-kicker) {
   max-width: 59ch;
-  margin: 10px 0 0;
+  margin: 10px auto 0;
   color: var(--comed-muted);
   font-size: clamp(1rem, 2vw, 1.24rem);
 }
@@ -161,27 +161,18 @@ body.us-grid.comed-page main {
   font-size: 0.86rem;
 }
 
-.comed-page .comed-input-formats {
-  margin-bottom: 14px;
+.comed-input-formats {
   font-size: 0.88rem;
 }
 
-.comed-input-formats summary {
-  width: fit-content;
-  cursor: pointer;
-  color: #84e2fc;
-}
-
-.comed-input-formats[open] summary {
-  margin-bottom: 8px;
-}
-
 .comed-input-formats label {
+  margin: 14px 15px 6px;
   line-height: 1.4;
 }
 
-.comed-input-formats select {
-  margin-bottom: 10px;
+.comed-page .comed-input-formats select {
+  width: calc(100% - 30px);
+  margin-inline: 15px;
 }
 
 .comed-input-formats code {
@@ -272,29 +263,6 @@ body.us-grid.comed-page main {
   .comed-tool-grid,
   .comed-reference-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 480px) {
-  body.us-grid.comed-page header nav {
-    grid-template-columns: auto auto;
-    justify-content: center;
-  }
-
-  body.us-grid.comed-page header nav > .us-brand {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    justify-self: center;
-  }
-
-  body.us-grid.comed-page header nav > div > a {
-    grid-row: 2;
-    padding-inline: .35rem;
-    font-size: .75rem;
-  }
-
-  body.us-grid.comed-page header nav > div > a:last-child {
-    grid-column: 2;
   }
 }
 

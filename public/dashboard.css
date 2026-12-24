@@ -39,39 +39,6 @@ body.us-grid.us-dashboard {
 
 .us-dashboard .dashboard-skip:focus { transform: translateY(0); }
 
-body.us-grid.us-dashboard > header {
-  padding: 0 var(--dashboard-gutter);
-  border-color: var(--us-border-soft);
-  background: #0d1726;
-  box-shadow: none;
-}
-
-body.us-grid.us-dashboard .dashboard-nav {
-  max-width: 1264px;
-  min-height: 68px;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-body.us-grid.us-dashboard .dashboard-nav-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  justify-content: center;
-}
-
-body.us-grid.us-dashboard .dashboard-nav-links a {
-  padding: 9px;
-  color: var(--us-muted);
-  font-size: 15px;
-  font-variant: normal;
-  text-transform: none;
-  letter-spacing: 0;
-}
-
-body.us-grid.us-dashboard .dashboard-nav-links a:hover { background: #1c2e42; color: var(--heading-text); }
-
 body.us-grid.us-dashboard .us-site-layout {
   grid-template-columns: minmax(0, min(100%, 1360px));
   gap: 0;
@@ -82,7 +49,7 @@ body.us-grid.us-dashboard .us-site-layout > main {
   width: 100%;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
-  padding: 38px var(--dashboard-gutter) 54px;
+  padding: 28px var(--dashboard-gutter) 54px;
   gap: 28px;
   font: 400 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -95,14 +62,18 @@ body.us-grid.us-dashboard main > * { min-width: 0; }
 }
 
 body.us-grid.us-dashboard h1 {
-  font-size: clamp(36px, 6vw, 59px);
+  font-size: clamp(28px, min(9vw, 5vw + 12px), 52px);
   font-weight: 680;
   line-height: 1.06;
   letter-spacing: -.055em;
   text-shadow: none;
 }
 
-.us-dashboard .dashboard-intro p { margin: 0; max-width: 660px; color: var(--us-muted); }
+.us-dashboard .dashboard-intro p {
+  margin: 0;
+  color: var(--us-muted);
+  font-size: clamp(16px, 2vw, 18px);
+}
 
 body.us-grid.us-dashboard section {
   min-width: 0;
@@ -544,7 +515,8 @@ body.us-grid.us-dashboard .graph > .us-chart-time-axis > div {
 }
 
 body.us-grid.us-dashboard .dashboard-price-grid > div > p,
-body.us-grid.us-dashboard .dashboard-explainers p { margin: 10px 0 0; color: var(--us-muted); }
+body.us-grid.us-dashboard .dashboard-explainers > section > p { margin: 10px 0 0; color: var(--us-muted); }
+body.us-grid.us-dashboard .dashboard-explainers { align-items: start; }
 body.us-grid.us-dashboard .dashboard-price-grid .dashboard-price-value {
   color: var(--heading-text);
   font-size: 35px;
@@ -593,22 +565,6 @@ body.us-grid.us-dashboard .us-ad-rail:has(ins[data-ad-status="unfilled"]) { disp
   body.us-grid.us-dashboard #latest #generation {
     border-right: 0;
     border-bottom: 1px solid var(--us-border-soft);
-  }
-}
-
-@media (max-width: 760px) {
-  body.us-grid.us-dashboard .dashboard-nav {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-    padding: 9px 0 4px;
-  }
-  body.us-grid.us-dashboard .dashboard-nav > a { grid-area: auto; justify-self: center; }
-  body.us-grid.us-dashboard .dashboard-nav-links { gap: 0 8px; }
-  body.us-grid.us-dashboard .dashboard-nav-links a {
-    padding: 12px 5px;
-    font-size: 14px;
-    line-height: 20px;
   }
 }
 

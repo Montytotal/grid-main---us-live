@@ -7,10 +7,20 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/contact/">
     <meta property="og:type" content="website"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Contact USPowerData"><meta property="og:description" content="How to report a data, content, accessibility or privacy issue to USPowerData."><meta property="og:url" content="https://uspowerdata.com/contact/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261205" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#latest">Latest data</a><a href="../about/">About</a></div></nav></header>
+    <header aria-label="Site">
+      <nav aria-label="Primary">
+        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
+        <div>
+          <a class="nav-grid" href="../#latest">Dashboard</a>
+          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+          <a class="nav-book" href="../about/">About</a>
+        </div>
+      </nav>
+    </header>
     <main>
       <h1>Contact USPowerData</h1>
       <p class="privacy-updated">Reviewed: 15 July 2026</p>
@@ -46,18 +56,19 @@
       </section>
 
       <section>
-        <h2>Questions USPowerData cannot answer</h2>
-        <p>The project cannot provide live grid instructions, outage support, utility-account help, trading advice, plant dispatch information or authoritative regulatory interpretations. Contact the relevant official utility, grid operator, regulator or EIA service for those needs. The dashboard itself does not contain verified state, operator, plant, wholesale-price or retail-bill data.</p>
-      </section>
-
-      <section>
-        <h2>Data-source questions</h2>
-        <p>USPowerData can explain transformations implemented on this site, including units, averaging and sign conventions. Questions about how a respondent originally measured or submitted an observation belong with the source publisher. The principal references are the <a href="https://www.eia.gov/electricity/gridmonitor/">EIA Hourly Electric Grid Monitor</a> and <a href="https://www.eia.gov/electricity/data/eia923/">EIA-923 data</a>.</p>
-      </section>
-
-      <section>
-        <h2>Corrections and response expectations</h2>
-        <p>Clear factual or accessibility problems may be corrected in a later site update. Submitting an issue does not guarantee a response time, a particular change or individual analysis. Source-data revisions can also resolve or change an apparent discrepancy without a site-code change.</p>
+        <h2>Questions and corrections</h2>
+        <details class="read-more">
+          <summary>Which questions need a utility or grid operator?</summary>
+          <p>The project cannot provide live grid instructions, outage support, utility-account help, trading advice, plant dispatch information or authoritative regulatory interpretations. Contact the relevant official utility, grid operator, regulator or EIA service for those needs. The dashboard itself does not contain verified state, operator, plant, wholesale-price or retail-bill data.</p>
+        </details>
+        <details class="read-more">
+          <summary>Who can answer questions about the original data?</summary>
+          <p>USPowerData can explain transformations implemented on this site, including units, averaging and sign conventions. Questions about how a respondent originally measured or submitted an observation belong with the source publisher. The principal references are the <a href="https://www.eia.gov/electricity/gridmonitor/">EIA Hourly Electric Grid Monitor</a> and <a href="https://www.eia.gov/electricity/data/eia923/">EIA-923 data</a>.</p>
+        </details>
+        <details class="read-more">
+          <summary>What happens after I send a correction?</summary>
+          <p>Clear factual or accessibility problems may be corrected in a later site update. Submitting an issue does not guarantee a response time, a particular change or individual analysis. Source-data revisions can also resolve or change an apparent discrepancy without a site-code change.</p>
+        </details>
       </section>
     </main>
     <footer><div><p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p><nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav></div></footer>
