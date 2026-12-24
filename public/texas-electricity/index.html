@@ -7,11 +7,21 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/texas-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Texas Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="Why did Texas households pay less per kWh but more per month than the U.S. average? Compare bills, wind, solar and gas generation with downloadable EIA data."><meta property="og:url" content="https://uspowerdata.com/texas-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="../state-electricity.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../electricity-prices-by-state/">State prices</a><a href="#data">Get data</a></div></nav></header>
+    <header aria-label="Site">
+      <nav aria-label="Primary">
+        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
+        <div>
+          <a class="nav-grid" href="../">Dashboard</a>
+          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+          <a class="nav-download" href="#data">Get data</a>
+        </div>
+      </nav>
+    </header>
     <main>
       <div class="overview">
         <h1>Texas electricity in 2025</h1>
@@ -27,7 +37,8 @@
         <h2 id="bills">How much does 1,000 kWh cost in Texas?</h2>
         <p>At the 2025 residential average, 1,000 kWh cost <strong>$154 in Texas</strong> and $172.30 nationally. The average Texas household used 236 kWh more each month than the average U.S. household. At the Texas rate, that extra electricity cost about $36.</p>
         <p>From 2024 to 2025, the Texas price rose 3.1%, from 14.94¢ to 15.40¢ per kWh. Monthly use rose by 14 kWh. The estimated average bill rose from $164 to $171 a month.</p>
-        <details>
+        <p class="note">Individual bills depend on usage and the utility’s rate plan.</p>
+        <details class="read-more annual-figures">
           <summary>Compare monthly averages by year</summary>
           <table class="annual" aria-label="Residential prices, monthly use and estimated monthly bill per customer">
             <thead><tr><th scope="col">Area</th><th scope="col">¢/kWh</th><th scope="col">kWh</th><th scope="col">Bill</th></tr></thead>
@@ -76,8 +87,14 @@
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="texas-electricity-2024-2025.csv" download>Download Texas and U.S. data for 2024–2025 (CSV)</a></p>
         <p>Figures come from the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a>.</p>
-        <p><strong>Households.</strong> Tables <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_08.html">2.8</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_09.html">2.9</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_10.html">2.10</a> and <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_11.html">2.11</a> give annual residential sales, revenue, prices and customer counts. We divide sales in kWh and revenue in dollars by the number of residential customers and by 12 to estimate monthly use and bills. We round each result separately. Individual bills depend on usage and the utility’s rate plan.</p>
-        <p><strong>Generation.</strong> Tables <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">3.7</a>, <a href="https://www.eia.gov/electricity/Annual/table.php?t=epa_03_08.html">3.8</a>, <a href="https://www.eia.gov/electricity/Annual/table.php?t=epa_03_11.html">3.11</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_13.html">3.13</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_18.html">3.18</a> and <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_21.html">3.21</a> give annual net generation in thousands of megawatt-hours, equivalent to GWh. We divide each source by the utility-scale total. “Other, net” covers the remaining sources and rounding differences. The CSV lists estimated small-scale solar PV separately.</p>
+        <details class="read-more">
+          <summary>How we estimate monthly use and bills</summary>
+          <p><strong>Households.</strong> Tables <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_08.html">2.8</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_09.html">2.9</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_10.html">2.10</a> and <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_11.html">2.11</a> give annual residential sales, revenue, prices and customer counts. We divide sales in kWh and revenue in dollars by the number of residential customers and by 12 to estimate monthly use and bills. We round each result separately.</p>
+        </details>
+        <details class="read-more">
+          <summary>Which EIA tables make up the generation mix?</summary>
+          <p><strong>Generation.</strong> Tables <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">3.7</a>, <a href="https://www.eia.gov/electricity/Annual/table.php?t=epa_03_08.html">3.8</a>, <a href="https://www.eia.gov/electricity/Annual/table.php?t=epa_03_11.html">3.11</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_13.html">3.13</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_18.html">3.18</a> and <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_21.html">3.21</a> give annual net generation in thousands of megawatt-hours, equivalent to GWh. We divide each source by the utility-scale total. “Other, net” covers the remaining sources and rounding differences. The CSV lists estimated small-scale solar PV separately.</p>
+        </details>
       </section>
     </main>
     <footer><div><p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p><nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav></div></footer>

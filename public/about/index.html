@@ -14,16 +14,19 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap">
-    <link rel="stylesheet" href="../grid.css?v=20261205" type="text/css">
+    <link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css">
     <link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
     <header aria-label="Site">
       <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home">
-          <img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span>
-        </a>
-        <div><a href="../#latest">Latest data</a><a href="../#history">History</a></div>
+        <a class="us-brand" href="../" aria-label="USPowerData home"> <img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span> </a>
+        <div>
+          <a class="nav-grid" href="../#latest">Dashboard</a>
+          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+          <a class="nav-trends" href="../#history">Trends</a>
+        </div>
       </nav>
     </header>
     <main>
@@ -41,15 +44,21 @@
       <section>
         <h2>What the dashboard covers</h2>
         <p>Recent operating views use EIA-930 Lower 48 observations for demand, net generation and total net interchange. Recent fuel-mix observations are grouped into coal, gas, oil, solar, wind, hydroelectric, nuclear, biomass and other generation. Longer-range generation views use monthly EIA-923 US generation data, while longer-range demand and net-flow views use daily EIA-930 data.</p>
-        <p>The <a href="../#storage">battery storage card</a> shows the signed net battery flow reported for the same hour as the latest fuel mix. It measures the balance of charging and discharging across the reporting area in that hour.</p>
-        <p>The <a href="../#prices">residential electricity price</a> is EIA’s latest monthly U.S. average. The <a href="../#carbon-intensity">carbon intensity</a> is EIA’s annual average CO₂ per kilowatt-hour of U.S. electricity generation. Each applies to the United States as a whole and has its own reporting period.</p>
+        <details class="read-more">
+          <summary>What the battery, price and emissions figures cover</summary>
+          <p>The <a href="../#storage">battery storage card</a> shows the signed net battery flow reported for the same hour as the latest fuel mix. It measures the balance of charging and discharging across the reporting area in that hour.</p>
+          <p>The <a href="../#prices">residential electricity price</a> is EIA’s latest monthly U.S. average. The <a href="../#carbon-intensity">carbon intensity</a> is EIA’s annual average CO₂ per kilowatt-hour of U.S. electricity generation. Each applies to the United States as a whole and has its own reporting period.</p>
+        </details>
         <p>The result is a national or Lower 48 overview, depending on the source series. It is not a state, utility, balancing-authority, power-plant or household dashboard. See the <a href="../methodology/">data methodology</a> for the exact distinction between the series.</p>
       </section>
 
       <section>
         <h2>What “latest” means here</h2>
         <p>“Latest” means the newest usable observation returned by the relevant EIA feed, not live telemetry. National operating observations usually have a reporting delay, and checked direct-interchange reports for Canada and Mexico normally arrive later. Each displayed timestamp refers to the data itself, not merely to the time the webpage was generated.</p>
-        <p>USPowerData prefers complete, timestamp-aligned demand, generation and national-flow records when displaying an electricity balance. Missing observations are omitted rather than silently estimated as zero.</p>
+        <details class="read-more">
+          <summary>How we match observations for the grid balance</summary>
+          <p>USPowerData prefers complete, timestamp-aligned demand, generation and national-flow records when displaying an electricity balance. Missing observations are omitted rather than silently estimated as zero.</p>
+        </details>
       </section>
 
       <section>

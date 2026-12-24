@@ -11,12 +11,22 @@
     <meta property="og:title" content="Electricity generation by state in 2025">
     <meta property="og:description" content="See which sources generated electricity in each state and how their shares changed from 2024 to 2025.">
     <meta property="og:url" content="https://uspowerdata.com/electricity-generation-by-state/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261221-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="mix.css?v=20261223-1">
     <script defer src="mix.js?v=20261223-1"></script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site"><nav aria-label="Primary"><a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a><div><a href="../#latest">Dashboard</a><a href="#source">Sources</a></div></nav></header>
+    <header aria-label="Site">
+      <nav aria-label="Primary">
+        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
+        <div>
+          <a class="nav-grid" href="../#latest">Dashboard</a>
+          <a class="nav-mix" href="../electricity-generation-by-state/" aria-current="page">State mix</a>
+          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+          <a class="nav-book" href="#source">Sources</a>
+        </div>
+      </nav>
+    </header>
     <main>
       <div class="intro">
         <p class="eyebrow">Annual data · 2025 · U.S. EIA</p>
@@ -744,6 +754,7 @@
 <tr><th scope="row">Petroleum</th><td>294</td><td>0.1%</td><td>&lt;0.1%</td></tr>
 <tr><th scope="row">Pumped storage</th><td>−944</td><td>−0.4%</td><td>−0.4%</td></tr>
 </tbody></table>
+<p><a href="../pennsylvania-electricity/">Explore Pennsylvania electricity prices, bills and generation</a></p>
 </details>
 <details id="RI" data-total="9812">
 <summary><strong>Rhode Island</strong> <span>Natural gas</span> <b style="--share:88.3%">88.3%</b></summary>
@@ -989,9 +1000,14 @@
         <h2>What the figures include</h2>
         <p>These figures cover electricity generated within each state over a full year. See <a href="../electricity-prices-by-state/">residential prices</a> for what households paid or the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly readings.</p>
         <p>The U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> reports final 2024 and 2025 net generation across all sectors. USPowerData divides each source’s annual output by the same area’s <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">utility-scale total</a>. Electricity can cross state lines, so the mix at a customer’s outlet can differ.</p>
-        <p>Solar combines utility-scale <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_21.html">photovoltaics</a> and solar thermal. Small-scale solar estimates are separate in the CSV. This matters in DC, where EIA estimates 391 GWh of small-scale solar in 2025, more than the district’s entire 198 GWh of utility-scale generation.</p>
+        <p>Solar combines utility-scale <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_21.html">photovoltaics</a> and solar thermal. Small-scale solar estimates are separate in the CSV.</p>
         <p>Hydro means conventional hydropower. Pumped storage can consume more electricity than it returns. Negative values reflect net consumption. Petroleum combines liquids and petroleum coke. EIA marks <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_14.html">Rhode Island’s 2025 hydro</a> as NM (not meaningful), so that share is unavailable.</p>
-        <p>Source data come from EIA tables 3.7–3.22, primarily Form EIA-923. One thousand megawatt-hours equals 1 GWh. Totals and components are rounded separately, so shares may not add to 100%. The CSV keeps the non-hydro renewables subtotal for reference. Adding it to its components would count them twice.</p>
+        <p>Source data come from EIA tables 3.7–3.22, primarily Form EIA-923. One thousand megawatt-hours equals 1 GWh. Totals and components are rounded separately, so shares may not add to 100%.</p>
+        <details class="read-more">
+          <summary>Small solar systems and subtotals in the CSV</summary>
+          <p>In DC, EIA estimates 391 GWh of small-scale solar in 2025, more than the district’s entire 198 GWh of utility-scale generation.</p>
+          <p>The CSV keeps the non-hydro renewables subtotal for reference. Adding it to its components would count them twice.</p>
+        </details>
       </section>
     </main>
     <footer><div><p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p><nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav></div></footer>

@@ -92,12 +92,18 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
         assert.equal(await panel.locator('[data-zone-times]').count(), 0)
         assert.match(await panel.locator('.us-history-generation .operation-coverage').textContent(), /Jan 2026/)
       }
+      await page.locator('#fuel-groups summary').press('Enter')
+      await page.locator('#country-notes summary').press('Enter')
       await page.locator('#tab-day').click()
       await page.evaluate(() => {
+        document.querySelector('#country-notes p').remove()
         document.querySelector('#tab-panel-day .operation-coverage').remove()
         document.dispatchEvent(new Event('visibilitychange'))
       })
       await page.waitForSelector('#tab-panel-day .us-history-balance .operation-coverage')
+      assert.ok(await page.locator('#country-notes[open] p').isVisible())
+      assert.ok(await page.locator('#fuel-groups[open] p').isVisible())
+      assert.equal(await page.locator('#reporting-periods[open]').count(), 0)
       await page.mouse.move(0, 0)
       await graph.focus()
       assert.match(await summary.textContent(), /Oct 31, 2026 11:00 PM PDT/)

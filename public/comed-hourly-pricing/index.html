@@ -12,8 +12,8 @@
     <meta property="og:description" content="Compare hourly electricity prices and find a lower-cost time to charge your EV or run appliances in ComEd territory.">
     <meta property="og:url" content="https://uspowerdata.com/comed-hourly-pricing/">
     <link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="../grid.css?v=20261205">
-    <link rel="stylesheet" href="page.css">
+    <link rel="stylesheet" href="../grid.css?v=20261223-2">
+    <link rel="stylesheet" href="page.css?v=20261223-2">
     <link rel="stylesheet" href="comed.css">
     <script src="comed.js" defer></script>
   </head>
@@ -21,7 +21,12 @@
     <header aria-label="Site">
       <nav aria-label="Primary">
         <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div><a href="../">U.S. grid</a><a href="#pricing-planner" class="section">Price planner</a></div>
+        <div>
+          <a class="nav-grid" href="../">Dashboard</a>
+          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+          <a class="nav-planner" href="#pricing-planner">Price planner</a>
+        </div>
       </nav>
     </header>
     <main>
@@ -35,7 +40,7 @@
 
       <div id="pricing-planner" class="comed-tool" data-comed-tool>
         <noscript>
-          <p class="comed-status">Enable JavaScript to use the planner. You can still follow the links above to see official prices.</p>
+          <p class="comed-status">Enable JavaScript to use the planner. The links below still take you to ComEd’s official prices.</p>
         </noscript>
         <div class="comed-tool-grid">
           <section class="comed-input-panel" aria-labelledby="comed-input-heading">
@@ -52,7 +57,7 @@
               <label for="comed-prices-input">Hour ending and price</label>
               <textarea id="comed-prices-input" rows="6" spellcheck="false" autocomplete="off" aria-describedby="comed-input-help" placeholder="01:00, 2.6&#10;02:00, 1.8&#10;03:00, 2.1"></textarea>
               <p class="comed-help" id="comed-input-help">For manual entry, use one hour ending and its price in cents per kWh per line. An hour ending at 2 a.m. starts at 1 a.m.</p>
-              <details class="comed-input-formats">
+              <details class="comed-input-formats read-more">
                 <summary>Price column and input formats</summary>
                 <label for="comed-price-kind">Which prices to use if both columns are included</label>
                 <select id="comed-price-kind">
@@ -118,8 +123,12 @@
         </section>
         <section aria-labelledby="comed-carbon-heading">
           <h2 id="comed-carbon-heading">Grid emissions during your window</h2>
-          <p>Power prices and grid emissions can move independently. PJM publishes regional estimates of hourly emissions and marginal emissions, which estimate the emissions associated with the last megawatt of demand.</p>
-          <p>PJM timestamps are in Eastern time, one hour ahead of Central. Use the matching hour to compare price and emissions. <a href="https://www.pjm.com/markets-and-operations/m/emissions">PJM regional emissions and methodology</a></p>
+          <p>Power prices and grid emissions can move independently.</p>
+          <details class="read-more">
+            <summary>How to compare prices with PJM emissions</summary>
+            <p>PJM publishes regional estimates of hourly emissions and marginal emissions, which estimate the emissions associated with the last megawatt of demand.</p>
+            <p>PJM timestamps are in Eastern time, one hour ahead of Central. Use the matching hour to compare price and emissions. <a href="https://www.pjm.com/markets-and-operations/m/emissions">PJM regional emissions and methodology</a></p>
+          </details>
         </section>
       </div>
 
