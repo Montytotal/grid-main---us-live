@@ -47,7 +47,10 @@ body.us-grid .price-range dd {
   background: linear-gradient(to right, #16638799 var(--price), transparent var(--price));
 }
 #rates td:nth-child(3) { color: #b1c8d9; }
-#rates tbody tr:hover { background: #18436566; }
+#rates tbody tr:is(:hover, :focus-within, :active) td:nth-child(2) {
+  color: #fff;
+  background: linear-gradient(to right, #0b758c var(--price), transparent var(--price));
+}
 #no-results, .note { margin-top: 16px; }
 #reset { width: auto; cursor: pointer; color: var(--us-cyan); }
 @media (max-width: 610px) {
