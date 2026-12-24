@@ -1,0 +1,114 @@
+name: Review solar guide
+on:
+  push:
+    branches: ['codex/us-solar-electricity-2025']
+    paths:
+      - 'public/us-solar-electricity/**'
+      - '.github/workflows/review-solar-guide.yml'
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare Chrome
+        run: |
+          npm install --ignore-scripts --no-save --no-audit --no-fund --prefix "$RUNNER_TEMP/browser" playwright-core@1.56.1
+          echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+      - name: Check both tables, navigation and state comparison without external requests
+        run: |
+          node <<'JS'
+          const assert = require('node:assert/strict')
+          const { chromium } = require('playwright-core')
+          const { existsSync, readFileSync } = require('node:fs')
+          const { join } = require('node:path')
+          const { createServer } = require('node:http')
+          const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', csv: 'text/csv' }
+          const server = createServer((req, res) => {
+            const path = new URL(req.url, 'http://localhost').pathname
+            const file = join('public', path, path.endsWith('/') ? 'index.html' : '')
+            if (!existsSync(file)) return res.writeHead(404).end()
+            res.setHeader('Content-Type', types[file.split('.').pop()] || 'application/octet-stream')
+            res.end(readFileSync(file))
+          })
+          ;(async () => {
+            let browser
+            try {
+              await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+              const origin = 'http://127.0.0.1:' + server.address().port
+              browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' })
+              for (const scripts of [true, false]) {
+                const page = await browser.newPage({ javaScriptEnabled: scripts, hasTouch: true, reducedMotion: 'reduce' })
+                page.setDefaultTimeout(4500)
+                const errors = []
+                page.on('pageerror', error => errors.push(error.message))
+                await page.route('**/*', req => req.request().url().startsWith(origin + '/') ? req.continue() : req.abort())
+                await page.goto(origin + '/us-electricity-generation/')
+                await page.getByRole('link', { name: 'how U.S. solar generation changed in 2025' }).press('Enter')
+                assert.equal(new URL(page.url()).pathname, '/us-solar-electricity/')
+                assert.equal(await page.locator('table').count(), 2)
+                assert.equal(await page.locator('table').nth(0).locator('tbody tr').count(), 4)
+                assert.equal(await page.locator('table').nth(1).locator('tbody tr').count(), 5)
+                for (const width of [320, 360, 390, 520, 620, 768, 1024, 1366]) {
+                  await page.setViewportSize({ width, height: 860 })
+                  assert.ok(await page.evaluate(() =>
+                    document.documentElement.scrollWidth <= innerWidth &&
+                    [...document.querySelectorAll('table')].every(el => el.getBoundingClientRect().right <= innerWidth)
+                  ), 'Overflow at width ' + width)
+                  if (scripts && [320, 390, 1366].includes(width)) {
+                    await page.screenshot({path: 'preview/guide-' + width + '.png'})
+                    await page.locator('#states').evaluate(el => el.scrollIntoView({block: 'start'}))
+                    await page.screenshot({path: 'preview/states-' + width + '.png'})
+                    await page.evaluate(() => scrollTo(0,0))
+                  }
+                }
+                await page.setViewportSize({width: 320, height: 860})
+                const details = page.locator('details')
+                assert.equal(await details.getAttribute('open'), null)
+                await details.locator('summary').press('Enter')
+                assert.ok(await details.locator('p').isVisible())
+                await details.locator('summary').tap()
+                assert.equal(await details.getAttribute('open'), null)
+                const [file] = await Promise.all([page.waitForEvent('download'), page.locator('a[download]').click()])
+                assert.equal(file.suggestedFilename(), 'state-generation-2024-2025.csv')
+                assert.deepEqual(readFileSync(await file.path()),
+                  readFileSync('public/electricity-generation-by-state/state-generation-2024-2025.csv'))
+                await page.getByRole('link', { name: 'Compare Texas, California and Nevada in State mix' }).press('Enter')
+                await page.waitForURL(origin + '/electricity-generation-by-state/#state-comparison=US,TX,CA,NV')
+                if (scripts) {
+                  assert.equal(await page.locator('#compare-tab').getAttribute('aria-selected'), 'true')
+                  assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source','U.S.','TX','CA','NV'])
+                  assert.equal(await page.locator('#mix-bars .mix-bar:visible').count(), 4)
+                } else {
+                  for (const id of ['TX','CA','NV']) {
+                    await page.locator('#' + id + ' summary').press('Enter')
+                    assert.ok(await page.locator('#' + id + ' table').isVisible())
+                  }
+                }
+                assert.deepEqual(errors, [])
+                await page.close()
+              }
+              console.log('Solar guide, mobile layout, CSV and four-way comparison passed with and without scripts.')
+            } finally {
+              if (browser) await browser.close()
+              server.close()
+            }
+          })().catch(e => { console.error(e); process.exitCode = 1 })
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: solar-guide-preview
+          path: preview/*.png
+          retention-days: 7
+      - name: Check state tools, consent, balance and reporting times
+        run: |
+          python3 scripts/render-state-mix.py
+          php tests/latest-balance.php
+          php tests/reporting-times.php
+          node --test tests/dashboard-selection.test.cjs
+          node --test --test-concurrency=1 tests/state-electricity.test.cjs tests/state-comparison.test.cjs tests/state-generation.test.cjs tests/reporting-times.test.cjs tests/state-price-map.test.cjs
