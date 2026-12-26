@@ -127,6 +127,7 @@ test('the table survives disabled scripts, missing rows and invalid prices', asy
   ]) {
     const page = await open(t, html, active)
     assert.equal(await page.isVisible('#calculator'), false)
+    assert.equal(await page.isVisible('#running-cost'), false)
     assert.equal(await page.isVisible('#tools'), active)
     assert.equal(await page.locator('#rates tbody tr:visible').count(), count)
     assert.equal(await page.isVisible('a[download]'), true)
@@ -140,5 +141,52 @@ test('calculator links preselect a known area and safely ignore invalid areas', 
     assert.equal(await page.inputValue('#area'), area)
     assert.equal(await page.inputValue('#usage'), '1000')
     assert.equal(await page.locator('#price-map :checked').count(), area === 'US' ? 0 : 1)
+  }
+})
+
+test('appliance and home charging estimates use the same state and independent comparison', async t => {
+  const page = await open(t)
+  await page.goto('https://test.invalid/' + dir + '/?state=NY#running-cost')
+  const amounts = () => page.locator('#cost-rows dd').allTextContents()
+  assert.equal(await page.inputValue('#cost-area'), 'NY')
+  assert.equal(await page.inputValue('#cost-peer'), 'US')
+  assert.deepEqual(await amounts(), ['$24.08', '$288.97', '$15.72', '$188.67'])
+  await page.fill('#watts', '1000')
+  await page.fill('#hours', '0.5')
+  assert.deepEqual(await amounts(), ['$4.01', '$48.16', '$2.62', '$31.44'])
+  await page.selectOption('#device', 'ev')
+  await page.selectOption('#cost-peer', 'CA')
+  assert.deepEqual(await amounts(), ['$79.17', '$950.04', '$94.05', '$1,128.60'])
+  await page.selectOption('#cost-area', 'CA')
+  assert.equal(await page.inputValue('#area'), 'CA')
+  assert.equal(await page.inputValue('#price-map :checked'), 'CA')
+  assert.equal(await page.inputValue('#cost-peer'), '')
+  assert.deepEqual(await amounts(), ['$94.05', '$1,128.60'])
+  await page.locator('#price-map input[value="TX"]').check()
+  assert.equal(await page.inputValue('#cost-area'), 'TX')
+  await page.fill('#miles', '0')
+  assert.deepEqual(await amounts(), ['$0.00', '$0.00'])
+  await page.selectOption('#device', 'appliance')
+  assert.equal(await page.inputValue('#hours'), '0.5')
+})
+
+test('running costs reject impossible hours and missing inputs, and fit narrow screens', async t => {
+  const page = await open(t)
+  for (const [mode, field, invalid] of [
+    ['appliance', 'watts', '-1'], ['appliance', 'hours', '24.01'],
+    ['ev', 'miles', ''], ['ev', 'intensity', '0'], ['ev', 'intensity', '501']
+  ]) {
+    await page.selectOption('#device', mode)
+    await page.fill('#' + field, invalid)
+    assert.equal(await page.isVisible('#cost-results'), false)
+    assert.equal(await page.getAttribute('#' + field, 'aria-invalid'), 'true')
+    await page.fill('#' + field, '10')
+    assert.equal(await page.isVisible('#cost-results'), true)
+  }
+  await page.selectOption('#cost-area', 'DC')
+  await page.selectOption('#cost-peer', 'HI')
+  for (const width of [320, 390, 441, 850, 851, 1366]) {
+    await page.setViewportSize({ width, height: 900 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
 })

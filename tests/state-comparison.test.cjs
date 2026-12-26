@@ -53,6 +53,26 @@ test('compare state profiles, change the reference, restore a link and check eve
     })
     assert.deepEqual(layout, [], 'width ' + width + 'px: ' + layout)
   }
+  // Target the percentage label as well as the segment behind it.
+  const bars = page.locator('#mix-bars .mix-bar')
+  const gas = bars.first().locator('.gas')
+  const nuclear = bars.first().locator('.nuclear')
+  const otherGas = bars.nth(1).locator('.gas')
+  const appearance = segment => segment.evaluate(async node => {
+    await Promise.all(node.getAnimations().map(animation => animation.finished))
+    const style = getComputedStyle(node)
+    return [style.filter, style.opacity]
+  })
+  await gas.locator('b').hover()
+  assert.deepEqual(await appearance(gas), ['brightness(1.25)', '1'])
+  assert.deepEqual(await appearance(nuclear), ['none', '0.7'])
+  assert.deepEqual(await appearance(otherGas), ['none', '1'])
+  await nuclear.hover()
+  assert.deepEqual(await appearance(nuclear), ['brightness(1.25)', '1'])
+  await tab.hover()
+  assert.deepEqual(await appearance(nuclear), ['none', '1'])
+  assert.deepEqual(await appearance(gas), ['none', '1'])
+
   // A closed select changes its value on each arrow key. Explore two options,
   // commit only the second, then remove it without reaching for the pointer.
   const picker = page.locator('#add-state')
@@ -159,4 +179,23 @@ test('compare state profiles, change the reference, restore a link and check eve
   await remove('District of Columbia')
   assert.ok(await page.isEnabled('#add-state'))
   assert.deepEqual(errors, [])
+})
+
+test('tapping a fuel moves the highlight and tapping outside clears it', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } })
+  page.setDefaultTimeout(5000)
+  await page.route('https://**', route => route.abort())
+  for (const path of ['new-york-electricity', 'electricity-generation-by-state']) {
+    await page.goto('file://' + join(root, path, 'index.html') + '#state-comparison')
+    const bar = page.locator('.mix-bar').first()
+    await bar.locator('.gas').tap()
+    assert.equal(await bar.locator('.gas.is-tapped').count(), 1)
+    await bar.locator('.nuclear').tap()
+    assert.equal(await page.locator('.mix-bar .is-tapped').count(), 1)
+    assert.equal(await bar.locator('.nuclear.is-tapped').count(), 1)
+    await page.locator('h1').tap()
+    assert.equal(await page.locator('.mix-bar .is-tapped').count(), 0)
+  }
 })

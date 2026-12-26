@@ -17,8 +17,8 @@ body.us-grid .price-range dd {
   color: var(--us-cyan);
 }
 #tools:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-:is(#tools, #calculator) label { min-width: 0; color: #c4d6e4; }
-:is(#tools, .bill-controls) :is(input,select), #reset {
+:is(#tools, #calculator, .cost-grid) label { min-width: 0; color: #c4d6e4; }
+:is(#tools, .bill-controls, .cost-grid) :is(input,select), #reset {
   display: block;
   width: 100%;
   padding: 9px 10px;
@@ -31,7 +31,7 @@ body.us-grid .price-range dd {
   background: var(--background);
 }
 #tools input::placeholder { color: var(--us-muted); }
-:is(#tools, .bill-controls) :focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
+:is(#tools, .bill-controls, .cost-grid) :focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
 .price-meta { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
 #rates { width: 100%; font-variant-numeric: tabular-nums; }
 #rates :is(th,td) {
@@ -174,4 +174,47 @@ body.us-grid .price-range dd {
 @media (forced-colors: active) {
   #price-map span { border: 1px solid ButtonText; }
   #price-map input:checked + span { border: 3px double Highlight; }
+}
+
+.cost-grid, .cost-pair:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.cost-grid { margin-top: 16px; gap: 24px; }
+.cost-grid label { display: block; }
+.cost-grid .cost-pair { align-items: end; }
+.cost-grid .note { grid-column: 1 / -1; margin: 0; }
+#device { margin-bottom: 12px; }
+#cost-error { color: #ffbd99; }
+#cost-results {
+  margin-top: 16px;
+  padding: 14px;
+  border-left: 3px solid var(--us-cyan);
+  background: #0b273e;
+  font-variant-numeric: tabular-nums;
+}
+#cost-results #energy-use { margin: 0 0 8px; color: var(--us-cyan); }
+#cost-rows > div {
+  padding-top: 10px;
+  border-top: 1px solid var(--us-border-soft);
+}
+#cost-rows > div + div { margin-top: 12px; }
+#cost-rows strong { font-size: .92rem; font-weight: 400; }
+#cost-rows dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 6px 0 0;
+  text-align: left;
+}
+#cost-rows dl > div { flex: 1 0 auto; }
+#cost-rows dt { color: #b1c8d9; font-size: .82rem; }
+#cost-rows dd { margin: 0; font-size: 1.05rem; font-weight: 400; }
+@media (max-width: 850px) {
+  .cost-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+}
+@media (max-width: 440px) {
+  #cost-results { padding: 10px 6px; }
+  .cost-pair:not([hidden]) { grid-template-columns: minmax(0, 1fr); }
 }

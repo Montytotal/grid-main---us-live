@@ -18,6 +18,7 @@ const profiles = [
   { code: 'FL', peer: 'LA', name: 'Florida', anchor: 'solar',
     order: ['gas', 'nuclear', 'solar', 'coal', 'biomass', 'wind', 'others'] },
   { code: 'IL', peer: 'PA', name: 'Illinois', order: ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others'] },
+  { code: 'NY', peer: 'PA', name: 'New York', order: ['gas', 'nuclear', 'hydro', 'wind', 'solar', 'others'] },
   { code: 'PA', peer: 'IL', name: 'Pennsylvania', order: ['gas', 'nuclear', 'coal', 'wind', 'solar', 'others'] },
   { code: 'TX', peer: 'OK', name: 'Texas', anchor: 'mix', order: ['gas', 'wind', 'coal', 'solar', 'nuclear', 'others'] }
 ]
@@ -27,8 +28,9 @@ for (const profile of profiles) {
 }
 
 async function verifyProfile(t, { code, peer, name, order, anchor }) {
-  const route = '/' + name.toLowerCase() + '-electricity/'
-  const csv = name.toLowerCase() + '-electricity-2024-2025.csv'
+  const slug = name.toLowerCase().replaceAll(' ', '-') + '-electricity'
+  const route = '/' + slug + '/'
+  const csv = slug + '-2024-2025.csv'
   const file = readFileSync(join(root, route, csv), 'utf8')
   const [header, ...rows] = file.trim().split(/\r?\n/)
   const fields = header.split(',').slice(2)
