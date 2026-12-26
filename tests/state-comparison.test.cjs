@@ -7,8 +7,9 @@ const { chromium } = require('playwright-core')
 const root = join(__dirname, '..', 'public')
 const route = '/electricity-generation-by-state/'
 const url = 'https://state.test' + route
-const data = readFileSync(join(root, route, 'state-generation-2024-2025.csv'), 'utf8')
-  .trim().split(/\r?\n/).slice(1).map(row => row.split(',')).filter(row => row[2] === '2025')
+const annual = readFileSync(join(root, route, 'state-generation-2024-2025.csv'), 'utf8')
+  .trim().split(/\r?\n/).slice(1).map(row => row.split(','))
+const data = annual.filter(row => row[2] === '2025')
 
 test('compare state profiles, change the reference, restore a link and check every source', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
@@ -197,5 +198,37 @@ test('tapping a fuel moves the highlight and tapping outside clears it', async t
     assert.equal(await bar.locator('.nuclear.is-tapped').count(), 1)
     await page.locator('h1').tap()
     assert.equal(await page.locator('.mix-bar .is-tapped').count(), 0)
+  }
+})
+
+test('wind guide ranks states by output and links to the advertised comparisons', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true })
+  page.setDefaultTimeout(5000)
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== 'https://state.test') return handler.abort()
+    const path = u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname
+    return handler.fulfill({ path: join(root, path) })
+  })
+  const guide = 'https://state.test/us-wind-electricity/'
+  await page.goto(guide)
+  // Columns 3 and 14 are total utility-scale generation and wind in GWh.
+  const previous = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], Number(r[14])]))
+  const leaders = data.filter(r => r[0] !== 'US').sort((a, b) => b[14] - a[14]).slice(0, 5)
+  const expected = leaders.map(r => {
+    const wind = Number(r[14])
+    const change = wind - previous.get(r[0])
+    return [r[1], wind.toLocaleString('en-US'), change.toLocaleString('en-US', { signDisplay: 'always' }).replace('-', '−'),
+      (100 * wind / Number(r[3])).toFixed(1) + '%']
+  })
+  assert.deepEqual(await page.locator('tbody tr').evaluateAll(rows => rows.map(row =>
+    Array.from(row.cells, cell => cell.textContent))), expected)
+  for (const [i, codes] of [['TX', 'WY'], ['IA', 'SD', 'TX']].entries()) {
+    await page.goto(guide)
+    await page.locator('a[href*="#state-comparison="]').nth(i).tap()
+    await page.waitForSelector('#share-table thead th')
+    assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...codes])
   }
 })
