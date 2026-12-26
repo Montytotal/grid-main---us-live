@@ -1,0 +1,33 @@
+name: Verify EV ratings against FuelEconomy.gov
+
+# Only check PRs touching the catalog or importer. Never run on a Pages refresh.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'public/ev/vehicles.json'
+      - 'scripts/build-ev-catalog.py'
+      - '.github/workflows/verify-ev-catalog.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare the complete EPA vehicle file without updating the site
+        run: |
+          zip="$RUNNER_TEMP/vehicles.csv.zip"
+          csv="$RUNNER_TEMP/vehicles.csv"
+          if ! curl --fail --silent --show-error --location --proto '=https' --max-time 90 \
+            https://www.fueleconomy.gov/feg/epadata/vehicles.csv.zip -o "$zip"; then
+            echo '::error::FuelEconomy.gov download unavailable. Leave the catalog unpublished and rerun this job when service resumes.'
+            exit 1
+          fi
+          unzip -p "$zip" vehicles.csv > "$csv"
+          python3 scripts/build-ev-catalog.py --check "$csv"
