@@ -204,7 +204,7 @@ body.us-grid.us-dashboard #prices {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: none;
   gap: 13px;
-  scroll-margin-top: 16px;
+  scroll-margin-top: calc(var(--masthead-height, 0px) + 16px);
 }
 
 body.us-grid.us-dashboard :is(#latest, #history, #prices) {

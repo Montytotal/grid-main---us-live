@@ -62,7 +62,7 @@ test('State mix is usable from both dashboard routes, with and without scripts',
     for (const width of widths) {
       await page.setViewportSize({ width, height: 820 })
       assert.ok(await link.isVisible())
-      const ok = await page.locator('header nav a').evaluateAll(nodes => nodes.every(n => {
+      const ok = await page.locator('header .us-brand, .site-pages a').evaluateAll(nodes => nodes.every(n => {
         const rect = n.getBoundingClientRect()
         return rect.left >= 0 && rect.right <= innerWidth && rect.height >= 32 && rect.top >= 0 && rect.bottom < 240
       }))

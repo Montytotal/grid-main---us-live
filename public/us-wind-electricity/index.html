@@ -7,21 +7,29 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-wind-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="U.S. Wind Electricity Generation in 2025"><meta property="og:description" content="See which states produced the most wind power in 2025, where wind supplied over half of generation and why its U.S. share fell as output grew."><meta property="og:url" content="https://uspowerdata.com/us-wind-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-book" href="#sources">Sources</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#national">U.S. wind generation</a>
+          <a href="#states">Wind by state</a>
+          <a href="#sources">Sources and data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>U.S. wind electricity in 2025</h1>
@@ -29,14 +37,14 @@
       </div>
 
       <section aria-labelledby="national">
-        <h2 id="national">Why did wind’s share fall as output rose?</h2>
+        <h2 id="national" data-jump="U.S. wind generation">Why did wind’s share fall as output rose?</h2>
         <p>U.S. wind farms generated 461,577 gigawatt-hours (GWh) in 2025, up from 451,904 GWh in 2024. Wind output grew by <strong>2.1%</strong>, while total utility-scale generation grew faster at <strong>2.7%</strong>. That brought wind’s share down from 10.5% to 10.4%.</p>
         <p>Two states accounted for 99% of the net increase. Texas generated an extra 5,858 GWh from wind and Wyoming added 3,723 GWh. Together that was 9,581 GWh of the 9,673 GWh national gain. Across the rest of the country, increases and decreases nearly cancelled out.</p>
         <p><a href="../electricity-generation-by-state/#state-comparison=US,TX,WY">Compare the U.S., Texas and Wyoming fuel mixes</a></p>
       </section>
 
       <section aria-labelledby="states">
-        <h2 id="states">Which states generated the most wind power?</h2>
+        <h2 id="states" data-jump="Wind by state">Which states generated the most wind power?</h2>
         <p>Texas generated nearly three times as much wind electricity as Iowa. But Texas also generated about eight times as much electricity overall. That explains why wind made up a much larger share of Iowa’s mix.</p>
         <p class="note">The five leading states are ranked by 2025 utility-scale wind generation. Change is the difference from 2024 in GWh. Each percentage shows wind’s share of that state’s 2025 utility-scale net generation. Electricity crosses state lines, so households can use a different mix.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="states">
@@ -59,7 +67,7 @@
         </details>
       </section>
 
-      <section id="sources" aria-labelledby="sources-heading">
+      <section id="sources" data-jump="Sources and data" aria-labelledby="sources-heading">
         <h2 id="sources-heading">Sources and data</h2>
         <p>USPowerData calculated the rankings and changes from the U.S. Energy Information Administration’s 2025 <cite>Electric Power Annual</cite>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_18.html">Table 3.18 (wind)</a> and <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">Table 3.7 (all sources)</a>. Both tables cover all sectors. One thousand megawatt-hours equals one GWh.</p>
         <p><a class="download" href="../electricity-generation-by-state/state-generation-2024-2025.csv" download>Download 2024–2025 generation for the U.S., all 50 states and DC (CSV)</a></p>

@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/iowa-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Iowa Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="See how Iowa’s 2025 electricity price affected a 900 kWh bill, why wind’s share fell and how Iowa’s power mix compares with South Dakota."><meta property="og:url" content="https://uspowerdata.com/iowa-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <script defer src="../state-mix-bars.js?v=20261226"></script>
     <script type="application/ld+json">
@@ -27,17 +27,26 @@
     </script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#change">Why wind’s share fell</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>Iowa electricity in 2025</h1>
@@ -51,7 +60,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">How much did 900 kWh cost in Iowa?</h2>
+        <h2 id="bills" data-jump="Prices and bills">How much did 900 kWh cost in Iowa?</h2>
         <p>At Iowa’s 2025 average residential price, 900 kWh cost <strong>$122.58</strong>. That’s $32.49 less than the same amount at the U.S. average of 17.23¢ per kWh.</p>
         <p>At the 2024 Iowa price, those same 900 kWh cost $120.60. The price increase alone added $1.98. The average monthly bill rose by more, from about $112 to $117, as purchases per account also increased from 832 to 861 kWh.</p>
         <p>Try your own usage in the <a href="../electricity-prices-by-state/?state=IA#calculator">state bill calculator</a>. Your rate plan and fixed charges can change the total.</p>
@@ -70,7 +79,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">How does Iowa generate its electricity?</h2>
+        <h2 id="mix" data-jump="Generation mix">How does Iowa generate its electricity?</h2>
         <p>Iowa’s utility-scale plants generated <strong>74,505 gigawatt-hours (GWh)</strong> in 2025. Wind contributed 43,573 GWh, more than coal and natural gas combined.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>IA</div><div class="mix-bar"><span class="wind" style="flex: 43573"></span><span class="coal" style="flex: 19102"></span><span class="gas" style="flex: 9124"></span><span class="solar" style="flex: 1286"></span><span class="hydro" style="flex: 1150"></span><span class="nuclear" style="flex: 0"></span><span class="others" style="flex: 270"></span></div>
@@ -93,13 +102,13 @@
       </section>
 
       <section aria-labelledby="change">
-        <h2 id="change">Why did wind’s share fall from 62.8% to 58.5%?</h2>
+        <h2 id="change" data-jump="Why wind’s share fell">Why did wind’s share fall from 62.8% to 58.5%?</h2>
         <p>Wind farms generated 704 GWh less electricity in 2025. Even if total generation had stayed at its 2024 level, that drop would have brought wind’s share down to 61.8%.</p>
         <p>Instead, total generation grew by 4,041 GWh. Coal alone added 4,638 GWh, more than the overall increase. The remaining sources, including wind, produced 597 GWh less between them. The larger total pushed wind’s share down further.</p>
         <p>Nationally, wind’s share also fell, even though wind farms generated more electricity. See <a href="../us-wind-electricity/#national">why U.S. wind output and share moved in opposite directions</a>.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="iowa-electricity-2024-2025.csv" download>Download Iowa and U.S. data for 2024–2025 (CSV)</a></p>
         <p>The U.S. Energy Information Administration published these figures in its <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> on October 21, 2026. The figures are annual summaries. See the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly grid readings.</p>

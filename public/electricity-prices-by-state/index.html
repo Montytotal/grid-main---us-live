@@ -7,22 +7,32 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/electricity-prices-by-state/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Electricity Prices by State in 2025"><meta property="og:description" content="Map 2025 residential electricity prices across all 50 states and DC, estimate a monthly bill and compare the same usage at 2024 prices. Download all rates."><meta property="og:url" content="https://uspowerdata.com/electricity-prices-by-state/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="prices.css?v=20261226-2">
     <script src="prices.js?v=20261226-2" defer></script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../#prices">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/" aria-current="page">State prices</a>
-          <a class="nav-book" href="#source">Sources</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#calculator">Map and bill calculator</a>
+          <a href="#running-cost">Appliance and EV costs</a>
+          <a href="#comparison">State rates</a>
+          <a href="#price-changes">Price changes</a>
+          <a href="#source">Sources and data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/" aria-current="page">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="price-intro">
         <h1>Electricity prices by state in 2025</h1>
@@ -34,7 +44,7 @@
         </dl>
       </div>
 
-      <section id="calculator" aria-labelledby="bill-heading" hidden>
+      <section id="calculator" data-jump="Map and bill calculator" aria-labelledby="bill-heading" hidden>
         <h2 id="bill-heading">Electricity price map and bill calculator</h2>
         <p>Pick a state on the map or from the list. Enter a month’s usage to see what it would cost at each year’s average rate. <a href="#running-cost">Estimate appliance or EV costs</a> · <a href="#comparison">Skip to the full table</a></p>
         <div class="bill-layout">
@@ -69,7 +79,7 @@
         <p class="note">Each tile represents one state or DC. We multiply your usage by the annual average price in cents per kWh and divide by 100 for dollars. Your utility’s fixed charges, rate tiers and time-of-use pricing can change your actual bill. Your entry stays in this browser.</p>
       </section>
 
-      <section id="running-cost" aria-labelledby="running-heading" hidden>
+      <section id="running-cost" data-jump="Appliance and EV costs" aria-labelledby="running-heading" hidden>
         <h2 id="running-heading">Appliance and EV charging costs</h2>
         <p>Compare the same usage at 2025 average residential rates. Replace the example values with your own.</p>
         <div class="cost-grid">
@@ -120,7 +130,7 @@
         <p class="note">Estimates use <a href="#source">EIA residential rates</a>. Actual costs depend on your utility’s pricing and when you use electricity. Your bill may already include this usage.</p>
       </section>
 
-      <section id="comparison" aria-labelledby="compare-heading">
+      <section id="comparison" data-jump="State rates" aria-labelledby="compare-heading">
         <h2 id="compare-heading">Residential rates in cents per kWh</h2>
         <div id="tools" hidden>
           <label>Find a state or DC
@@ -201,12 +211,12 @@
       </section>
 
       <section>
-        <h2>Where did electricity prices change the most?</h2>
+        <h2 id="price-changes" data-jump="Price changes">Where did electricity prices change the most?</h2>
         <p>New Jersey had the largest percentage increase among the 50 states, rising 16.2% from 19.34¢ to 22.48¢ per kWh. DC saw a steeper increase of 23.8%. Nevada had the biggest drop at 11.6%. California, Hawaii and North Carolina were the other three states where prices fell.</p>
         <p>Hawaii and California still had the two highest prices. At the same 1,000 kWh of use, Hawaii’s 2025 average works out to $404.00, compared with $118.20 in North Dakota. That $285.80 difference isolates the effect of price. Actual household bills depend on usage and the utility’s rate plan.</p>
       </section>
 
-      <section id="source">
+      <section id="source" data-jump="Sources and data">
         <h2>How to read the data</h2>
         <p>These are final annual residential averages from the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/html/epa_02_10.html">2025 Electric Power Annual, Table 2.10</a> (Form EIA-861). Average price is residential revenue divided by electricity sold.</p>
         <p>For a more recent monthly figure, see the <a href="../#prices">national price dashboard</a>.</p>

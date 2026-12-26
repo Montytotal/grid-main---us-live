@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/oregon-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Oregon Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="Oregon hydropower widened its lead over natural gas in 2025. See how electricity prices, home usage and monthly bills compare with Washington and the U.S."><meta property="og:url" content="https://uspowerdata.com/oregon-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <script defer src="../state-mix-bars.js?v=20261226"></script>
     <script type="application/ld+json">
@@ -27,17 +27,26 @@
     </script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#change">Year-over-year changes</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>Oregon electricity in 2025</h1>
@@ -50,7 +59,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">Why did Oregon’s average bill rise less than its price per kWh?</h2>
+        <h2 id="bills" data-jump="Prices and bills">Why did Oregon’s average bill rise less than its price per kWh?</h2>
         <p>The residential rate rose 5.2%, from 14.70¢ to 15.46¢ per kWh. For a household using 800 kWh each month, that change alone would take the bill from $117.60 to <strong>$123.68</strong>, a $6.08 increase.</p>
         <p>Oregon customers bought 16 fewer kWh per month on average. At the 2025 price, that reduction was worth about $2.47 a month. The estimated statewide monthly bill went from $130 to $134. In neighboring Washington, customers bought 79 kWh more per month on average but paid about $10 less because of the lower rate.</p>
         <p>Enter your monthly usage in the <a href="../electricity-prices-by-state/?state=OR#calculator">state bill calculator</a>. Your utility’s fixed charges and rate plan can change the total.</p>
@@ -69,7 +78,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">How does Oregon generate its electricity?</h2>
+        <h2 id="mix" data-jump="Generation mix">How does Oregon generate its electricity?</h2>
         <p>Oregon produced <strong>64,283 GWh</strong> at utility-scale facilities, down just 0.6% from 2024. Under that small change, the gap between conventional hydro and natural gas grew from 2,007 to 5,802 GWh. Hydro gained 1,773 GWh while gas lost 2,022 GWh.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>OR</div><div class="mix-bar"><span class="hydro" style="flex: 28706"></span><span class="gas" style="flex: 22904"></span><span class="wind" style="flex: 8965"></span><span class="solar" style="flex: 2682"></span><span class="biomass" style="flex: 942"></span><span class="others" style="flex: 84"></span></div>
@@ -91,12 +100,12 @@
       </section>
 
       <section aria-labelledby="change">
-        <h2 id="change">Did solar growth make up for the drop in wind?</h2>
+        <h2 id="change" data-jump="Year-over-year changes">Did solar growth make up for the drop in wind?</h2>
         <p>Yes. Oregon’s wind farms generated 554 GWh less in 2025, while utility-scale solar panels produced 681 GWh more. Together the two sources added <strong>127 GWh</strong>. They supplied 18.1% of the state’s utility-scale electricity.</p>
         <p>Oregon also generated an estimated 733 GWh from smaller solar systems, up from 618 GWh. Adding them brings total solar PV output to 3,415 GWh. The <a href="../us-solar-electricity/">U.S. solar guide</a> explains why that broader measure differs from the solar row above.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="oregon-electricity-2024-2025.csv" download>Download Oregon and U.S. data for 2024–2025 (CSV)</a></p>
         <p>The U.S. Energy Information Administration published these figures in its <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> on October 21, 2026. The figures are annual summaries. See the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly grid readings.</p>
