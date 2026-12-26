@@ -494,7 +494,10 @@ body.us-grid.us-dashboard #history .us-history-plots h3:has(+ .chart-expand) {
 }
 
 .us-dashboard .us-history-plots > div > :is(.graph, p) { grid-column: 1 / -1; }
-.us-dashboard .us-history-plots > div > .graph { margin-top: 12px; }
+.us-dashboard .us-history-plots > div > .graph {
+  --axis-height: 32px;
+  margin-top: 12px;
+}
 
 .us-dashboard :is(.chart-expand, .chart-view button) {
   display: inline-flex;
@@ -520,7 +523,7 @@ body.us-grid.us-dashboard #history .us-history-plots h3:has(+ .chart-expand) {
 body.us-grid.us-dashboard .graph svg + div {
   width: min(100%, 240px);
   max-width: 100%;
-  padding: 12px;
+  padding: 10px 12px;
   border-color: var(--key-line);
   background: #0a192a;
   box-shadow: 0 6px 20px #0005;
@@ -542,8 +545,8 @@ body.us-grid.us-dashboard .graph svg + div {
 body.us-grid.us-dashboard .graph .sources { margin: 0; }
 body.us-grid.us-dashboard .graph .sources td {
   font-size: 14px;
-  line-height: 1.25;
-  padding-block: 4px;
+  line-height: 1.15;
+  padding-block: 2px;
 }
 
 .us-dashboard .graph .sources td:last-child { font-weight: 600; }
@@ -595,6 +598,11 @@ body.us-grid.us-dashboard #chart-view-title { margin: 0; }
   overflow: visible;
 }
 
+@media (max-width: 759px) {
+  .us-dashboard .chart-view[open] { gap: 12px; padding: 12px; }
+  .us-dashboard .chart-view .graph svg + div:not([data-side]) { margin-bottom: 0; }
+}
+
 @media (min-width: 760px) {
   .us-dashboard .chart-view .graph {
     --graph-height: clamp(240px, 62vh, 760px);
@@ -602,7 +610,7 @@ body.us-grid.us-dashboard #chart-view-title { margin: 0; }
     grid-template-columns: var(--axis-width) minmax(0, 1fr) 250px;
   }
   .us-dashboard .chart-view .graph svg + div:not([data-side]) {
-    grid-area: 1 / 3;
+    grid-area: 1 / 3 / 3 / 4;
     justify-self: end;
     margin: 0;
   }
