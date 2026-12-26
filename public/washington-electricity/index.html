@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/washington-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Washington Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="Washington produced over a quarter of U.S. hydropower in 2025. Compare its 13.17¢ electricity price, monthly bills and changing power mix with Oregon and the U.S."><meta property="og:url" content="https://uspowerdata.com/washington-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <script defer src="../state-mix-bars.js?v=20261226"></script>
     <script type="application/ld+json">
@@ -27,17 +27,26 @@
     </script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#change">Year-over-year changes</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>Washington electricity in 2025</h1>
@@ -50,7 +59,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">How much did 1,000 kWh cost in Washington?</h2>
+        <h2 id="bills" data-jump="Prices and bills">How much did 1,000 kWh cost in Washington?</h2>
         <p>At Washington’s 2025 residential price, 1,000 kWh cost <strong>$131.70</strong>. That was $12.70 more than in 2024 and $40.60 less than the same amount at the 2025 U.S. price.</p>
         <p>Residential customers bought almost exactly as much electricity statewide as in 2024. The number of accounts grew by 38,747, so average monthly purchases fell from 955 to 945 kWh. That small reduction offset only part of the price increase. The estimated monthly bill rose from $114 to $124.</p>
         <p>Enter your monthly usage in the <a href="../electricity-prices-by-state/?state=WA#calculator">state bill calculator</a>. Your utility’s fixed charges and rate plan can change the total.</p>
@@ -69,7 +78,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">How does Washington generate its electricity?</h2>
+        <h2 id="mix" data-jump="Generation mix">How does Washington generate its electricity?</h2>
         <p>Washington’s dams generated <strong>64,662 gigawatt-hours</strong> of conventional hydropower. That was 63.6% of the state’s utility-scale net generation and 26.8% of the U.S. hydro total. The two percentages answer different questions. One describes Washington’s power mix, the other its contribution to national hydro output.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>WA</div><div class="mix-bar"><span class="hydro" style="flex: 64662"></span><span class="gas" style="flex: 15978"></span><span class="wind" style="flex: 8081"></span><span class="nuclear" style="flex: 7748"></span><span class="coal" style="flex: 3160"></span><span class="biomass" style="flex: 1068"></span><span class="solar" style="flex: 629"></span><span class="others" style="flex: 344"></span></div>
@@ -93,12 +102,12 @@
       </section>
 
       <section aria-labelledby="change">
-        <h2 id="change">Why did total generation fall as hydro grew?</h2>
+        <h2 id="change" data-jump="Year-over-year changes">Why did total generation fall as hydro grew?</h2>
         <p>Hydro plants generated 3,926 GWh more than in 2024. Gas plants produced 2,119 GWh less and nuclear output fell by 2,219 GWh. Those two declines alone exceeded the hydro increase by <strong>412 GWh</strong>.</p>
         <p>Wind output also fell, but by less than nuclear. Wind moved into third place with 8,081 GWh, ahead of nuclear at 7,748 GWh. Across all sources, Washington’s utility-scale output fell by 728 GWh.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="washington-electricity-2024-2025.csv" download>Download Washington and U.S. data for 2024–2025 (CSV)</a></p>
         <p>The U.S. Energy Information Administration published these figures in its <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> on October 21, 2026. The figures are annual summaries. See the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly grid readings.</p>

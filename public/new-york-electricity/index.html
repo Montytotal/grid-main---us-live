@@ -7,22 +7,31 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/new-york-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="New York Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="Why were New York electricity prices 53% above the U.S. average in 2025 while monthly bills were just $4 higher? Compare rates, usage and changes in hydro and nuclear output."><meta property="og:url" content="https://uspowerdata.com/new-york-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#change">Year-over-year changes</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>New York electricity in 2025</h1>
@@ -35,7 +44,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">What would 600 kWh cost in New York?</h2>
+        <h2 id="bills" data-jump="Prices and bills">What would 600 kWh cost in New York?</h2>
         <p>At the 2025 state average, 600 kWh cost <strong>$158.34</strong>. The same amount cost $146.58 at New York’s 2024 rate and $103.38 at the 2025 U.S. rate. Your utility and rate plan can change the total. Try your monthly usage in the <a href="../electricity-prices-by-state/?state=NY#calculator">state bill calculator</a>.</p>
         <p>The state’s residential price rose 8.0% in a year. Monthly purchases per customer also rose, from 571 to 586 kWh. Together those changes took the estimated monthly bill from $140 to $155.</p>
         <details class="read-more annual-figures">
@@ -53,7 +62,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">How does New York generate its electricity?</h2>
+        <h2 id="mix" data-jump="Generation mix">How does New York generate its electricity?</h2>
         <p>New York’s utility-scale plants generated <strong>130.9 terawatt-hours</strong> in 2025. Natural gas supplied nearly half. Nuclear passed conventional hydropower as the second-largest source.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>NY</div><div class="mix-bar"><span class="gas" style="flex: 63113"></span><span class="nuclear" style="flex: 28408"></span><span class="hydro" style="flex: 24935"></span><span class="wind" style="flex: 7068"></span><span class="solar" style="flex: 4277"></span><span class="others" style="flex: 3135"></span></div>
@@ -75,12 +84,12 @@
       </section>
 
       <section aria-labelledby="change">
-        <h2 id="change">How did nuclear overtake hydropower?</h2>
+        <h2 id="change" data-jump="Year-over-year changes">How did nuclear overtake hydropower?</h2>
         <p>In 2024, hydro led nuclear by 872 GWh. A year later nuclear led by <strong>3,473 GWh</strong>. Most of that swing came from a 3,010 GWh fall in hydro generation. Nuclear plants produced 1,335 GWh more.</p>
         <p>Wind and utility-scale solar PV together added 2,187 GWh. Small solar systems, including rooftop panels, produced an estimated 5,139 GWh in 2025, more than the 4,277 GWh from utility-scale solar PV. The chart excludes small systems. The <a href="../us-solar-electricity/">solar guide</a> explains how counting them affects comparisons.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="new-york-electricity-2024-2025.csv" download>Download New York and U.S. data for 2024–2025 (CSV)</a></p>
         <p>The U.S. Energy Information Administration published these figures in its <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> on October 21, 2026. The figures are annual summaries. See the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly grid readings.</p>
