@@ -207,6 +207,7 @@ test('EV prices follow a linked state, vehicle, driving preset and home/public s
   await page.selectOption('#ev-year', '2023')
   await page.selectOption('#ev-version', 'Model 3 Performance AWD')
   assert.equal(await page.inputValue('#ev-efficiency'), '30')
+  assert.match(await page.textContent('#ev-rating'), /^2023 Tesla Model 3 Performance AWD /)
   assert.deepEqual(await consumption(), ['300 kWh', '3,600 kWh'])
   assert.deepEqual(await costs(), ['$79.17', '$950.04'])
   assert.match(await page.textContent('#ev-comparison'), /\$51\.69\/month/)
@@ -280,4 +281,26 @@ test('EV comparison isolates home costs and respects public-only charging', asyn
   assert.equal(await page.inputValue('#ev-peer'), 'US')
   assert.ok(await page.isEnabled('#ev-peer'))
   assert.match(await description(), /\$620\.28 more per year/)
+})
+
+test('long EV versions remain readable and clear on return to manual entry', async t => {
+  const page = await open(t)
+  const data = JSON.parse(readFileSync(join(site, 'ev/vehicles.json'), 'utf8'))
+  const [make, model, year, version, rate] = data.reduce((a, b) => a[3].length > b[3].length ? a : b)
+  await page.click('#ev-tab')
+  await page.fill('#ev-efficiency', '26.4')
+  for (const [key, value] of Object.entries({ make, model, year, version })) {
+    await page.selectOption('#ev-' + key, String(value))
+  }
+  assert.equal(await page.inputValue('#ev-efficiency'), String(rate))
+  const note = page.locator('#ev-rating')
+  assert.ok((await note.innerText()).includes([year, make, version].join(' ')))
+  for (const width of [320, 791, 1366]) {
+    await page.setViewportSize({ width, height: 900 })
+    assert.ok(await note.evaluate(el => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight + 1))
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await page.selectOption('#ev-make', '')
+  assert.ok(!(await note.innerText()).includes(version))
+  assert.equal(await page.inputValue('#ev-efficiency'), '26.4')
 })

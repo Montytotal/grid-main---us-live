@@ -94,7 +94,7 @@
           </div>
           <div class="ev-pair">
             <label>Model year<select id="ev-year" disabled><option value="">Choose year</option></select></label>
-            <label>Version<select id="ev-version" disabled><option value="">Choose version</option></select></label>
+            <label>Version<select id="ev-version" aria-describedby="ev-rating" disabled><option value="">Choose version</option></select></label>
           </div>
           <label>Electricity use (kWh/100 mi)
             <input id="ev-efficiency" value="30" type="number" step="any" min="0.01" max="500" inputmode="decimal" aria-describedby="ev-rating">
@@ -180,7 +180,9 @@
       efficiency.readOnly = Boolean(make.value)
       if (selected) {
         efficiency.value = selected[4]
-        field('rating').textContent = 'EPA combined kWh per 100 miles, rounded to one decimal. Choose manual entry to use your own reading.'
+        // The native select can clip the trim or tire size on small screens.
+        field('rating').textContent = year.value + ' ' + make.value + ' ' + version.value +
+          ' · EPA combined use, rounded to one decimal. Choose manual entry to use your own reading.'
       } else if (make.value) {
         efficiency.value = ''
         field('rating').textContent = 'Choose a model, year and version to get the EPA rating.'
