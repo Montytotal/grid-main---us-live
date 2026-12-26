@@ -663,7 +663,7 @@ dialog h2 {
   font-size: 1.5rem;
 }
 
-dialog div {
+dialog > div {
   grid-area: 2 / 1 / 3 / 3;
   max-height: calc(100vh - 8.5rem);
   max-height: calc(100dvh - 8.5rem);
@@ -687,13 +687,13 @@ dialog button::-moz-focus-inner {
   border: 0;
 }
 
-dialog svg {
+dialog button svg {
   display: block;
   width: 1.5rem;
   height: 1.5rem;
 }
 
-dialog path {
+dialog button path {
   stroke: var(--content-text);
   stroke-width: 4;
 }
@@ -1565,7 +1565,6 @@ body.us-grid .pie-chart-container {
 body.us-grid .pie-chart {
   max-width: 300px;
   position: relative;
-  filter: drop-shadow(0 0 15px rgba(35, 171, 255, 0.08));
 }
 
 body.us-grid .pie-chart > div {
@@ -1599,7 +1598,7 @@ body.us-grid .pie-chart:has(> svg > path:hover) > svg > path:not(:hover) {
 }
 
 body.us-grid .pie-chart > svg > path:hover {
-  filter: brightness(1.22) drop-shadow(0 0 4px currentcolor);
+  filter: brightness(1.25);
 }
 
 body.us-grid .sources {
@@ -1938,18 +1937,6 @@ body.us-grid.privacy-page .data-summary-table tbody tr:last-child > * {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.025),
       0 8px 20px rgba(0, 0, 0, 0.24);
-  }
-
-  body.us-grid .pie-chart {
-    filter: none;
-  }
-
-  body.us-grid .pie-chart > svg > path {
-    transition-property: opacity;
-  }
-
-  body.us-grid .pie-chart > svg > path:hover {
-    filter: none;
   }
 }
 

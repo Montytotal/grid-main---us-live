@@ -120,6 +120,23 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       assert.match(await key.textContent(), /Oct 31, 2026 5:00 PM PDT – Oct 31, 2026 10:00 PM PDT/)
       assert.ok(await key.evaluate(n => n.scrollWidth <= n.clientWidth + 1
         && n.getBoundingClientRect().right <= innerWidth), 'Week chart key exceeds phone width')
+      const expand = page.getByRole('button', { name: 'Expand Generation by fuel' })
+      const plot = week.locator('svg').first()
+      const inlinePlot = await plot.boundingBox()
+      await expand.press('Enter')
+      const view = page.getByRole('dialog', { name: /Generation by fuel/ })
+      const expanded = view.getByRole('group', { name: /Generation by fuel/ })
+      await expanded.press('Home')
+      const expandedPlot = await expanded.locator('svg').boundingBox()
+      const readout = await expanded.locator('svg + div').boundingBox()
+      assert.ok(expandedPlot.height > inlinePlot.height && expandedPlot.width > inlinePlot.width)
+      assert.ok(readout.y >= expandedPlot.y + expandedPlot.height, 'Readings cover the phone plot')
+      assert.match(await view.locator('small').textContent(), /Past week.*Pacific time/)
+      assert.equal(await expanded.locator('rect[data-active]').getAttribute('data-time'),
+        await week.locator('rect[data-time]').first().getAttribute('data-time'))
+      await expanded.press('Escape')
+      await view.waitFor({ state: 'detached' })
+      assert.ok(await expand.evaluate(el => el === document.activeElement))
       assert.equal(await page.locator('[data-observation]').count(), 2)
       assert.equal(await page.locator('[data-stale-at]:visible').count(), 1)
     }

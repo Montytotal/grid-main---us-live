@@ -28,7 +28,7 @@ const LABELS = {
   pumped      : 'Pumped storage',
 }
 
-const KEY_MARGIN = 8
+const KEY_MARGIN = 16
 const REFRESH_INTERVAL = 30 * 60 * 1000
 const REFRESH_OFFSET = (document.body.classList.contains('us-grid') ? 20 : 2) * 60 * 1000
 
@@ -53,6 +53,7 @@ const inspectedSamples = new WeakMap()
 
 document.addEventListener('visibilitychange', update)
 document.body.addEventListener('click', handleClick)
+window.addEventListener('resize', positionGraphKey)
 
 let tabList = document.querySelector('[role="tablist"]')
 
@@ -114,21 +115,82 @@ function addGraphListeners() {
     pieChart.addEventListener('click', handlePieEnter)
   })
 
-  document.querySelectorAll('.graph svg').forEach(graph => {
-    graph.addEventListener('pointerover', handleGraphPointer)
-    graph.addEventListener('pointerleave', handleGraphLeave)
-    graph.addEventListener('click', handleGraphPointer)
-  })
-
-  document.querySelectorAll('[data-chart-label]').forEach(graph => {
-    graph.addEventListener('focus', handleGraphFocus)
-    graph.addEventListener('blur', handleGraphLeave)
-    graph.addEventListener('keydown', handleGraphKeys)
-  })
+  document.querySelectorAll('.graph').forEach(bindGraph)
 }
+
+function bindGraph(graph) {
+  const plot = graph.querySelector('svg')
+  if (!plot) return
+  plot.addEventListener('pointerover', handleGraphPointer)
+  plot.addEventListener('pointerleave', handleGraphLeave)
+  plot.addEventListener('click', handleGraphPointer)
+
+  if (!graph.dataset.chartLabel) return
+  graph.addEventListener('focus', handleGraphFocus)
+  graph.addEventListener('blur', handleGraphLeave)
+  graph.addEventListener('keydown', handleGraphKeys)
+
+  const card = graph.parentElement
+  if (!card.matches('.us-history-plots > div') || card.querySelector('.chart-expand')) return
+
+  const expand = document.createElement('button')
+  expand.type = 'button'
+  expand.className = 'chart-expand'
+  expand.setAttribute('aria-haspopup', 'dialog')
+  expand.setAttribute('aria-label', 'Expand ' + graph.dataset.chartLabel)
+  expand.innerHTML = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">' +
+    '<path d="M2 6V2h4 M10 2h4v4 M14 10v4h-4 M6 14H2v-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Expand'
+  expand.addEventListener('click', () => expandGraph(graph, expand))
+  graph.before(expand)
+}
+
+// Keep the original card in place so the page and the selected period stay put.
+function expandGraph(graph, expand) {
+  hideGraphKey()
+  const card = graph.parentElement
+  const view = document.createElement('dialog')
+  view.className = 'chart-view'
+  view.setAttribute('aria-labelledby', 'chart-view-title')
+  view.setAttribute('closedby', 'any')
+
+  const title = document.createElement('h2')
+  title.id = 'chart-view-title'
+  title.textContent = graph.dataset.chartLabel
+  const period = tabList.querySelector('[aria-selected="true"]').getAttribute('aria-label')
+  const context = document.createElement('small')
+  context.textContent = period
+  if (historyZone && !historyZone.parentElement.hidden) {
+    context.textContent += ' · ' + historyZone.selectedOptions[0].textContent + ' time'
+  }
+  title.append(context)
+
+  const close = document.createElement('button')
+  close.type = 'button'
+  close.textContent = 'Close'
+  close.addEventListener('click', () => view.close())
+
+  const chart = graph.cloneNode(true)
+  chart.autofocus = true
+  inspectedSamples.set(chart, inspectedSamples.get(graph))
+  view.append(title, close, chart)
+  for (const note of card.querySelectorAll(':scope > p')) {
+    view.append(note.cloneNode(true))
+  }
+  card.append(view)
+  bindGraph(chart)
+  view.addEventListener('close', () => {
+    inspectedSamples.set(graph, inspectedSamples.get(chart))
+    hideGraphKey()
+    view.remove()
+    expand.focus({ preventScroll: true })
+  })
+  view.showModal()
+}
+
 
 // Handles a click by showing a help dialog if appropriate
 function handleClick(e) {
+  if (activeSample && !e.target.closest('.graph, .chart-view, .chart-expand')) hideGraphKey()
   let help = e.target.dataset.help
 
   if (help && dialog) {
@@ -171,6 +233,7 @@ function updatePieChartKey(e, showDetails) {
 
 // Selects a tab
 function selectTab(tabList, tab, updateHash = false) {
+  hideGraphKey()
   if (!tabList || !tab) {
     return
   }
@@ -252,13 +315,13 @@ function handleTabKeyDown(e) {
 function handleGraphPointer(event) {
   if (event.target.matches('rect[data-values]')) {
     showGraphKey(event.target)
-  } else if (event.type === 'pointerover') {
+  } else if (event.type === 'pointerover' && !event.currentTarget.closest('.chart-view')) {
     hideGraphKey()
   }
 }
 
 function handleGraphLeave(event) {
-  if (event.pointerType !== 'touch') {
+  if (event.pointerType !== 'touch' && !event.currentTarget.closest('.chart-view')) {
     hideGraphKey()
   }
 }
@@ -283,7 +346,9 @@ function handleGraphKeys(event) {
     case 'ArrowRight': index = Math.min(samples.length - 1, index + 1); break
     case 'Home': index = 0; break
     case 'End': index = samples.length - 1; break
-    case 'Escape': hideGraphKey(); return
+    case 'Escape':
+      if (!graph.closest('.chart-view')) hideGraphKey()
+      return
     default: return
   }
 
@@ -344,23 +409,12 @@ function showGraphKey(sample, announce = false) {
     spoken.push(label + ' ' + value)
   }
 
-  key.innerHTML = ''
   key.setAttribute('aria-hidden', 'true')
-  key.append(time, table)
-  graph.append(key)
-
-  let keyWidth        = key.offsetWidth
-  let overlayPosition = sample.getBoundingClientRect()
-
-  let left = overlayPosition.left - graph.getBoundingClientRect().left
-
-  if (overlayPosition.left > keyWidth + 2 * KEY_MARGIN) {
-    left -= keyWidth + KEY_MARGIN
-  } else {
-    left += overlayPosition.width + KEY_MARGIN
+  key.replaceChildren(time, table)
+  if (key.parentElement !== graph) {
+    graph.append(key)
+    positionGraphKey()
   }
-
-  key.style.left = Math.max(0, Math.min(graph.clientWidth - keyWidth, left)) + 'px'
 
   if (announce) {
     const summary = graph.querySelector('.us-chart-summary')
@@ -368,6 +422,23 @@ function showGraphKey(sample, announce = false) {
     if (summary) {
       summary.textContent = spoken.join('. ')
     }
+  }
+}
+
+// Leave the whole plot visible. Narrow cards and the expanded view have a
+// dedicated grid cell for the readings, so they never need an overlay.
+function positionGraphKey() {
+  const graph = key.parentElement
+  if (!graph) return
+  delete key.dataset.side
+  if (graph.closest('.chart-view')) return
+
+  const bounds = graph.getBoundingClientRect()
+  const space = key.offsetWidth + 2 * KEY_MARGIN
+  if (document.documentElement.clientWidth - bounds.right >= space) {
+    key.dataset.side = 'right'
+  } else if (bounds.left >= space) {
+    key.dataset.side = 'left'
   }
 }
 
