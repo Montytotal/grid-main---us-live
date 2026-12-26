@@ -11,6 +11,7 @@ on:
       - 'tests/**'
       - 'update*.php'
       - 'public/grid.*'
+      - 'public/ev/**'
       - 'public/dashboard*'
       - 'public/state-electricity.css'
       - 'public/uspowerdata-mark.webp'
