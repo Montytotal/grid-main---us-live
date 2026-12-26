@@ -153,6 +153,7 @@ async function verifyProfile(t, { code, peer, name, order, anchor }) {
       }
       if (javaScriptEnabled) {
         await page.getByRole('link', { name: 'state bill calculator' }).click()
+        await page.locator('#calculator').waitFor({ state: 'visible' })
         assert.equal(await page.inputValue('#area'), 'FL')
         assert.equal(await page.locator('#price-map :checked').inputValue(), 'FL')
         await page.fill('#usage', '1,100')
@@ -168,6 +169,7 @@ async function verifyProfile(t, { code, peer, name, order, anchor }) {
     if (code === 'PA') {
       if (javaScriptEnabled) {
         await page.getByRole('link', { name: 'state bill calculator' }).click()
+        await page.locator('#calculator').waitFor({ state: 'visible' })
         assert.equal(await page.inputValue('#area'), code)
         assert.equal(await page.locator('#price-map :checked').inputValue(), code)
         await page.fill('#usage', '800')
