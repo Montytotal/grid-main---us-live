@@ -18,6 +18,8 @@ const profiles = [
   { code: 'FL', peer: 'LA', name: 'Florida', anchor: 'solar',
     order: ['gas', 'nuclear', 'solar', 'coal', 'biomass', 'wind', 'others'] },
   { code: 'IL', peer: 'PA', name: 'Illinois', order: ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others'] },
+  { code: 'IA', peer: 'SD', name: 'Iowa', example: [900, '$122.58'],
+    order: ['wind', 'coal', 'gas', 'solar', 'hydro', 'nuclear', 'others'] },
   { code: 'NY', peer: 'PA', name: 'New York', order: ['gas', 'nuclear', 'hydro', 'wind', 'solar', 'others'] },
   { code: 'OH', peer: 'PA', name: 'Ohio', anchor: 'change', example: [900, '$152.10'],
     order: ['gas', 'coal', 'nuclear', 'solar', 'wind', 'hydro', 'others'] },
@@ -170,6 +172,17 @@ async function verifyProfile(t, { code, peer, name, order, anchor, example }) {
         await page.fill('#usage', String(kwh))
         assert.equal(await page.locator('#bill-total').innerText(), expected)
       }
+    }
+    if (code === 'IA') {
+      await page.goto(origin + '/us-wind-electricity/')
+      await page.getByRole('link', { name: 'Iowa', exact: true }).press('Enter')
+      await page.waitForURL(origin + route + '#change')
+      assert.ok(await page.locator('#change').isVisible())
+      await page.goto(origin + '/electricity-generation-by-state/')
+      if (javaScriptEnabled) await page.fill('#state', 'ia')
+      else await page.locator('#IA summary').press('Enter')
+      await page.locator('#IA a').press('Enter')
+      await page.waitForURL(origin + route)
     }
     if (code === 'FL') {
       const [last, current] = records
