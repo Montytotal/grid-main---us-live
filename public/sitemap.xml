@@ -49,10 +49,19 @@
     <loc>https://uspowerdata.com/new-york-electricity/</loc>
   </url>
   <url>
+    <loc>https://uspowerdata.com/ohio-electricity/</loc>
+  </url>
+  <url>
+    <loc>https://uspowerdata.com/oregon-electricity/</loc>
+  </url>
+  <url>
     <loc>https://uspowerdata.com/pennsylvania-electricity/</loc>
   </url>
   <url>
     <loc>https://uspowerdata.com/texas-electricity/</loc>
+  </url>
+  <url>
+    <loc>https://uspowerdata.com/washington-electricity/</loc>
   </url>
   <url>
     <loc>https://uspowerdata.com/comed-hourly-pricing/</loc>

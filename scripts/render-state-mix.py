@@ -13,7 +13,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / 'public'
 DIR = ROOT / 'electricity-generation-by-state'
 CODES = set('AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY US'.split())
-PROFILES = {'CA': 'california-electricity', 'FL': 'florida-electricity', 'IL': 'illinois-electricity', 'NY': 'new-york-electricity', 'PA': 'pennsylvania-electricity', 'TX': 'texas-electricity'}
+PROFILES = {
+    'CA': 'california-electricity', 'FL': 'florida-electricity', 'IL': 'illinois-electricity',
+    'NY': 'new-york-electricity', 'OH': 'ohio-electricity', 'OR': 'oregon-electricity',
+    'PA': 'pennsylvania-electricity', 'TX': 'texas-electricity', 'WA': 'washington-electricity',
+}
 # Source table columns to combine. Hydro excludes pumped storage.
 SOURCES = {
     'Natural gas': ['natural_gas'],
