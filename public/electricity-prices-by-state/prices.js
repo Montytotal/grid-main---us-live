@@ -133,6 +133,13 @@
     estimate()
   })
   usage.addEventListener('input', estimate)
+  const requestedState = new URLSearchParams(location.search).get('state')?.toUpperCase()
+  if (rates.has(requestedState)) {
+    area.value = requestedState
+    const tile = tiles.get(requestedState)
+    if (tile) tile.checked = true
+  }
   estimate()
   calculator.hidden = false
+  if (location.hash === '#calculator') calculator.scrollIntoView()
 })()
