@@ -7,21 +7,29 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-solar-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="U.S. Solar Electricity Generation in 2025"><meta property="og:description" content="Compare U.S. solar generation in 2024 and 2025, including utility-scale and small-scale systems. See why Texas led on output while Nevada led on share."><meta property="og:url" content="https://uspowerdata.com/us-solar-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-book" href="#sources">Sources</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#national">Solar by system size</a>
+          <a href="#states">Solar by state</a>
+          <a href="#sources">Sources and data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>U.S. solar electricity in 2025</h1>
@@ -29,7 +37,7 @@
       </div>
 
       <section aria-labelledby="national">
-        <h2 id="national">How much solar electricity comes from small systems?</h2>
+        <h2 id="national" data-jump="Solar by system size">How much solar electricity comes from small systems?</h2>
         <p>Small systems such as rooftop panels accounted for about <strong>24% of U.S. solar generation</strong> in 2025. EIA estimates their output separately from utility-scale plants. These figures show annual electricity generated in gigawatt-hours (GWh), where 1,000 GWh equals 1 TWh.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="national">
           <table class="annual" aria-label="U.S. solar generation in GWh">
@@ -46,7 +54,7 @@
       </section>
 
       <section aria-labelledby="states">
-        <h2 id="states">Which states generated the most solar electricity?</h2>
+        <h2 id="states" data-jump="Solar by state">Which states generated the most solar electricity?</h2>
         <p>Texas led in utility-scale output. Nevada led in solar’s share of utility-scale generation among the 50 states and DC. In California, estimated small-scale output was about 63% as large as utility-scale solar output.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="states">
           <table class="annual" aria-label="Five leading states by 2025 utility-scale solar generation">
@@ -67,7 +75,7 @@
         </details>
       </section>
 
-      <section id="sources" aria-labelledby="sources-heading">
+      <section id="sources" data-jump="Sources and data" aria-labelledby="sources-heading">
         <h2 id="sources-heading">Sources and data</h2>
         <p>Figures come from EIA’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a>, released October 21, 2026. See tables <a href="https://www.eia.gov/electricity/annual/html/epa_03_07.html">3.7</a> for total utility-scale generation, <a href="https://www.eia.gov/electricity/annual/html/epa_03_21.html">3.21</a> for photovoltaic generation and <a href="https://www.eia.gov/electricity/annual/html/epa_03_22.html">3.22</a> for solar thermal generation.</p>
         <p><a class="download" href="../electricity-generation-by-state/state-generation-2024-2025.csv" download>Download all state and U.S. figures for 2024–2025 (CSV)</a></p>

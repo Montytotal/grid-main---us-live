@@ -11,6 +11,8 @@ on:
       - 'tests/**'
       - 'update*.php'
       - 'public/grid.*'
+      - 'public/page-sections.js'
+      - 'public/*/index.html'
       - 'public/dashboard*'
       - 'public/state-electricity.css'
       - 'public/uspowerdata-mark.webp'
@@ -37,6 +39,8 @@ jobs:
 
       - name: Check annual state tables and dashboard data fixtures
         run: |
+          php scripts/render-navigation.php
+          node --check public/page-sections.js
           python3 scripts/render-state-mix.py
           php tests/latest-balance.php
           php tests/reporting-times.php

@@ -14,35 +14,47 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap">
-    <link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css">
+    <link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css">
     <link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"> <img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span> </a>
-        <div>
-          <a class="nav-grid" href="../#latest">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-trends" href="../#history">Trends</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#purpose">Project overview</a>
+          <a href="#coverage">Coverage</a>
+          <a href="#updates">Reporting times</a>
+          <a href="#figures">Reading the figures</a>
+          <a href="#sources">Sources and editorial approach</a>
+          <a href="#limits">Limitations</a>
+          <a href="#corrections">Corrections</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <h1>About USPowerData</h1>
       <p class="privacy-updated">Reviewed <time datetime="2026-12-04">4 December 2026</time></p>
       <p>USPowerData is an independent public-information project that turns selected US Energy Information Administration datasets into a compact view of electricity generation, reported demand and net cross-border flow.</p>
 
       <section>
-        <h2>What the project is for</h2>
+        <h2 id="purpose" data-jump="Project overview">What the project is for</h2>
         <p>The dashboard is designed to help readers compare broad US electricity-system trends without first learning the structure of several EIA data feeds. It presents the latest available observations, short-range hourly views and longer-range summaries in one place. The accompanying explanations make the time coverage, units and sign conventions visible instead of treating every chart as interchangeable.</p>
         <p>Start with the <a href="../#latest">latest generation and national balance</a>, or compare the available periods in the <a href="../#history">historical dashboard</a>.</p>
         <p>The <a href="../comed-hourly-pricing/">ComEd hourly pricing planner</a> compares consecutive charging or appliance hours using prices readers enter for northern Illinois.</p>
       </section>
 
       <section>
-        <h2>What the dashboard covers</h2>
+        <h2 id="coverage" data-jump="Coverage">What the dashboard covers</h2>
         <p>Recent operating views use EIA-930 Lower 48 observations for demand, net generation and total net interchange. Recent fuel-mix observations are grouped into coal, gas, oil, solar, wind, hydroelectric, nuclear, biomass and other generation. Longer-range generation views use monthly EIA-923 US generation data, while longer-range demand and net-flow views use daily EIA-930 data.</p>
         <details class="read-more">
           <summary>What the battery, price and emissions figures cover</summary>
@@ -53,7 +65,7 @@
       </section>
 
       <section>
-        <h2>What “latest” means here</h2>
+        <h2 id="updates" data-jump="Reporting times">What “latest” means here</h2>
         <p>“Latest” means the newest usable observation returned by the relevant EIA feed, not live telemetry. National operating observations usually have a reporting delay, and checked direct-interchange reports for Canada and Mexico normally arrive later. Each displayed timestamp refers to the data itself, not merely to the time the webpage was generated.</p>
         <details class="read-more">
           <summary>How we match observations for the grid balance</summary>
@@ -62,19 +74,19 @@
       </section>
 
       <section>
-        <h2>How to interpret the figures</h2>
+        <h2 id="figures" data-jump="Reading the figures">How to interpret the figures</h2>
         <p>Generation pies show shares of the generation displayed for that period. The national balance uses reported demand, reported net generation and EIA total net interchange for common timestamps. USPowerData reverses EIA’s total-interchange sign for readability: positive net flow means imports into the Lower 48 and negative net flow means exports.</p>
         <p>The <a href="../us-electricity-generation/">generation guide</a>, <a href="../us-electricity-demand/">demand guide</a> and <a href="../us-cross-border-electricity-flow/">cross-border flow guide</a> explain each measure in more detail.</p>
       </section>
 
       <section>
-        <h2>Sources and editorial approach</h2>
+        <h2 id="sources" data-jump="Sources and editorial approach">Sources and editorial approach</h2>
         <p>Grid sources include EIA’s <a href="https://www.eia.gov/electricity/gridmonitor/">Hourly Electric Grid Monitor</a> and <a href="https://www.eia.gov/electricity/data/eia923/">EIA-923 generation data</a>. EIA’s <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=table_5_06_a">Electric Power Monthly</a> and <a href="https://www.eia.gov/electricity/State/unitedstates/">United States Electricity Profile</a> supply the price and emissions benchmarks. Reported values are subject to EIA validation and revision.</p>
         <p>USPowerData does not calculate the headline national flow by subtracting generation from demand. It uses EIA’s reported US48 total-net-interchange series and keeps country reports distinct from that national total.</p>
       </section>
 
       <section>
-        <h2>Important limitations</h2>
+        <h2 id="limits" data-jump="Limitations">Important limitations</h2>
         <ul>
           <li>The EIA-930 operating scope is the Lower 48, not every US electric system.</li>
           <li>Distributed resources or resources not monitored by a reporting authority can be incomplete.</li>
@@ -86,7 +98,7 @@
       </section>
 
       <section>
-        <h2>Independence and corrections</h2>
+        <h2 id="corrections" data-jump="Corrections">Independence and corrections</h2>
         <p>USPowerData is not affiliated with, endorsed by or officially connected with the EIA or a grid operator. If a label, explanation or transformation appears wrong, use the <a href="../contact/">contact and corrections page</a> to report the affected page, timestamp and source.</p>
       </section>
     </main>

@@ -7,22 +7,31 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/pennsylvania-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Pennsylvania Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="Pennsylvania households paid more than the U.S. average per kWh in 2025. Compare annual rates, estimated bills, and utility-scale gas, nuclear and coal generation."><meta property="og:url" content="https://uspowerdata.com/pennsylvania-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#change">Year-over-year changes</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>Pennsylvania electricity in 2025</h1>
@@ -35,7 +44,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">What did 800 kWh cost in Pennsylvania?</h2>
+        <h2 id="bills" data-jump="Prices and bills">What did 800 kWh cost in Pennsylvania?</h2>
         <p>At the 2025 residential average, 800 kWh cost <strong>$154.32</strong>, up from $142.16 at the 2024 rate. That uses the same amount in both years to show the effect of the price change alone. A household’s actual bill varies by utility, rate plan and usage.</p>
         <p>The average residential price rose 8.6% from 2024 to 2025. Monthly purchases rose by about 22 kWh per customer, and the estimated monthly bill went from $145 to $162. Try your own usage in the <a href="../electricity-prices-by-state/?state=PA#calculator">state bill calculator</a>.</p>
         <details class="read-more annual-figures">
@@ -53,7 +62,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">How does Pennsylvania generate its electricity?</h2>
+        <h2 id="mix" data-jump="Generation mix">How does Pennsylvania generate its electricity?</h2>
         <p>Pennsylvania’s utility-scale plants generated <strong>245.7 terawatt-hours</strong> in 2025. Natural gas and nuclear made up 88.8% of the total. The state’s reactors produced 75.0 terawatt-hours, about 9.6% of all U.S. nuclear generation.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>PA</div><div class="mix-bar"><span class="gas" style="flex: 143124"></span><span class="nuclear" style="flex: 75049"></span><span class="coal" style="flex: 17283"></span><span class="wind" style="flex: 3852"></span><span class="solar" style="flex: 1669"></span><span class="others" style="flex: 4744"></span></div>
@@ -75,12 +84,12 @@
       </section>
 
       <section aria-labelledby="change">
-        <h2 id="change">What changed in the power mix?</h2>
+        <h2 id="change" data-jump="Year-over-year changes">What changed in the power mix?</h2>
         <p>Coal plants generated <strong>4,241 GWh more</strong> in 2025 than in 2024. That increase was slightly larger than the 4,222 GWh rise in Pennsylvania’s overall utility-scale output. Natural gas and nuclear output each fell slightly, while wind and solar increased. Coal’s share rose from 5.4% to 7.0%.</p>
         <p>Small solar systems, including rooftop panels, generated an estimated 1,481 GWh in 2025, close to the 1,669 GWh generated by utility-scale solar PV. The bars, shares and total above cover utility-scale output. The CSV lists the small-system estimate separately.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="pennsylvania-electricity-2024-2025.csv" download>Download Pennsylvania and U.S. data for 2024–2025 (CSV)</a></p>
         <p>The U.S. Energy Information Administration published these figures in its <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> on October 21, 2026. The figures are annual summaries. See the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly grid readings.</p>

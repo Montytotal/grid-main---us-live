@@ -21,7 +21,7 @@ test('centred headers, touch targets and optional notes on every published page'
       : readFileSync(join(root, path, 'index.html'))
   ]))
   for (const javaScriptEnabled of [true, false]) {
-    const page = await browser.newPage({ javaScriptEnabled, hasTouch: true, reducedMotion: 'reduce' })
+    const page = await browser.newPage({ javaScriptEnabled, viewport: { width: 320, height: 820 }, hasTouch: true, reducedMotion: 'reduce' })
     page.setDefaultTimeout(4000)
     const errors = []
     page.on('pageerror', e => errors.push(e.message))
@@ -37,23 +37,37 @@ test('centred headers, touch targets and optional notes on every published page'
       await t.test(path + (javaScriptEnabled ? ' with scripts' : ' without scripts'), async () => {
         await page.goto(origin + path)
         const dashboard = path === '/' || path === '/us/'
-        const nav = page.locator('header nav')
-        for (const [name, dest] of [['State mix', mix], ['State prices', prices]]) {
+        const nav = page.getByRole('navigation', { name: 'Primary', exact: true })
+        const destinations = { Dashboard: '/', 'State mix': mix, 'State prices': prices, Methodology: '/methodology/' }
+        assert.deepEqual(await nav.locator('a').allTextContents(), Object.keys(destinations))
+        for (const [name, dest] of Object.entries(destinations)) {
           const link = nav.getByRole('link', { name, exact: true })
-          assert.equal(await link.evaluate(a => a.pathname), dest)
-          assert.equal(await link.getAttribute('aria-current'), path === dest ? 'page' : null)
+          assert.equal(await link.evaluate(a => a.href), origin + dest)
+          assert.equal(await link.getAttribute('aria-current'), (dashboard ? '/' : path) === dest ? 'page' : null)
         }
+        const sections = page.locator('.section-links')
+        assert.equal(await sections.isVisible(), false)
+        const jumps = await sections.locator('a').evaluateAll(nodes => nodes.map(a => ({
+          hash: a.hash, local: a.getAttribute('href').startsWith('#'),
+          exists: a.hash === '#top' || Boolean(document.getElementById(a.hash.slice(1)))
+        })))
+        assert.ok(jumps.length >= 3 && jumps.every(j => j.local && j.exists), JSON.stringify(jumps))
+        assert.equal(new Set(jumps.map(j => j.hash)).size, jumps.length)
         const widths = javaScriptEnabled
-          ? [320, 360, 390, 540, 659, 660, 719, 720, 768, 860, 959, 960, 1024, 1366]
+          ? [320, 360, 390, 540, 670, 671, 719, 720, 768, 860, 959, 960, 1024, 1366]
           : [320, 1280]
         for (const width of widths) {
           await page.setViewportSize({ width, height: 820 })
           const result = await nav.evaluate(n => {
-            const links = [...n.querySelectorAll('a')]
+            const links = [document.querySelector('.us-brand'), ...n.querySelectorAll('a')]
+            const trigger = document.querySelector('.section-trigger')
+            const rect = trigger.getBoundingClientRect()
             const bounds = links.map(a => a.getBoundingClientRect())
             const rows = new Map()
             const issues = []
             const centred = r => Math.abs(r.left + r.right - document.documentElement.clientWidth) < 2
+            if (rect.left < 0 || rect.right > bounds[0].left || rect.width < 44 || rect.height < 44 ||
+              !trigger.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) issues.push('trigger')
             if (!centred(bounds[0])) issues.push('logo alignment')
             for (const [i, r] of bounds.entries()) {
               const a = links[i]
@@ -62,7 +76,7 @@ test('centred headers, touch targets and optional notes on every published page'
                 issues.push(a.innerText)
               }
               if (!i) continue
-              if (r.height > 50) issues.push('wrapped ' + a.innerText)
+              if (r.height > 58) issues.push('wrapped ' + a.innerText)
               if (!rows.has(r.y)) rows.set(r.y, [])
               rows.get(r.y).push(r)
             }
@@ -71,12 +85,23 @@ test('centred headers, touch targets and optional notes on every published page'
             }
             return { issues, rows: Array.from(rows.values(), row => row.length) }
           })
-          const expected = dashboard ? (width < 720 ? [3, 3] : [6]) : (width < 660 ? [2, 2] : [4])
+          const expected = [4]
           assert.deepEqual(result, { issues: [], rows: expected }, path + ' at ' + width + ' ' + JSON.stringify(result))
         }
         await page.setViewportSize({ width: 320, height: 760 })
-        await nav.locator('.us-brand').focus()
-        for (const link of await nav.locator('div a').all()) {
+        const trigger = page.locator('.section-trigger')
+        await trigger.press('Enter')
+        assert.ok(await sections.isVisible())
+        if (javaScriptEnabled) {
+          assert.equal(await trigger.getAttribute('aria-expanded'), 'true')
+          await page.keyboard.press('Escape')
+          await page.waitForSelector('.page-drawer', { state: 'hidden' })
+          assert.ok(await trigger.evaluate(el => document.activeElement === el))
+        } else {
+          await trigger.press('Space')
+        }
+        await page.locator('.us-brand').focus()
+        for (const link of await nav.locator('a').all()) {
           await page.keyboard.press('Tab')
           assert.ok(await link.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== 'none'), path)
         }
@@ -115,4 +140,66 @@ test('centred headers, touch targets and optional notes on every published page'
     assert.deepEqual(errors, [])
     await page.close()
   }
+})
+
+test('section drawer handles keyboard, touch, fragment history and state views', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 360, height: 640 }, hasTouch: true, reducedMotion: 'reduce' })
+  page.setDefaultTimeout(5000)
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  const html = execFileSync('php', [join(__dirname, 'reporting-times.php'), '--page', '/'])
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== origin || u.pathname === '/favicon.svg') return handler.abort()
+    if (u.pathname === '/') return handler.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
+    return handler.fulfill({ path: join(root, u.pathname, u.pathname.endsWith('/') ? 'index.html' : '') })
+  })
+  const trigger = page.getByRole('button', { name: 'Sections', exact: true })
+  const drawer = page.locator('#page-drawer')
+  const go = async (label, id) => {
+    await trigger.tap()
+    await drawer.getByRole('link', { name: label, exact: true }).tap()
+    await page.waitForFunction(key => document.activeElement.id === key, id)
+    assert.ok(await drawer.isHidden())
+    const offset = await page.locator('#' + id).evaluate(el =>
+      el.getBoundingClientRect().top - document.querySelector('.site-masthead').getBoundingClientRect().bottom)
+    assert.ok(offset >= -1, label + ' covered by masthead')
+  }
+  await page.goto(origin + '/')
+  await trigger.press('Enter')
+  assert.ok(await drawer.evaluate(el => el.matches(':modal') && el.contains(document.activeElement)))
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Enter')
+  await page.waitForURL(origin + '/#status')
+  await go('Trends', 'history')
+  await trigger.tap()
+  assert.equal(await drawer.locator('[aria-current="location"]').textContent(), 'Trends')
+  await page.touchscreen.tap(355, 280)
+  assert.ok(await drawer.isHidden())
+  await go('Prices & CO₂', 'prices')
+  await page.goBack()
+  await page.waitForURL(origin + '/#history')
+  await trigger.tap()
+  await drawer.getByRole('link', { name: 'Back to top' }).tap()
+  await page.waitForFunction(() => window.scrollY === 0)
+  await page.goto(origin + mix + '#state-comparison=US,WA,OR')
+  await go('State lookup', 'lookup-tab')
+  await go('State comparison', 'compare-tab')
+  assert.equal(new URL(page.url()).hash, '#state-comparison=US,WA,OR')
+  assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', 'WA', 'OR'])
+  await page.goto(origin + prices + '?state=OH')
+  await go('Appliance and EV costs', 'running-cost')
+  await go('Map and bill calculator', 'calculator')
+  assert.equal(await page.inputValue('#area'), 'OH')
+  await page.goto(origin + '/washington-electricity/')
+  await go('Get data', 'data')
+  assert.ok(await page.locator('#data a[download]').isVisible())
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await trigger.click()
+  assert.ok(await drawer.locator('a[href="#data"]').isVisible())
+  await drawer.getByRole('button', { name: 'Close sections' }).click()
+  assert.ok(await trigger.evaluate(el => document.activeElement === el))
+  assert.deepEqual(errors, [])
 })

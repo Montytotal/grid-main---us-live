@@ -7,32 +7,42 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/contact/">
     <meta property="og:type" content="website"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Contact USPowerData"><meta property="og:description" content="How to report a data, content, accessibility or privacy issue to USPowerData."><meta property="og:url" content="https://uspowerdata.com/contact/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../#latest">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-book" href="../about/">About</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#enquiries">General enquiries</a>
+          <a href="#report">Report a data issue</a>
+          <a href="#accessibility">Accessibility</a>
+          <a href="#privacy">Privacy enquiries</a>
+          <a href="#corrections">Corrections</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <h1>Contact USPowerData</h1>
       <p class="privacy-updated">Reviewed: 15 July 2026</p>
       <p>USPowerData accepts questions and correction reports through its public GitHub project. There is no account system, contact form, mailing list or operational support desk on this website.</p>
 
       <section>
-        <h2>Send a general enquiry</h2>
+        <h2 id="enquiries" data-jump="General enquiries">Send a general enquiry</h2>
         <p>Use the <a href="https://github.com/Montytotal/grid-main---us-live/issues/new?title=USPowerData%20enquiry">USPowerData GitHub enquiry page</a> for questions about the site’s explanations, navigation or published methodology. GitHub requires its own account for posting and applies its own privacy terms.</p>
       </section>
 
       <section>
-        <h2>Report a suspected data or chart problem</h2>
+        <h2 id="report" data-jump="Report a data issue">Report a suspected data or chart problem</h2>
         <p>A useful report lets the issue be reproduced. Please include:</p>
         <ul>
           <li>the page URL and the chart, table or label affected;</li>
@@ -45,18 +55,18 @@
       </section>
 
       <section>
-        <h2>Accessibility and usability feedback</h2>
+        <h2 id="accessibility" data-jump="Accessibility">Accessibility and usability feedback</h2>
         <p>Reports about keyboard access, headings, labels, color contrast, chart descriptions, hover or focus interactions and small-screen layout are welcome. Describe the action you attempted and the point where the page became difficult to use. A screenshot may help, but it should not contain personal or sensitive information.</p>
       </section>
 
       <section>
-        <h2>Privacy enquiries</h2>
+        <h2 id="privacy" data-jump="Privacy enquiries">Privacy enquiries</h2>
         <p>For questions specifically about cookies, analytics, advertising or visitor information, use the <a href="https://github.com/Montytotal/grid-main---us-live/issues/new?title=Privacy%20enquiry">privacy enquiry page</a> linked from the <a href="../privacy/">privacy and cookies policy</a>.</p>
         <p>GitHub issues are public. Do not post passwords, identification documents, precise addresses, private account information or other sensitive personal data. If private follow-up is necessary, ask for a private route without publishing the sensitive material.</p>
       </section>
 
       <section>
-        <h2>Questions and corrections</h2>
+        <h2 id="corrections" data-jump="Corrections">Questions and corrections</h2>
         <details class="read-more">
           <summary>Which questions need a utility or grid operator?</summary>
           <p>The project cannot provide live grid instructions, outage support, utility-account help, trading advice, plant dispatch information or authoritative regulatory interpretations. Contact the relevant official utility, grid operator, regulator or EIA service for those needs. The dashboard itself does not contain verified state, operator, plant, wholesale-price or retail-bill data.</p>

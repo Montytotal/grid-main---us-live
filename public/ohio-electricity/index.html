@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/ohio-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Ohio Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="Ohio’s utility-scale solar generation doubled in 2025 as gas output fell. Compare electricity prices, household bills and Ohio’s power mix with Pennsylvania."><meta property="og:url" content="https://uspowerdata.com/ohio-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <script defer src="../state-mix-bars.js?v=20261226"></script>
     <script type="application/ld+json">
@@ -27,17 +27,26 @@
     </script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#change">Year-over-year changes</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>Ohio electricity in 2025</h1>
@@ -50,7 +59,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">What does a 900 kWh electricity bill look like in Ohio?</h2>
+        <h2 id="bills" data-jump="Prices and bills">What does a 900 kWh electricity bill look like in Ohio?</h2>
         <p>At the 2025 Ohio residential average, 900 kWh cost <strong>$152.10</strong>. The same usage cost $143.91 at the 2024 price. At the 2025 U.S. average it would have cost $155.07.</p>
         <p>The average monthly purchase rose from 846 to 874 kWh per residential account, matching the national average to the nearest kilowatt-hour. Higher use and a 5.7% rise in price together lifted Ohio’s estimated monthly bill from $135 to $148.</p>
         <p>Enter your monthly usage in the <a href="../electricity-prices-by-state/?state=OH#calculator">state bill calculator</a>. Your utility’s fixed charges and rate plan can change the total.</p>
@@ -69,7 +78,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">How does Ohio generate its electricity?</h2>
+        <h2 id="mix" data-jump="Generation mix">How does Ohio generate its electricity?</h2>
         <p>Ohio’s utility-scale plants generated <strong>145,331 GWh</strong> in 2025, up 2,584 GWh. Gas-fired generation fell by 6,352 GWh. Coal generation rose by 5,668 GWh, offsetting most of that decline.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>OH</div><div class="mix-bar"><span class="gas" style="flex: 78785"></span><span class="coal" style="flex: 35748"></span><span class="nuclear" style="flex: 17142"></span><span class="solar" style="flex: 8020"></span><span class="wind" style="flex: 2950"></span><span class="hydro" style="flex: 483"></span><span class="others" style="flex: 2203"></span></div>
@@ -92,12 +101,12 @@
       </section>
 
       <section aria-labelledby="change">
-        <h2 id="change">How did solar grow faster than total generation?</h2>
+        <h2 id="change" data-jump="Year-over-year changes">How did solar grow faster than total generation?</h2>
         <p>Ohio’s large solar plants generated 8,020 GWh, up from 4,002 GWh. That gain of <strong>4,018 GWh</strong> exceeded growth in total generation because the other sources combined produced 1,434 GWh less than in 2024.</p>
         <p>Smaller solar installations contributed an estimated 601 GWh in 2025, separate from the utility-scale figures above. Ohio’s larger solar plants produced more than 13 times as much electricity as its small systems. See <a href="../us-solar-electricity/">how the two sizes compare nationally</a>.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="ohio-electricity-2024-2025.csv" download>Download Ohio and U.S. data for 2024–2025 (CSV)</a></p>
         <p>The U.S. Energy Information Administration published these figures in its <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> on October 21, 2026. The figures are annual summaries. See the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly grid readings.</p>

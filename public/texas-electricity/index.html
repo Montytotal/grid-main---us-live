@@ -7,22 +7,31 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/texas-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Texas Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="Why did Texas households pay less per kWh but more per month than the U.S. average? Compare bills, wind, solar and gas generation with downloadable EIA data."><meta property="og:url" content="https://uspowerdata.com/texas-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#solar">Solar generation</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>Texas electricity in 2025</h1>
@@ -35,7 +44,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">How much does 1,000 kWh cost in Texas?</h2>
+        <h2 id="bills" data-jump="Prices and bills">How much does 1,000 kWh cost in Texas?</h2>
         <p>At the 2025 residential average, 1,000 kWh cost <strong>$154 in Texas</strong> and $172.30 nationally. The average Texas household used 236 kWh more each month than the average U.S. household. At the Texas rate, that extra electricity cost about $36.</p>
         <p>From 2024 to 2025, the Texas price rose 3.1%, from 14.94¢ to 15.40¢ per kWh. Monthly use rose by 14 kWh. The estimated average bill rose from $164 to $171 a month.</p>
         <p class="note">Individual bills depend on usage and the utility’s rate plan. Compare both years at your own usage in the <a href="../electricity-prices-by-state/?state=TX#calculator">state bill calculator</a>.</p>
@@ -55,7 +64,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">How does Texas generate its electricity?</h2>
+        <h2 id="mix" data-jump="Generation mix">How does Texas generate its electricity?</h2>
         <p>Texas utility-scale plants generated <strong>601.0 terawatt-hours</strong> in 2025, up 6.1% from 2024. Natural gas supplied almost half. Wind and solar photovoltaic (PV) plants together supplied 32.6%.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>Texas</div><div class="mix-bar"><span class="gas" style="flex: 290246"></span><span class="wind" style="flex: 130136"></span><span class="coal" style="flex: 68889"></span><span class="solar" style="flex: 66058"></span><span class="nuclear" style="flex: 41841"></span><span class="others" style="flex: 3812"></span></div>
@@ -78,13 +87,13 @@
       </section>
 
       <section aria-labelledby="solar">
-        <h2 id="solar">How close did solar come to coal?</h2>
+        <h2 id="solar" data-jump="Solar generation">How close did solar come to coal?</h2>
         <p>In 2024, Texas coal plants generated 24,986 GWh more than utility-scale solar PV. In 2025, coal still led, but the gap fell to <strong>2,831 GWh</strong>. Coal output grew 5.1% while solar grew 62.9%, reaching 66,058 GWh.</p>
         <p>EIA estimates that small solar systems, including rooftop panels, generated another 5,412 GWh. Including them brings solar PV to 71,470 GWh, above coal’s 68,889 GWh. The chart keeps small systems separate so the Texas and U.S. shares use the same utility-scale definition.</p>
         <p>See how the <a href="../us-electricity-generation/">U.S. generation mix changed over a decade</a>.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="texas-electricity-2024-2025.csv" download>Download Texas and U.S. data for 2024–2025 (CSV)</a></p>
         <p>Figures come from the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a>.</p>

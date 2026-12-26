@@ -24,7 +24,7 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       const url = new URL(handler.request().url())
       if (url.origin !== origin) return handler.abort()
       if (url.pathname === route) return handler.fulfill({ contentType: 'text/html', body: html })
-      if (['/grid.css', '/dashboard.css', '/grid.js', '/uspowerdata-mark.webp'].includes(url.pathname)) {
+      if (['/grid.css', '/page-sections.js', '/dashboard.css', '/grid.js', '/uspowerdata-mark.webp'].includes(url.pathname)) {
         return handler.fulfill({ path: join(root, url.pathname) })
       }
       return handler.abort()

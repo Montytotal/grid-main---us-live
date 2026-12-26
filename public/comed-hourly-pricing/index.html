@@ -12,23 +12,32 @@
     <meta property="og:description" content="Compare hourly electricity prices and find a lower-cost time to charge your EV or run appliances in ComEd territory.">
     <meta property="og:url" content="https://uspowerdata.com/comed-hourly-pricing/">
     <link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="../grid.css?v=20261223-2">
+    <link rel="stylesheet" href="../grid.css?v=20261226-4">
     <link rel="stylesheet" href="page.css?v=20261223-2">
     <link rel="stylesheet" href="comed.css">
     <script src="comed.js" defer></script>
   </head>
   <body class="us-grid comed-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-planner" href="#pricing-planner">Price planner</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#pricing-planner">Price planner</a>
+          <a href="#comed-hourly-heading">Hourly pricing</a>
+          <a href="#comed-carbon-heading">Grid emissions</a>
+          <a href="#comed-methodology-heading">Planner methodology</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="comed-hero">
         <div>
@@ -38,7 +47,7 @@
         </div>
       </div>
 
-      <div id="pricing-planner" class="comed-tool" data-comed-tool>
+      <div id="pricing-planner" data-jump="Price planner" class="comed-tool" data-comed-tool>
         <noscript>
           <p class="comed-status">Enable JavaScript to use the planner. The links below still take you to ComEd’s official prices.</p>
         </noscript>
@@ -116,13 +125,13 @@
 
       <div class="comed-reference-grid">
         <section aria-labelledby="comed-hourly-heading">
-          <h2 id="comed-hourly-heading">How ComEd hourly pricing works</h2>
+          <h2 id="comed-hourly-heading" data-jump="Hourly pricing">How ComEd hourly pricing works</h2>
           <p>ComEd bills Hourly Pricing participants for electricity supply based on the average of twelve five-minute market prices in each completed hour. The current-hour average can change until the hour ends. ComEd’s day-ahead table usually updates around 4:30 p.m. Central Time. Bills use the real-time hourly price.</p>
           <p>Delivery charges, capacity, taxes, and other line items are separate. A negative hourly supply price can reduce the supply portion of your bill. <a href="https://hourlypricing.comed.com/faqs/">ComEd billing and program FAQ</a></p>
           <p><a href="https://hourlypricing.comed.com/live-prices/">Current ComEd prices</a> · <a href="https://hourlypricing.comed.com/pricing-table/">Historical prices</a></p>
         </section>
         <section aria-labelledby="comed-carbon-heading">
-          <h2 id="comed-carbon-heading">Grid emissions during your window</h2>
+          <h2 id="comed-carbon-heading" data-jump="Grid emissions">Grid emissions during your window</h2>
           <p>Power prices and grid emissions can move independently.</p>
           <details class="read-more">
             <summary>How to compare prices with PJM emissions</summary>
@@ -133,7 +142,7 @@
       </div>
 
       <section class="comed-sources" aria-labelledby="comed-methodology-heading">
-        <h2 id="comed-methodology-heading">Planner methodology</h2>
+        <h2 id="comed-methodology-heading" data-jump="Planner methodology">Planner methodology</h2>
         <p>The planner ranks upcoming windows that have prices for every hour and finish by your deadline, if you set one. It uses the average supply price, assuming your charger or appliance draws the same power each hour. For each kilowatt-hour used, that average gives the estimated supply cost in cents. Inputs are processed in your browser.</p>
         <p>The planner covers ComEd’s Hourly Pricing program in northern Illinois. For a statewide comparison, see <a href="../illinois-electricity/">Illinois electricity prices, monthly bills and generation</a>. The <a href="../">U.S. grid dashboard</a> tracks Lower 48 electricity operations and cross-border electricity flows.</p>
       </section>

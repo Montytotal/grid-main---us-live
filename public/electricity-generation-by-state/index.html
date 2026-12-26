@@ -11,23 +11,32 @@
     <meta property="og:title" content="Electricity generation by state in 2025">
     <meta property="og:description" content="See which sources generated electricity in each state and how their shares changed from 2024 to 2025.">
     <meta property="og:url" content="https://uspowerdata.com/electricity-generation-by-state/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="mix.css?v=20261223-1">
     <script defer src="mix.js?v=20261223-1"></script>
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../#latest">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/" aria-current="page">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-book" href="#source">Sources</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#state-comparison">State comparison</a>
+          <a href="#comparison">State lookup</a>
+          <a href="#national-comparison">U.S. comparison</a>
+          <a href="#source">Sources and data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/" aria-current="page">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="intro">
         <p class="eyebrow">Annual data · 2025 · U.S. EIA</p>
@@ -39,7 +48,7 @@
         </div>
       </div>
 
-      <section id="state-comparison" role="tabpanel" aria-labelledby="compare-tab" hidden>
+      <section id="state-comparison" data-jump="State comparison" role="tabpanel" aria-labelledby="compare-tab" hidden>
         <h2>2025 generation by source</h2>
         <div class="pickers">
           <div>
@@ -69,7 +78,7 @@
         <p class="note">Each share divides the source’s annual output by the area’s net generation. The U.S. average uses national totals. Bars show positive shares on a common scale. Negative values mean net consumption. N/A means unavailable.</p>
       </section>
 
-      <section id="comparison" aria-labelledby="compare">
+      <section id="comparison" data-jump="State lookup" aria-labelledby="compare">
         <h2 id="compare">2025 generation mix</h2>
         <div id="tools" hidden>
           <label>Find a state or DC
@@ -973,7 +982,7 @@
       </section>
 
       <section>
-        <h2>How does your state compare with the U.S.?</h2>
+        <h2 id="national-comparison" data-jump="U.S. comparison">How does your state compare with the U.S.?</h2>
 <!-- national -->
 <details id="US" data-total="4425029">
 <summary><strong>U.S. Total</strong> <span>Natural gas</span> <b style="--share:40.9%">40.9%</b></summary>
@@ -1001,7 +1010,7 @@
         <p><a href="../us-electricity-generation/">Compare the U.S. mix with a decade ago</a></p>
       </section>
 
-      <section id="source">
+      <section id="source" data-jump="Sources and data">
         <h2>What the figures include</h2>
         <p>These figures cover electricity generated within each state over a full year. See <a href="../electricity-prices-by-state/">residential prices</a> for what households paid or the <a href="../#latest">Lower 48 dashboard</a> for delayed hourly readings.</p>
         <p>The U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a> reports final 2024 and 2025 net generation across all sectors. USPowerData divides each source’s annual output by the same area’s <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">utility-scale total</a>. Electricity can cross state lines, so the mix at a customer’s outlet can differ.</p>
