@@ -27,14 +27,22 @@
 
   // Resolve targets when opening since dashboard refreshes replace sections.
   function markCurrent() {
-    const boundary = document.querySelector('.site-masthead').offsetHeight + 36
+    const header = document.querySelector('.site-masthead').getBoundingClientRect()
+    const boundary = Math.max(0, header.bottom) + 36
+    const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2
     let current
     let closest = -Infinity
     for (const link of links.querySelectorAll('a')) {
       link.removeAttribute('aria-current')
       const target = document.getElementById(link.hash.slice(1))
       if (!target?.getClientRects().length) continue
-      const top = target.getBoundingClientRect().top
+      const { top, bottom } = target.getBoundingClientRect()
+      // The final section may be too short to scroll all the way to the top.
+      // Also disambiguate paired dashboard panels that share the same row.
+      if (link.hash === location.hash && top < innerHeight && bottom > Math.max(0, header.bottom) && (top <= boundary || atEnd)) {
+        current = link
+        break
+      }
       if (top <= boundary && top > closest) {
         closest = top
         current = link

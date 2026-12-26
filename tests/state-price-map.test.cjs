@@ -11,6 +11,7 @@ const doc = readFileSync(join(site, dir, 'index.html'), 'utf8')
 const rates = readFileSync(join(site, dir, 'residential-electricity-prices-2025.csv'), 'utf8')
   .trim().split(/\r?\n/).slice(1).map(line => line.split(','))
 const files = new Set(['grid.css', 'uspowerdata-mark.webp', 'favicon.png', dir + '/prices.css', dir + '/prices.js'])
+files.add('page-sections.js')
 let browser
 before(async () => {
   browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })

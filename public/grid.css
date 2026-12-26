@@ -925,14 +925,18 @@ body.us-grid .us-ad-rail {
   }
 }
 
-/* Primary navigation shared by the generated dashboard and static pages. */
 /* A compact masthead stays in reach when the page links scroll away. */
 body.us-grid:has(> .site-masthead) {
+  --masthead-height: 56px;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto auto 1fr auto;
   height: auto;
   min-height: 100%;
 }
-html:has(.site-masthead) { scroll-padding-top: 68px; }
+body.us-grid main :where([id], [tabindex], [role="tablist"], a, summary, input, select, button, textarea) {
+  scroll-margin-top: calc(var(--masthead-height, 0px) + 12px);
+}
+body.us-grid #rates thead th { top: var(--masthead-height, 0px); }
 body.us-grid > .site-masthead {
   position: sticky;
   top: 0;
@@ -1157,7 +1161,7 @@ dialog.page-drawer::backdrop { background: #010815ad; }
 }
 @media (max-height: 480px) {
   body.us-grid > .site-masthead { position: relative; }
-  html:has(.site-masthead) { scroll-padding-top: 8px; }
+  body.us-grid:has(> .site-masthead) { --masthead-height: 0px; }
 }
 
 /* Centre page introductions without centring charts, controls or long prose. */
