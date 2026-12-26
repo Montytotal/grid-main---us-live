@@ -101,32 +101,17 @@ class UsUI {
   </head>
   <body class="us-grid us-dashboard">
     <a class="dashboard-skip" href="#main-content">Skip to dashboard</a>
-    <header aria-label="Site">
-      <nav class="dashboard-nav" aria-label="Primary">
-        <a
-          class="dashboard-brand us-brand"
-          href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>"
-          aria-label="USPowerData home"
-        >
-          <img
-            class="us-brand-mark"
-            src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>uspowerdata-mark.webp"
-            width="192"
-            height="128"
-            alt=""
-          >
-          <span>USPower<span class="us-brand-accent">Data</span></span>
-        </a>
-        <div class="dashboard-nav-links">
-          <a class="nav-fuel" href="#latest">Fuel mix</a>
-          <a class="nav-mix" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>electricity-prices-by-state/">State prices</a>
-          <a class="nav-trends" href="#history">Trends</a>
-          <a class="nav-prices" href="#prices">Prices &amp; CO₂</a>
-          <a class="nav-book" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>methodology/">Methodology</a>
-        </div>
-      </nav>
-    </header>
+<?php UsNavigation::output($assetPath, '', [
+  'status' => 'Grid balance',
+  'latest' => 'Fuel mix',
+  'storage' => 'Battery storage',
+  'transfers' => 'Cross-border flow',
+  'history' => 'Trends',
+  'prices' => 'Prices & CO₂',
+  'explore' => 'Tools and guides',
+  'transition' => 'Understanding the grid',
+  'about' => 'About the data',
+]); ?>
     <div class="us-site-layout">
       <main id="main-content">
         <div class="dashboard-intro">
