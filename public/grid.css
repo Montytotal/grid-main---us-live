@@ -1601,6 +1601,26 @@ body.us-grid .pie-chart > svg > path:hover {
   filter: brightness(1.25);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .mix-bar > span {
+    transition: opacity 160ms ease, filter 160ms ease;
+  }
+}
+
+.mix-bar > span:active {
+  filter: brightness(1.25);
+}
+
+@media (hover: hover) {
+  .mix-bar:has(> span:hover) > span:not(:hover) {
+    opacity: 0.7;
+  }
+
+  .mix-bar > span:hover {
+    filter: brightness(1.25);
+  }
+}
+
 body.us-grid .sources {
   font-size: 1rem;
   font-variant-numeric: tabular-nums;

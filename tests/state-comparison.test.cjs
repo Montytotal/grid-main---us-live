@@ -53,6 +53,26 @@ test('compare state profiles, change the reference, restore a link and check eve
     })
     assert.deepEqual(layout, [], 'width ' + width + 'px: ' + layout)
   }
+  // Target the percentage label as well as the segment behind it.
+  const bars = page.locator('#mix-bars .mix-bar')
+  const gas = bars.first().locator('.gas')
+  const nuclear = bars.first().locator('.nuclear')
+  const otherGas = bars.nth(1).locator('.gas')
+  const appearance = segment => segment.evaluate(async node => {
+    await Promise.all(node.getAnimations().map(animation => animation.finished))
+    const style = getComputedStyle(node)
+    return [style.filter, style.opacity]
+  })
+  await gas.locator('b').hover()
+  assert.deepEqual(await appearance(gas), ['brightness(1.25)', '1'])
+  assert.deepEqual(await appearance(nuclear), ['none', '0.7'])
+  assert.deepEqual(await appearance(otherGas), ['none', '1'])
+  await nuclear.hover()
+  assert.deepEqual(await appearance(nuclear), ['brightness(1.25)', '1'])
+  await tab.hover()
+  assert.deepEqual(await appearance(nuclear), ['none', '1'])
+  assert.deepEqual(await appearance(gas), ['none', '1'])
+
   // A closed select changes its value on each arrow key. Explore two options,
   // commit only the second, then remove it without reaching for the pointer.
   const picker = page.locator('#add-state')
