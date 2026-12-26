@@ -132,3 +132,13 @@ test('the table survives disabled scripts, missing rows and invalid prices', asy
     assert.equal(await page.isVisible('a[download]'), true)
   }
 })
+
+test('calculator links preselect a known area and safely ignore invalid areas', async t => {
+  const page = await open(t)
+  for (const [request, area] of [['dc', 'DC'], ['invalid', 'US'], ['US', 'US']]) {
+    await page.goto('https://test.invalid/' + dir + '/?state=' + request + '#calculator')
+    assert.equal(await page.inputValue('#area'), area)
+    assert.equal(await page.inputValue('#usage'), '1000')
+    assert.equal(await page.locator('#price-map :checked').count(), area === 'US' ? 0 : 1)
+  }
+})
