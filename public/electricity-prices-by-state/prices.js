@@ -124,22 +124,101 @@
   }
   if (tiles.size !== rows.length) return
 
+  const runningCost = document.getElementById('running-cost')
+  const costArea = document.getElementById('cost-area')
+  const peer = document.getElementById('cost-peer')
+  const device = document.getElementById('device')
+  const appliance = document.getElementById('appliance')
+  const ev = document.getElementById('ev')
+  const costError = document.getElementById('cost-error')
+  const results = document.getElementById('cost-results')
+  const costRows = document.getElementById('cost-rows')
+  const energy = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 })
+
+  function costRow(code, annualKwh) {
+    const { name, price } = rates.get(code)
+    const row = document.createElement('div')
+    const heading = document.createElement('strong')
+    heading.textContent = name + ' · ' + price.toFixed(2) + '¢/kWh'
+    const amounts = document.createElement('dl')
+    const annualCost = annualKwh * price / 100
+    for (const [period, cost] of [['Monthly', annualCost / 12], ['Yearly', annualCost]]) {
+      const pair = document.createElement('div')
+      const label = document.createElement('dt')
+      const amount = document.createElement('dd')
+      label.textContent = period
+      amount.textContent = dollars.format(cost)
+      pair.append(label, amount)
+      amounts.append(pair)
+    }
+    row.append(heading, amounts)
+    return row
+  }
+
+  function runningEstimate() {
+    const isEV = device.value === 'ev'
+    appliance.hidden = isEV
+    ev.hidden = !isEV
+    const fields = (isEV ? ev : appliance).querySelectorAll('input')
+    let message = ''
+    for (const field of fields) {
+      const valid = field.value !== '' && field.validity.valid
+      field.setAttribute('aria-invalid', String(!valid))
+      if (!valid && !message) {
+        const label = field.labels[0].textContent.trim()
+        message = label + ' must be between ' + field.min + ' and ' + field.max + '.'
+      }
+    }
+    costError.textContent = message
+    costError.hidden = !message
+    results.hidden = Boolean(message)
+    if (message) return
+
+    const value = id => document.getElementById(id).valueAsNumber
+    const annualKwh = isEV
+      ? value('miles') * value('intensity') / 100 * 12
+      : value('watts') / 1000 * value('hours') * 365
+    document.getElementById('energy-use').textContent =
+      energy.format(annualKwh / 12) + ' kWh per month on average'
+    costRows.replaceChildren(costRow(area.value, annualKwh))
+    if (peer.value) costRows.append(costRow(peer.value, annualKwh))
+  }
+
+  function syncArea() {
+    for (const [code, radio] of tiles) radio.checked = area.value === code
+    costArea.value = area.value
+    if (peer.value === area.value) peer.value = ''
+    for (const option of peer.options) option.disabled = option.value === area.value
+    estimate()
+    runningEstimate()
+  }
+
+  for (const { name, code } of rates.values()) {
+    const label = code === 'DC' ? 'Washington, DC' : name
+    costArea.add(new Option(label, code))
+    peer.add(new Option(label, code))
+  }
+  for (const field of runningCost.querySelectorAll('input')) {
+    field.addEventListener('input', runningEstimate)
+  }
+  device.addEventListener('change', runningEstimate)
+  peer.addEventListener('change', runningEstimate)
+  costArea.addEventListener('change', () => {
+    area.value = costArea.value
+    syncArea()
+  })
   map.addEventListener('change', event => {
     area.value = event.target.value
-    estimate()
+    syncArea()
   })
-  area.addEventListener('change', () => {
-    for (const [code, radio] of tiles) radio.checked = area.value === code
-    estimate()
-  })
+  area.addEventListener('change', syncArea)
   usage.addEventListener('input', estimate)
   const requestedState = new URLSearchParams(location.search).get('state')?.toUpperCase()
-  if (rates.has(requestedState)) {
-    area.value = requestedState
-    const tile = tiles.get(requestedState)
-    if (tile) tile.checked = true
-  }
-  estimate()
+  if (rates.has(requestedState)) area.value = requestedState
+  if (area.value !== 'US') peer.value = 'US'
+  syncArea()
   calculator.hidden = false
+  runningCost.hidden = false
   if (location.hash === '#calculator') calculator.scrollIntoView()
+  if (location.hash === '#running-cost') runningCost.scrollIntoView()
 })()

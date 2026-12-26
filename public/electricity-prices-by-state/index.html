@@ -8,8 +8,8 @@
     <link rel="canonical" href="https://uspowerdata.com/electricity-prices-by-state/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Electricity Prices by State in 2025"><meta property="og:description" content="Map 2025 residential electricity prices across all 50 states and DC, estimate a monthly bill and compare the same usage at 2024 prices. Download all rates."><meta property="og:url" content="https://uspowerdata.com/electricity-prices-by-state/">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="prices.css?v=20261224">
-    <script src="prices.js?v=20261226" defer></script>
+    <link rel="stylesheet" href="prices.css?v=20261226-2">
+    <script src="prices.js?v=20261226-2" defer></script>
   </head>
   <body class="us-grid privacy-page">
     <header aria-label="Site">
@@ -36,7 +36,7 @@
 
       <section id="calculator" aria-labelledby="bill-heading" hidden>
         <h2 id="bill-heading">Electricity price map and bill calculator</h2>
-        <p>Pick a state on the map or from the list. Enter a month’s usage to see what it would cost at each year’s average rate. <a href="#comparison">Skip to the full table</a></p>
+        <p>Pick a state on the map or from the list. Enter a month’s usage to see what it would cost at each year’s average rate. <a href="#running-cost">Estimate appliance or EV costs</a> · <a href="#comparison">Skip to the full table</a></p>
         <div class="bill-layout">
           <div>
             <div id="price-map" role="radiogroup" aria-label="2025 residential price by state in cents per kWh"></div>
@@ -67,6 +67,57 @@
           </div>
         </div>
         <p class="note">Each tile represents one state or DC. We multiply your usage by the annual average price in cents per kWh and divide by 100 for dollars. Your utility’s fixed charges, rate tiers and time-of-use pricing can change your actual bill. Your entry stays in this browser.</p>
+      </section>
+
+      <section id="running-cost" aria-labelledby="running-heading" hidden>
+        <h2 id="running-heading">Appliance and EV charging costs</h2>
+        <p>Compare the same usage at 2025 average residential rates. Replace the example values with your own.</p>
+        <div class="cost-grid">
+          <div>
+            <label>What are you powering?
+              <select id="device">
+                <option value="appliance">Appliance</option>
+                <option value="ev">Electric car at home</option>
+              </select>
+            </label>
+            <div class="cost-pair" id="appliance">
+              <label>Power (watts)
+                <input id="watts" type="number" min="0" max="100000" step="any" inputmode="decimal" value="1500" aria-describedby="appliance-tip cost-error">
+              </label>
+              <label>Hours per day
+                <input id="hours" type="number" min="0" max="24" step="any" inputmode="decimal" value="2" aria-describedby="appliance-tip cost-error">
+              </label>
+              <p id="appliance-tip" class="note">Use the hours the appliance runs each day. We average 365 days over 12 months.</p>
+            </div>
+            <div class="cost-pair" id="ev" hidden>
+              <label>Miles per month
+                <input id="miles" type="number" min="0" max="100000" step="any" inputmode="decimal" value="1000" aria-describedby="ev-tip cost-error">
+              </label>
+              <label>kWh per 100 mi
+                <input id="intensity" type="number" min="0.01" max="500" step="any" inputmode="decimal" value="30" aria-describedby="ev-tip cost-error">
+              </label>
+              <p id="ev-tip" class="note">Count only miles charged at home. Enter energy use at the wall, including charging losses.</p>
+            </div>
+          </div>
+          <div>
+            <div class="cost-pair">
+              <label>State or DC
+                <select id="cost-area"></select>
+              </label>
+              <label>Compare with
+                <select id="cost-peer"><option value="">Choose area</option></select>
+              </label>
+            </div>
+            <div role="status" aria-atomic="true">
+              <p id="cost-error" hidden></p>
+              <div id="cost-results">
+                <p id="energy-use"></p>
+                <div id="cost-rows"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p class="note">Estimates use <a href="#source">EIA residential rates</a>. Actual costs depend on your utility’s pricing and when you use electricity. Your bill may already include this usage.</p>
       </section>
 
       <section id="comparison" aria-labelledby="compare-heading">
