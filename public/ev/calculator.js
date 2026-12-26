@@ -124,7 +124,7 @@
             <label>State or DC<select id="ev-area" disabled><option value="">Loading…</option></select></label>
             <label>Compare with<select id="ev-peer" disabled><option value="">No comparison</option></select></label>
           </div>
-          <label id="ev-custom-field">Your home rate (¢/kWh, optional)
+          <label id="ev-custom-field"><span id="ev-home-label">Your home rate (¢/kWh, optional)</span>
             <input id="ev-custom" type="number" min="0" max="1000" step="any" inputmode="decimal" placeholder="Use state average">
           </label>
           <p id="ev-rate-note">Loading residential prices…</p>
@@ -138,7 +138,7 @@
             </div>
           </div>
           <p>These estimates use 2025 average residential rates from the <a href="https://www.eia.gov/electricity/annual/html/epa_02_10.html">U.S. EIA</a>. Weather, driving conditions and time-of-use pricing can change your cost.</p>
-          <p>Vehicle ratings come from <a href="https://www.fueleconomy.gov/feg/download.shtml">FuelEconomy.gov</a>. Combined EPA ratings include charging losses. The latest model year may be incomplete.</p>
+          <p>The November 2026 snapshot of <a href="https://www.fueleconomy.gov/feg/download.shtml">FuelEconomy.gov</a> covers selected battery-electric cars and trucks. EPA combined ratings already include charging losses.</p>
         </div>
       </div>`
 
@@ -194,6 +194,12 @@
       const atHome = home.valueAsNumber / 100
       field('public-field').hidden = !(atHome < 1)
       field('custom-field').hidden = atHome === 0
+      if (rates.size) {
+        peer.disabled = atHome === 0
+        field('rate-note').textContent = atHome === 0
+          ? 'State rates only affect home charging. Your public rate applies to every mile.'
+          : 'The comparison uses the same mileage, charging split and public rate.'
+      }
       const primary = rates.get(area.value)
       const other = rates.get(peer.value)
       field('output').hidden = true
@@ -241,8 +247,11 @@
       compare.hidden = !other || atHome === 0
       if (!compare.hidden) {
         const total = homeKwh * other.price / 100 + publicCost
+        const difference = (total - cost) * 12
+        const savings = Math.abs(difference) < 0.005 ? 'the same yearly cost'
+          : usd.format(Math.abs(difference)) + (difference < 0 ? ' less' : ' more') + ' per year'
         compare.textContent = other.name + ' at ' + other.price + '¢/kWh at home · ' +
-          usd.format(total) + '/month · ' + usd.format(total * 12) + '/year'
+          usd.format(total) + '/month · ' + usd.format(total * 12) + '/year (' + savings + ')'
       }
       field('output').hidden = false
     }
@@ -285,8 +294,10 @@
         vehicles = data
         const makes = [...new Set(data.map(row => row[0]))].sort((a, b) => a.localeCompare(b))
         populate(make, 'Manual entry', makes)
+        const years = data.map(row => row[2])
         field('catalog').textContent = makes.length + ' makes · ' + data.length.toLocaleString('en-US') +
-          ' battery EV ratings. Choose manual entry if yours is missing.'
+          ' battery EV ratings · select models from ' + Math.min(...years) + '–' + Math.max(...years) +
+          '. Choose manual entry if yours is missing.'
       } catch {
         field('catalog').textContent = 'Vehicle ratings unavailable. Enter your own kWh per 100 miles.'
       }
@@ -314,10 +325,10 @@
         if (area.value !== 'US') peer.value = 'US'
         area.disabled = peer.disabled = false
         syncArea()
-        field('rate-note').textContent = 'The comparison uses the same mileage, charging split and public rate.'
       } catch {
         rates.clear()
         area.replaceChildren(new Option('Manual rate', ''))
+        field('home-label').textContent = 'Your home rate (¢/kWh)'
         custom.placeholder = 'Enter home rate'
         field('rate-note').textContent = 'State rates unavailable. Enter your home rate in cents per kWh.'
       }
