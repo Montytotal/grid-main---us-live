@@ -72,7 +72,7 @@ jobs:
             california-electricity florida-electricity us-solar-electricity \
             about methodology contact terms privacy \
             us-electricity-generation electricity-generation-by-state us-electricity-demand \
-            us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity pennsylvania-electricity texas-electricity comed-hourly-pricing
+            us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity new-york-electricity pennsylvania-electricity texas-electricity comed-hourly-pricing
           do
             test -s "public/$page/index.html"
           done
@@ -89,6 +89,7 @@ jobs:
           test -s public/florida-electricity/florida-electricity-2024-2025.csv
           test -s public/illinois-electricity/illinois.css
           test -s public/illinois-electricity/illinois-electricity-2024-2025.csv
+          test -s public/new-york-electricity/new-york-electricity-2024-2025.csv
           test -s public/pennsylvania-electricity/pennsylvania-electricity-2024-2025.csv
           test -s public/texas-electricity/texas-electricity-2024-2025.csv
           node --check public/electricity-prices-by-state/prices.js
@@ -123,6 +124,7 @@ jobs:
               'https://uspowerdata.com/california-electricity/',
               'https://uspowerdata.com/florida-electricity/',
               'https://uspowerdata.com/illinois-electricity/',
+              'https://uspowerdata.com/new-york-electricity/',
               'https://uspowerdata.com/pennsylvania-electricity/',
               'https://uspowerdata.com/texas-electricity/',
               'https://uspowerdata.com/comed-hourly-pricing/',
@@ -197,7 +199,7 @@ jobs:
             california-electricity florida-electricity us-solar-electricity \
             about methodology contact terms privacy \
             us-electricity-generation electricity-generation-by-state us-electricity-demand \
-            us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity pennsylvania-electricity texas-electricity comed-hourly-pricing
+            us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity new-york-electricity pennsylvania-electricity texas-electricity comed-hourly-pricing
           do
             fetch_public "https://uspowerdata.com/$page/?deploy=$GITHUB_RUN_ID" Googlebot /dev/null
           done
@@ -214,6 +216,7 @@ jobs:
               grep -Fq '<loc>https://uspowerdata.com/illinois-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/california-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/florida-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
+              grep -Fq '<loc>https://uspowerdata.com/new-york-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/pennsylvania-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/texas-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/comed-hourly-pricing/</loc>' /tmp/uspowerdata-sitemap.xml
