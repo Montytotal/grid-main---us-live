@@ -1607,7 +1607,11 @@ body.us-grid .pie-chart > svg > path:hover {
   }
 }
 
-.mix-bar > span:active {
+.mix-bar:has(> .is-tapped) > span:not(.is-tapped) {
+  opacity: 0.7;
+}
+
+.mix-bar > .is-tapped {
   filter: brightness(1.25);
 }
 

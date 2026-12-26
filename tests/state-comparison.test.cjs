@@ -180,3 +180,22 @@ test('compare state profiles, change the reference, restore a link and check eve
   assert.ok(await page.isEnabled('#add-state'))
   assert.deepEqual(errors, [])
 })
+
+test('tapping a fuel moves the highlight and tapping outside clears it', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ isMobile: true, hasTouch: true, viewport: { width: 390, height: 844 } })
+  page.setDefaultTimeout(5000)
+  await page.route('https://**', route => route.abort())
+  for (const path of ['new-york-electricity', 'electricity-generation-by-state']) {
+    await page.goto('file://' + join(root, path, 'index.html') + '#state-comparison')
+    const bar = page.locator('.mix-bar').first()
+    await bar.locator('.gas').tap()
+    assert.equal(await bar.locator('.gas.is-tapped').count(), 1)
+    await bar.locator('.nuclear').tap()
+    assert.equal(await page.locator('.mix-bar .is-tapped').count(), 1)
+    assert.equal(await bar.locator('.nuclear.is-tapped').count(), 1)
+    await page.locator('h1').tap()
+    assert.equal(await page.locator('.mix-bar .is-tapped').count(), 0)
+  }
+})
