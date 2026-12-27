@@ -117,12 +117,18 @@ test('centred headers, touch targets and optional notes on every published page'
           assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), path + ' ' + await button.innerText())
           const select = panel.locator('#comed-price-kind')
           if (await select.count()) {
+            // Wait for the native disclosure to render the control before testing tab order.
+            await select.waitFor({ state: 'visible' })
             await page.keyboard.press('Tab')
-            assert.ok(await select.evaluate(el => {
+            const layout = await select.evaluate(el => {
               const box = el.getBoundingClientRect()
               const panel = el.closest('details').getBoundingClientRect()
-              return el === document.activeElement && box.left - panel.left >= 10 && panel.right - box.right >= 10
-            }))
+              const active = document.activeElement
+              return { focused: active === el, active: active.id || active.tagName,
+                left: box.left - panel.left, right: panel.right - box.right }
+            })
+            assert.ok(layout.focused, path + ' Tab reached ' + layout.active + ' instead of the price selector')
+            assert.ok(layout.left >= 10 && layout.right >= 10, path + ' price selector margins ' + JSON.stringify(layout))
             await page.keyboard.press('Shift+Tab')
           }
           await button.press('Space')
