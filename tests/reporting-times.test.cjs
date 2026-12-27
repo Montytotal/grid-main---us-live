@@ -23,12 +23,12 @@ async function downloadBalance(page, hours, touch) {
 test('Local readings and charts survive tab changes and refreshes', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
-  const daily = JSON.parse(execFileSync('php', [join(__dirname, 'reporting-times.php'), '--daily-csv']))
+  const files = JSON.parse(execFileSync('php', [join(__dirname, 'reporting-times.php'), '--history-csv']))
   // Chrome's native download manager requests the CSV outside page routing.
   const server = createServer((request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname.slice(1)
-    if (!Object.hasOwn(daily, path)) return response.writeHead(404).end()
-    response.writeHead(200, { 'Content-Type': 'text/csv' }).end(daily[path])
+    if (!Object.hasOwn(files, path)) return response.writeHead(404).end()
+    response.writeHead(200, { 'Content-Type': 'text/csv' }).end(files[path])
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => server.close())
@@ -52,10 +52,12 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
     })
     await page.goto(origin + route)
     for (const period of ['past-year', 'all-time']) {
-      const path = 'data/us48-eia930-' + period + '.csv'
-      const link = page.locator('a[download="' + path.split('/')[1] + '"]')
-      assert.equal(new URL(await link.evaluate(a => a.href)).pathname, '/' + path)
-      assert.ok(daily[path])
+      for (const prefix of ['us48-eia930-', 'us-eia923-generation-']) {
+        const filename = prefix + period + '.csv'
+        const link = page.locator('a[download="' + filename + '"]')
+        assert.equal(new URL(await link.evaluate(a => a.href)).pathname, '/data/' + filename)
+        assert.ok(files['data/' + filename])
+      }
     }
     const zone = page.getByLabel('Chart time zone')
     assert.equal(await zone.isVisible(), javaScriptEnabled)
@@ -127,7 +129,17 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
         const [file] = await Promise.all([page.waitForEvent('download'), period === 'year' ? link.tap() : link.press('Enter')])
         const filename = 'us48-eia930-' + (period === 'year' ? 'past-year' : 'all-time') + '.csv'
         assert.equal(file.suggestedFilename(), filename)
-        assert.equal(await readFile(await file.path(), 'utf8'), daily['data/' + filename])
+        assert.equal(await readFile(await file.path(), 'utf8'), files['data/' + filename])
+
+        const fuel = panel.getByRole('link', { name: 'Download monthly CSV', exact: true })
+        const bounds = await fuel.boundingBox()
+        assert.ok(bounds.height >= 44 && bounds.x >= 0 && bounds.x + bounds.width <= 320)
+        const description = await fuel.getAttribute('aria-describedby')
+        assert.match(await panel.locator('#' + description).textContent(), /U.S. net generation.*GWh[\s\S]*pumped storage.*Blanks/)
+        const [csv] = await Promise.all([page.waitForEvent('download'), period === 'year' ? fuel.press('Enter') : fuel.tap()])
+        const name = 'us-eia923-generation-' + (period === 'year' ? 'past-year' : 'all-time') + '.csv'
+        assert.equal(csv.suggestedFilename(), name)
+        assert.equal(await readFile(await csv.path(), 'utf8'), files['data/' + name])
       }
       await page.locator('#fuel-groups summary').press('Enter')
       await page.locator('#country-notes summary').press('Enter')

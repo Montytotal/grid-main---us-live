@@ -367,7 +367,7 @@ body.us-grid.us-dashboard #history [role="tab"][aria-selected="true"] {
 }
 
 body.us-grid.us-dashboard #history .history-lede,
-body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage, .balance-download p) {
+body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage, .balance-download p, .fuel-download p) {
   margin: 0;
   color: var(--us-muted);
   font-size: 14px;
@@ -665,7 +665,12 @@ body.us-grid.us-dashboard .dashboard-price-grid .dashboard-price-value {
 }
 .us-dashboard .dashboard-button:hover { background: #21484c; }
 
-.us-dashboard .balance-download .dashboard-button {
+.us-dashboard .fuel-download {
+  grid-column: 1 / -1;
+  margin-top: 12px;
+}
+
+.us-dashboard :is(.balance-download, .fuel-download) .dashboard-button {
   display: inline-flex;
   align-items: center;
   gap: 8px;

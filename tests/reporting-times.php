@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 // Run with php tests/reporting-times.php. --page emits a local browser fixture.
+use KateMorley\Grid\Data\EiaHistoricalGeneration;
 use KateMorley\Grid\Data\UsStateMap;
 use KateMorley\Grid\State\Datum;
 use KateMorley\Grid\State\UsLatestView;
@@ -42,7 +43,11 @@ function sample(int $hour): UsState {
     }
     for ($i = 11; $i >= 0; --$i) {
         $time = ['timestamp' => strtotime("2026-01-01 -$i months")];
-        $latest['historical_generation']['history'][] = $time + ['generation' => $fuel];
+        $hours = (int)gmdate('t', $time['timestamp']) * 24;
+        $latest['historical_generation']['history'][] = $time + [
+            'generation' => $fuel,
+            'energy_gwh' => array_map(static fn ($gw) => $gw * $hours, $fuel),
+        ];
         $latest['historical_operations']['history'][] = $time + $balance;
     }
     $map = UsStateMap::build($latest);
@@ -55,8 +60,9 @@ function statusHtml(UsState $state): string {
     return ob_get_clean();
 }
 
-if (($argv[1] ?? '') === '--daily-csv') {
-    echo json_encode(UsTabs::dailyDownloads(sample(strtotime('2026-11-01T06:00:00Z'))), JSON_THROW_ON_ERROR);
+if (($argv[1] ?? '') === '--history-csv') {
+    $fixture = sample(strtotime('2026-11-01T06:00:00Z'));
+    echo json_encode(UsTabs::dailyDownloads($fixture) + UsTabs::monthlyDownloads($fixture), JSON_THROW_ON_ERROR);
     exit;
 }
 
@@ -163,3 +169,53 @@ ob_start();
 UsTabs::output($state);
 check(!str_contains(ob_get_clean(), 'Download daily CSV'), 'Download links without daily files');
 echo "Passed daily files, leap day, coverage, missing values and net exports.\n";
+
+// EIA-923 reports thousand MWh (GWh). Chart averages alone lose both
+// negative energy and the difference between missing and reported zero.
+function generationRows(string $period, array $values): array {
+    $rows = [];
+    foreach ($values as $code => $value) {
+        $rows[] = ['period' => $period, 'fueltypeid' => $code, 'generation' => $value];
+    }
+    return $rows;
+}
+$monthly = EiaHistoricalGeneration::buildFromRows(array_merge(
+    generationRows('2024-03', ['COW' => 744, 'HYC' => 5, 'HPS' => null, 'GEO' => 4, 'OTH' => 2, 'BIO' => 'NA']),
+    generationRows('2024-02', ['WND' => '1392', 'SUN' => '0', 'HYC' => 5, 'HPS' => -6.25, 'OTH' => 2]),
+    generationRows('2024-03', ['PET' => 2]),
+    generationRows('2024-03', ['PET' => 2, 'NGO' => '1e999']),
+    generationRows('2024-13', ['WND' => 9])
+))['history'];
+check(count($monthly) === 2 && $monthly[0]['generation']['wind'] == 2 && $monthly[1]['generation']['coal'] == 1,
+    'Leap February or March GW calculation');
+check($monthly[0]['energy_gwh'] === ['solar' => 0.0, 'wind' => 1392.0, 'hydro' => -1.25]
+    && $monthly[0]['generation']['hydro'] == 0, 'Lost signed hydro, zero solar or incomplete Other');
+check($monthly[1]['energy_gwh'] === ['coal' => 744.0, 'other' => 6.0], 'Missing, duplicate or invalid fuels');
+echo "Passed monthly energy, hours, zero, signs and incomplete groups.\n";
+
+// Both exports follow the chart's published months even with a missing month.
+$history = &$state->latest['historical_generation']['history'];
+$history = $monthly;
+for ($i = 0; $i < 11; ++$i) {
+    $month = gmdate('Y-m', strtotime("2024-05-01 +$i months"));
+    $history[] = EiaHistoricalGeneration::buildFromRows(generationRows($month, ['NGO' => 1.25]))['history'][0];
+}
+$history = array_reverse($history);
+$files = UsTabs::monthlyDownloads($state);
+$year = explode("\r\n", trim($files['data/us-eia923-generation-past-year.csv']));
+$all = explode("\r\n", trim($files['data/us-eia923-generation-all-time.csv']));
+check($year[0] === 'month,hours,coal_gwh,gas_gwh,oil_gwh,solar_gwh,wind_gwh,hydro_gwh,nuclear_gwh,biomass_gwh,other_gwh',
+    'Monthly column order or units');
+check(count($all) === 15 && count($year) === 14 && array_slice($all, 2) === array_slice($year, 1),
+    'Expected the same last 12 published months plus the gap');
+check($all[1] === '2024-02,696,,,,0,1392,-1.25,,,' && $year[1] === '2024-03,744,744,,,,,,,,6',
+    'Leap month, signs, zero or incomplete fuel groups');
+check($year[2] === '2024-04,720,,,,,,,,,' && end($year) === '2025-03,744,,1.25,,,,,,,', 'Missing month or end date');
+foreach ([[], [['energy_gwh' => []] + $monthly[0]]] as $example) {
+    $history = $example;
+    check(UsTabs::monthlyDownloads($state) === [], 'Monthly file without usable fuel data');
+    ob_start();
+    UsTabs::output($state);
+    check(!str_contains(ob_get_clean(), 'Download monthly CSV'), 'Monthly link without a file');
+}
+echo "Passed monthly CSV periods, column order, calendar gaps and unavailable history.\n";

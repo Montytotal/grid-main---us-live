@@ -172,6 +172,9 @@ class UsTabs {
   if ($hasGeneration) {
     UsGraph::outputSources($graphSeries, 'GW', $timeStep, $timeFormat, 2, $generationDate, $generationGap);
     self::outputGenerationCoverage($generationSeries, $daily);
+    if ($daily) {
+      self::outputMonthlyDownload($generationSeries, $seconds);
+    }
   } else {
     UsGraph::outputUnavailable('Generation history is unavailable for this period');
   }
@@ -384,13 +387,7 @@ class UsTabs {
     }
 ?>
               <div class="balance-download">
-                <a class="dashboard-button" download="<?= $file ?>" href="<?= $href ?>"
-                   aria-describedby="balance-csv-<?= $id ?>">
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
-                  </svg>
-                  Download <?= $daily ? 'daily' : 'hourly' ?> CSV
-                </a>
+<?php self::downloadLink($daily ? 'daily' : 'hourly', $file, $href, "balance-csv-$id"); ?>
                 <p id="balance-csv-<?= $id ?>">
 <?php if ($daily) { ?>
                   Lower 48 daily averages in GW. Dates follow Arizona time (UTC−7).
@@ -403,6 +400,18 @@ class UsTabs {
 <?php } ?>
                 </p>
               </div>
+<?php
+  }
+
+  private static function downloadLink(string $frequency, string $file, string $href, string $description): void {
+?>
+                <a class="dashboard-button" download="<?= $file ?>" href="<?= $href ?>"
+                   aria-describedby="<?= $description ?>">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+                  </svg>
+                  Download <?= $frequency ?> CSV
+                </a>
 <?php
   }
 
@@ -428,13 +437,75 @@ class UsTabs {
     return $csv;
   }
 
+  public static function monthlyDownloads(UsState $state): array {
+    $history = self::getHistoricalHistory($state);
+    $files = [];
+    foreach (self::PERIODS as $period) {
+      [, , , $seconds, , , , $range] = $period;
+      if ($range === 'live') {
+        continue;
+      }
+      $series = self::summarySeries([], $history, $range);
+      $csv = self::monthlyCsv($series);
+      if ($csv !== null) {
+        $files[self::monthlyPath($seconds)] = $csv;
+      }
+    }
+    return $files;
+  }
+
+  private static function monthlyPath(?int $seconds): string {
+    return 'data/us-eia923-generation-' . ($seconds === null ? 'all-time' : 'past-year') . '.csv';
+  }
+
+  private static function monthlyCsv(array $series): ?string {
+    if (!array_filter(array_column($series, 'energy_gwh'))) {
+      return null;
+    }
+    $csv = 'month,hours,' . implode('_gwh,', self::SOURCE_ORDER) . "_gwh\r\n";
+    $points = array_column($series, 'energy_gwh', 'timestamp');
+    $time = (int)$series[0]['timestamp'];
+    $last = (int)$series[count($series) - 1]['timestamp'];
+    // Month starts are UTC calendar labels. Include gaps and leap February.
+    while ($time <= $last) {
+      $hours = (int)gmdate('t', $time) * 24;
+      $row = [gmdate('Y-m', $time), $hours];
+      foreach (self::SOURCE_ORDER as $fuel) {
+        $row[] = $points[$time][$fuel] ?? '';
+      }
+      $csv .= implode(',', $row) . "\r\n";
+      $time += $hours * 3600;
+    }
+    return $csv;
+  }
+
+  private static function outputMonthlyDownload(array $series, ?int $seconds): void {
+    $csv = self::monthlyCsv($series);
+    if ($csv === null) {
+      return;
+    }
+    $path = self::monthlyPath($seconds);
+    $id = $seconds === null ? 'fuel-csv-all' : 'fuel-csv-year';
+    // EIA can revise a month without changing the covered dates.
+    $href = '/' . $path . '?v=' . hash('crc32b', $csv);
+?>
+              <div class="fuel-download">
+<?php self::downloadLink('monthly', basename($path), $href, $id); ?>
+                <p id="<?= $id ?>">
+                  U.S. net generation by fuel in GWh. Divide by each month’s hours for average GW.
+                  Hydro includes net pumped storage. Blanks mean missing or incomplete data.
+                </p>
+              </div>
+<?php
+  }
+
   private static function outputGenerationCoverage(array $series, bool $monthly): void {
     $first = (int)$series[0]['timestamp'];
     $last = (int)$series[count($series) - 1]['timestamp'];
 ?>
             <p class="operation-coverage">
 <?php if ($monthly) { ?>
-              EIA-923 monthly generation, <?= gmdate('M Y', $first) ?>&ndash;<?= gmdate('M Y', $last) ?>.
+              EIA-923 monthly U.S. generation, <?= gmdate('M Y', $first) ?>&ndash;<?= gmdate('M Y', $last) ?>.
 <?php } else { ?>
               EIA-930 hourly fuel mix, <?= UsStatus::chartTime($first, $last) ?>.
 <?php } ?>

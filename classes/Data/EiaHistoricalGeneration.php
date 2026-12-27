@@ -36,7 +36,12 @@ class EiaHistoricalGeneration
             throw new DataException('Missing EIA API key');
         }
 
-        $rows = self::fetchRows($apiKey);
+        return self::buildFromRows(self::fetchRows($apiKey));
+    }
+
+    public static function buildFromRows(array $rows): array
+    {
+        $reported = [];
         $months = [];
 
         foreach ($rows as $row) {
@@ -44,9 +49,10 @@ class EiaHistoricalGeneration
             $fuelType = (string)($row['fueltypeid'] ?? '');
 
             if (
-                !preg_match('/^\d{4}-\d{2}$/', $period)
+                !preg_match('/^\d{4}-(?:0[1-9]|1[0-2])$/', $period)
                 || !isset(self::FUEL_MAP[$fuelType])
                 || !is_numeric($row['generation'] ?? null)
+                || !is_finite((float)$row['generation'])
             ) {
                 continue;
             }
@@ -55,6 +61,7 @@ class EiaHistoricalGeneration
                 $months[$period] = self::emptyGeneration();
             }
 
+            $reported[$period][$fuelType] = ($reported[$period][$fuelType] ?? 0) + 1;
             $key = self::FUEL_MAP[$fuelType];
             $months[$period][$key] += (float)$row['generation'];
         }
@@ -92,7 +99,16 @@ class EiaHistoricalGeneration
                 continue;
             }
 
+            // Keep signed GWh before the chart's zero floor. A fuel group is
+            // exportable only when each component was reported exactly once.
+            foreach (self::FUEL_MAP as $code => $group) {
+                if (($reported[$period][$code] ?? 0) !== 1) {
+                    unset($energy[$group]);
+                }
+            }
+
             $history[] = [
+                'energy_gwh' => $energy,
                 'time' => $period,
                 'timestamp' => $start->getTimestamp(),
                 'generation' => $generation,
