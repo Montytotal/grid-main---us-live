@@ -62,7 +62,7 @@ function statusHtml(UsState $state): string {
 
 if (($argv[1] ?? '') === '--history-csv') {
     $fixture = sample(strtotime('2026-11-01T06:00:00Z'));
-    echo json_encode(UsTabs::dailyDownloads($fixture) + UsTabs::monthlyDownloads($fixture), JSON_THROW_ON_ERROR);
+    echo json_encode(UsTabs::dailyDownloads($fixture) + UsTabs::generationDownloads($fixture), JSON_THROW_ON_ERROR);
     exit;
 }
 
@@ -201,7 +201,7 @@ for ($i = 0; $i < 11; ++$i) {
     $history[] = EiaHistoricalGeneration::buildFromRows(generationRows($month, ['NGO' => 1.25]))['history'][0];
 }
 $history = array_reverse($history);
-$files = UsTabs::monthlyDownloads($state);
+$files = UsTabs::generationDownloads($state);
 $year = explode("\r\n", trim($files['data/us-eia923-generation-past-year.csv']));
 $all = explode("\r\n", trim($files['data/us-eia923-generation-all-time.csv']));
 check($year[0] === 'month,hours,coal_gwh,gas_gwh,oil_gwh,solar_gwh,wind_gwh,hydro_gwh,nuclear_gwh,biomass_gwh,other_gwh',
@@ -213,7 +213,7 @@ check($all[1] === '2024-02,696,,,,0,1392,-1.25,,,' && $year[1] === '2024-03,744,
 check($year[2] === '2024-04,720,,,,,,,,,' && end($year) === '2025-03,744,,1.25,,,,,,,', 'Missing month or end date');
 foreach ([[], [['energy_gwh' => []] + $monthly[0]]] as $example) {
     $history = $example;
-    check(UsTabs::monthlyDownloads($state) === [], 'Monthly file without usable fuel data');
+    check(UsTabs::generationDownloads($state) === [], 'Monthly file without usable fuel data');
     ob_start();
     UsTabs::output($state);
     check(!str_contains(ob_get_clean(), 'Download monthly CSV'), 'Monthly link without a file');
