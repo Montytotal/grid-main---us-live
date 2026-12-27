@@ -201,7 +201,13 @@ test('tapping a fuel moves the highlight and tapping outside clears it', async t
   }
 })
 
-test('wind guide ranks states by output and links to the advertised comparisons', async t => {
+test('wind guide ranks states by output and links to the advertised comparisons',
+  t => checkGuide(t, 'wind', 14, [['TX', 'WY'], ['IA', 'SD', 'TX']]))
+
+test('nuclear guide ranks states, scales their shares and restores both comparisons',
+  t => checkGuide(t, 'nuclear', 9, [['IL', 'PA', 'SC', 'GA', 'NC'], ['NH', 'SC', 'IL']]))
+
+async function checkGuide(t, source, column, comparisons) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true })
@@ -212,23 +218,29 @@ test('wind guide ranks states by output and links to the advertised comparisons'
     const path = u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname
     return handler.fulfill({ path: join(root, path) })
   })
-  const guide = 'https://state.test/us-wind-electricity/'
+  const guide = 'https://state.test/us-' + source + '-electricity/'
   await page.goto(guide)
-  // Columns 3 and 14 are total utility-scale generation and wind in GWh.
-  const previous = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], Number(r[14])]))
-  const leaders = data.filter(r => r[0] !== 'US').sort((a, b) => b[14] - a[14]).slice(0, 5)
+  // Column 3 is total utility-scale generation in GWh.
+  const previous = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], Number(r[column])]))
+  const leaders = data.filter(r => r[0] !== 'US').sort((a, b) => b[column] - a[column]).slice(0, 5)
   const expected = leaders.map(r => {
-    const wind = Number(r[14])
-    const change = wind - previous.get(r[0])
-    return [r[1], wind.toLocaleString('en-US'), change.toLocaleString('en-US', { signDisplay: 'always' }).replace('-', '−'),
-      (100 * wind / Number(r[3])).toFixed(1) + '%']
+    const output = Number(r[column])
+    const change = output - previous.get(r[0])
+    return [r[1], output.toLocaleString('en-US'), change.toLocaleString('en-US', { signDisplay: 'always' }).replace('-', '−'),
+      (100 * output / Number(r[3])).toFixed(1) + '%']
   })
   assert.deepEqual(await page.locator('tbody tr').evaluateAll(rows => rows.map(row =>
     Array.from(row.cells, cell => cell.textContent))), expected)
-  for (const [i, codes] of [['TX', 'WY'], ['IA', 'SD', 'TX']].entries()) {
+  if (source === 'nuclear') {
+    const widths = await page.locator('.share-track .nuclear').evaluateAll(bars =>
+      bars.map(bar => 100 * bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width))
+    assert.equal(widths.length, expected.length)
+    widths.forEach((width, i) => assert.ok(Math.abs(width - parseFloat(expected[i][3])) < 0.1))
+  }
+  for (const [i, codes] of comparisons.entries()) {
     await page.goto(guide)
     await page.locator('a[href*="#state-comparison="]').nth(i).tap()
     await page.waitForSelector('#share-table thead th')
     assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...codes])
   }
-})
+}

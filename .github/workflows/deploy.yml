@@ -69,7 +69,7 @@ jobs:
           test -s public/dashboard.css
           test -s public/uspowerdata-mark.webp
           for page in \
-            california-electricity florida-electricity us-solar-electricity us-wind-electricity \
+            california-electricity florida-electricity us-solar-electricity us-wind-electricity us-nuclear-electricity \
             about methodology contact terms privacy \
             us-electricity-generation electricity-generation-by-state us-electricity-demand \
             us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity new-york-electricity \
@@ -122,6 +122,7 @@ jobs:
               'https://uspowerdata.com/us-electricity-generation/',
               'https://uspowerdata.com/us-solar-electricity/',
               'https://uspowerdata.com/us-wind-electricity/',
+              'https://uspowerdata.com/us-nuclear-electricity/',
               'https://uspowerdata.com/electricity-generation-by-state/',
               'https://uspowerdata.com/us-electricity-demand/',
               'https://uspowerdata.com/us-cross-border-electricity-flow/',
@@ -204,7 +205,7 @@ jobs:
           grep -Fxq 'Sitemap: https://uspowerdata.com/sitemap.xml' /tmp/uspowerdata-robots.txt
 
           for page in \
-            california-electricity florida-electricity us-solar-electricity us-wind-electricity \
+            california-electricity florida-electricity us-solar-electricity us-wind-electricity us-nuclear-electricity \
             about methodology contact terms privacy \
             us-electricity-generation electricity-generation-by-state us-electricity-demand \
             us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity new-york-electricity \
@@ -221,6 +222,7 @@ jobs:
               grep -Fq '<loc>https://uspowerdata.com/us-electricity-generation/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/us-solar-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/us-wind-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
+              grep -Fq '<loc>https://uspowerdata.com/us-nuclear-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/electricity-generation-by-state/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/electricity-prices-by-state/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/illinois-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
