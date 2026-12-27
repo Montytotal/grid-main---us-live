@@ -51,6 +51,12 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       return handler.abort()
     })
     await page.goto(origin + route)
+    for (const period of ['day', 'week']) {
+      const name = 'us48-eia930-generation-past-' + period + '.csv'
+      const href = await page.locator('#tab-panel-' + period + ' .fuel-download a').evaluate(a => a.href)
+      assert.equal(new URL(href).pathname, '/data/' + name)
+      assert.ok(files['data/' + name])
+    }
     for (const period of ['past-year', 'all-time']) {
       for (const prefix of ['us48-eia930-', 'us-eia923-generation-']) {
         const filename = prefix + period + '.csv'
@@ -114,6 +120,17 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
           assert.ok(labels)
           assert.equal(await panel.locator('.operation-coverage [data-zone-times]').count(), 2)
           assert.ok((await panel.locator('.operation-coverage').first().textContent()).includes(times[i]))
+          if (label === 'Pacific') {
+            const fuel = panel.getByRole('link', { name: 'Download hourly fuel CSV', exact: true })
+            const box = await fuel.boundingBox()
+            assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= 320)
+            const description = await fuel.getAttribute('aria-describedby')
+            assert.match(await panel.locator('#' + description).textContent(), /MWh.*UTC.*Blanks[\s\S]*charging/)
+            const [csv] = await Promise.all([page.waitForEvent('download'), period === 'day' ? fuel.tap() : fuel.press('Enter')])
+            const name = 'us48-eia930-generation-past-' + period + '.csv'
+            assert.equal(csv.suggestedFilename(), name)
+            assert.equal(await readFile(await csv.path(), 'utf8'), files['data/' + name])
+          }
         }
       }
       for (const period of ['year', 'all']) {
