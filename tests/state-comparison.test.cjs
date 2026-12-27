@@ -11,6 +11,46 @@ const annual = readFileSync(join(root, route, 'state-generation-2024-2025.csv'),
   .trim().split(/\r?\n/).slice(1).map(row => row.split(','))
 const data = annual.filter(row => row[2] === '2025')
 
+test('natural gas guide compares gas declines with total changes and opens both state groups', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true })
+  page.setDefaultTimeout(5000)
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== 'https://state.test') return handler.abort()
+    return handler.fulfill({ path: join(root, u.pathname, u.pathname.endsWith('/') ? 'index.html' : '') })
+  })
+  const guide = 'https://state.test/us-natural-gas-electricity/'
+  await page.goto(guide)
+  const prior = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], r]))
+  const changes = data.filter(r => !['US', 'DC'].includes(r[0])).map(row => {
+    const delta = i => Number(row[i]) - Number(prior.get(row[0])[i])
+    return { code: row[0], name: row[1], gas: delta(7), total: delta(3) }
+  })
+  assert.equal(changes.length, 50)
+  const count = changes.filter(r => r.gas < 0 && r.total > 0).length
+  assert.ok((await page.locator('.overview').innerText()).includes('In ' + count + ' states'))
+  const ranked = changes.sort((a, b) => a.gas - b.gas).slice(0, 5)
+  const signed = n => n.toLocaleString('en-US', { signDisplay: 'always' }).replace('-', '−')
+  const rows = await page.locator('.changes tbody tr').evaluateAll(nodes =>
+    nodes.map(row => Array.from(row.cells, c => c.textContent)))
+  assert.deepEqual(rows, ranked.map(r => [r.name, signed(r.gas), signed(r.total)]))
+  const bars = await page.locator('.decline .gas').evaluateAll(nodes => nodes.map(el =>
+    el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width))
+  assert.equal(bars.length, 5)
+  bars.forEach((width, i) => assert.ok(Math.abs(width - ranked[i].gas / ranked[0].gas) < .001))
+  const groups = [ranked.map(r => r.code), ['TX', 'FL', 'PA', 'RI']]
+  for (const [i, codes] of groups.entries()) {
+    await page.goto(guide)
+    const link = page.locator('a[href*="#state-comparison="]').nth(i)
+    if (i) await link.tap()
+    else await link.press('Enter')
+    await page.waitForSelector('#share-table thead th')
+    assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...codes])
+  }
+})
+
 test('compare state profiles, change the reference, restore a link and check every source', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
