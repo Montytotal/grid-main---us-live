@@ -182,6 +182,47 @@ test('compare state profiles, change the reference, restore a link and check eve
   assert.deepEqual(errors, [])
 })
 
+test('coal guide separates majority shares from the largest annual gains', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true })
+  page.setDefaultTimeout(5000)
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== 'https://state.test') return handler.abort()
+    const path = u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname
+    return handler.fulfill({ path: join(root, path) })
+  })
+  const guide = 'https://state.test/us-coal-electricity/'
+  await page.goto(guide)
+  const previous = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], Number(r[4])]))
+  const gain = r => Number(r[4]) - previous.get(r[0])
+  const share = r => 100 * Number(r[4]) / Number(r[3])
+  const states = data.filter(r => !['US', 'DC'].includes(r[0]))
+  const majority = states.filter(r => share(r) > 50).sort((a, b) => share(b) - share(a))
+  const leaders = states.sort((a, b) => gain(b) - gain(a)).slice(0, 5)
+  const total = leaders.reduce((sum, row) => sum + gain(row), 0)
+  const fraction = 100 * total / gain(data.find(r => r[0] === 'US'))
+  const growth = await page.locator('section[aria-labelledby="growth"]').innerText()
+  assert.ok(growth.includes(total.toLocaleString('en-US') + ' GWh'))
+  assert.ok(growth.includes(fraction.toFixed(1) + '%'))
+  const rows = await page.locator('tbody tr').evaluateAll(rows => rows.map(row =>
+    Array.from(row.cells, cell => cell.textContent)))
+  assert.deepEqual(rows, majority.map(r => [r[1], Number(r[4]).toLocaleString('en-US'), share(r).toFixed(1) + '%']))
+  const widths = await page.locator('.share-track .coal').evaluateAll(bars =>
+    bars.map(b => 100 * b.getBoundingClientRect().width / b.parentElement.getBoundingClientRect().width))
+  assert.equal(widths.length, majority.length)
+  widths.forEach((width, i) => assert.ok(Math.abs(width - share(majority[i])) < 0.1))
+  for (const [i, group] of [majority, leaders].entries()) {
+    await page.goto(guide)
+    const link = page.locator('a[href*="#state-comparison="]').nth(i)
+    if (i) await link.tap()
+    else await link.press('Enter')
+    await page.waitForSelector('#share-table thead th')
+    assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...group.map(r => r[0])])
+  }
+})
+
 test('tapping a fuel moves the highlight and tapping outside clears it', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
