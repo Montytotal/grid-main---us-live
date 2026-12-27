@@ -346,6 +346,46 @@ class UsTabs {
 <?php } ?>
             </p>
 <?php
+    if (!$daily) {
+      self::outputHourlyDownload($series, $coverage);
+    }
+  }
+
+  private static function outputHourlyDownload(array $series, array $coverage): void {
+    // Embed the small 24/168-hour window so a later Pages build cannot change
+    // the file under an open chart. Use complete hours before chart averaging.
+    $points = array_column($series, null, 'timestamp');
+    $csv = "hour_ending_utc,demand_gw,net_generation_gw,net_imports_gw\r\n";
+    for ($hour = $coverage['first']; $hour <= $coverage['last']; $hour += 3600) {
+      $point = $points[$hour] ?? null;
+      $csv .= gmdate('Y-m-d\TH:i:s\Z', $hour) . ',';
+      $csv .= $point === null ? ',,' : implode(',', [
+        (float)$point['demand'],
+        (float)$point['generation'],
+        (float)$point['net_imports'] + 0.0, // Normalize negative zero after reversing EIA interchange.
+      ]);
+      $csv .= "\r\n";
+    }
+    $hours = $coverage['expected'];
+    $end = gmdate('Ymd\THi\Z', $coverage['last']);
+?>
+              <div class="balance-download">
+                <a class="dashboard-button" download="us48-eia930-balance-<?= $hours ?>h-<?= $end ?>.csv"
+                   href="data:text/csv;charset=utf-8;base64,<?= base64_encode($csv) ?>"
+                   aria-describedby="balance-csv-<?= $hours ?>">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+                  </svg>
+                  Download hourly CSV
+                </a>
+                <p id="balance-csv-<?= $hours ?>">
+                  Lower 48 grid balance in GW by hour ending in UTC. Negative net imports mean net exports.
+<?php if ($coverage['reported'] < $hours) { ?>
+                  Hours without a complete balance have blank values.
+<?php } ?>
+                </p>
+              </div>
+<?php
   }
 
   private static function outputGenerationCoverage(array $series, bool $monthly): void {
