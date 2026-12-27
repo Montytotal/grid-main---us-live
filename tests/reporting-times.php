@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 // Run with php tests/reporting-times.php. --page emits a local browser fixture.
 use KateMorley\Grid\Data\EiaHistoricalGeneration;
+use KateMorley\Grid\Data\UsLatestGeneration;
 use KateMorley\Grid\Data\UsStateMap;
 use KateMorley\Grid\State\Datum;
 use KateMorley\Grid\State\UsLatestView;
@@ -39,6 +40,9 @@ function sample(int $hour): UsState {
     for ($i = 167; $i >= 0; --$i) {
         $time = ['timestamp' => $hour - $i * 3600];
         $latest['history'][] = $time + ['generation' => $fuel];
+        $latest['hourly_energy_mwh'][gmdate('Y-m-d\TH', $time['timestamp'])] = [
+            'COL' => 77000, 'NG' => 200000, 'NUC' => 97000, 'WND' => 58000, 'WAT' => 48000, 'BAT' => -2000,
+        ];
         $latest['operations']['history'][] = $time + $balance;
     }
     for ($i = 11; $i >= 0; --$i) {
@@ -62,7 +66,7 @@ function statusHtml(UsState $state): string {
 
 if (($argv[1] ?? '') === '--history-csv') {
     $fixture = sample(strtotime('2026-11-01T06:00:00Z'));
-    echo json_encode(UsTabs::dailyDownloads($fixture) + UsTabs::monthlyDownloads($fixture), JSON_THROW_ON_ERROR);
+    echo json_encode(UsTabs::dailyDownloads($fixture) + UsTabs::generationDownloads($fixture), JSON_THROW_ON_ERROR);
     exit;
 }
 
@@ -201,7 +205,7 @@ for ($i = 0; $i < 11; ++$i) {
     $history[] = EiaHistoricalGeneration::buildFromRows(generationRows($month, ['NGO' => 1.25]))['history'][0];
 }
 $history = array_reverse($history);
-$files = UsTabs::monthlyDownloads($state);
+$files = UsTabs::generationDownloads($state);
 $year = explode("\r\n", trim($files['data/us-eia923-generation-past-year.csv']));
 $all = explode("\r\n", trim($files['data/us-eia923-generation-all-time.csv']));
 check($year[0] === 'month,hours,coal_gwh,gas_gwh,oil_gwh,solar_gwh,wind_gwh,hydro_gwh,nuclear_gwh,biomass_gwh,other_gwh',
@@ -213,9 +217,50 @@ check($all[1] === '2024-02,696,,,,0,1392,-1.25,,,' && $year[1] === '2024-03,744,
 check($year[2] === '2024-04,720,,,,,,,,,' && end($year) === '2025-03,744,,1.25,,,,,,,', 'Missing month or end date');
 foreach ([[], [['energy_gwh' => []] + $monthly[0]]] as $example) {
     $history = $example;
-    check(UsTabs::monthlyDownloads($state) === [], 'Monthly file without usable fuel data');
+    check(count(UsTabs::generationDownloads($state)) === 2, 'Only hourly files without usable monthly data');
     ob_start();
     UsTabs::output($state);
     check(!str_contains(ob_get_clean(), 'Download monthly CSV'), 'Monthly link without a file');
 }
 echo "Passed monthly CSV periods, column order, calendar gaps and unavailable history.\n";
+
+// Keep original hourly MWh separate from the chart's nonnegative GW groups.
+function fuelRow(string $time, string $fueltype, string $key, ?float $value): array {
+    return ['respondent' => 'US48'] + compact('time', 'fueltype', 'key', 'value');
+}
+$end = '2026-11-01T06';
+$fuel = UsLatestGeneration::buildFromRows([
+    fuelRow('2026-11-01T07', 'NG', 'gas', 1), // Too few fuels to advance the window.
+    fuelRow($end, 'NG', 'gas', 2345.5),
+    fuelRow($end, 'WND', 'wind', 0),
+    fuelRow($end, 'OIL', 'oil', null),
+    fuelRow($end, 'OTH', 'other', -4),
+    fuelRow($end, 'GEO', 'other', 850),
+    fuelRow($end, 'SNB', 'other', 105),
+    fuelRow($end, 'BAT', 'battery_storage', -1200),
+    fuelRow($end, 'PS', 'other_storage', 2050),
+    fuelRow('2026-11-01T05', 'NG', 'gas', 500),
+    fuelRow('2026-11-01T05', 'COL', 'coal', 700),
+    fuelRow('2026-11-01T05', 'COL', 'coal', 700),
+    ['respondent' => 'OTHER'] + fuelRow($end, 'SUN', 'solar', 300),
+]);
+check($fuel['time'] === $end && $fuel['generation']['other'] == 0.955
+    && $fuel['battery_storage'] == -1.2, 'Changed the plotted generation or battery flow');
+$state->latest = $fuel;
+$files = UsTabs::generationDownloads($state);
+$day = explode("\r\n", trim($files['data/us48-eia930-generation-past-day.csv']));
+$week = explode("\r\n", trim($files['data/us48-eia930-generation-past-week.csv']));
+check(count($day) === 25 && count($week) === 169 && array_slice($day, 1) === array_slice($week, -24),
+    'Expected the same last 24 hours');
+check($day[0] === 'hour_ending_utc,coal_mwh,gas_mwh,oil_mwh,solar_mwh,wind_mwh,hydro_mwh,nuclear_mwh,'
+    . 'geothermal_mwh,solar_with_battery_mwh,wind_with_battery_mwh,other_mwh,unknown_mwh,'
+    . 'battery_storage_mwh,pumped_storage_mwh,other_storage_mwh,unknown_storage_mwh', 'Hourly fuel units');
+check($day[22] === '2026-11-01T04:00:00Z' . str_repeat(',', 16), 'Missing hour should be blank');
+check($day[23] === '2026-11-01T05:00:00Z,,500' . str_repeat(',', 14), 'Duplicate coal reading');
+check($day[24] === '2026-11-01T06:00:00Z,,2345.5,,,0,,,850,105,,-4,,-1200,2050,,', 'Fuel or storage changed');
+unset($state->latest['hourly_energy_mwh']);
+check(UsTabs::generationDownloads($state) === [], 'No CSV from rounded or zero-filled graph data');
+ob_start();
+UsTabs::output($state);
+check(!str_contains(ob_get_clean(), 'Download hourly fuel CSV'), 'Hourly link with no file');
+echo "Passed hourly fuels, gaps, duplicate readings, repeated hour and signed storage.\n";

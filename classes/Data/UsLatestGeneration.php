@@ -8,8 +8,17 @@ class UsLatestGeneration
 {
     public static function fetch(): array
     {
-        $source = self::fetchRows();
-        $rows = $source['rows'];
+        return self::buildFromRows(EiaFuelMix::fetchSample());
+    }
+
+    /** Normalized EIA-930 rows, already filtered for non-numeric readings. */
+    public static function buildFromRows(array $rows): array
+    {
+        $source = [
+            'key' => 'eia',
+            'label' => 'EIA',
+            'detail' => 'EIA hourly US fuel-mix data',
+        ];
 
         if (!$rows) {
             throw new \RuntimeException('No US fuel mix rows returned.');
@@ -19,6 +28,7 @@ class UsLatestGeneration
         $rows = self::selectUsWideRows($rows);
 
         $generationRows = [];
+        $energyByTime = [];
         $batteryByTime = [];
         $periodCounts = [];
         $periodRespondents = [];
@@ -27,8 +37,17 @@ class UsLatestGeneration
             $rowTime = (string) ($row['time'] ?? '');
             $respondent = (string) ($row['respondent'] ?? '');
 
-            if ($rowTime === '') {
+            if ($rowTime === '' || !is_numeric($row['value'] ?? null) || !is_finite((float) $row['value'])) {
                 continue;
+            }
+
+            // Save the reported MWh before grouping fuels or applying the chart's
+            // zero floor. Never combine regional rows or choose between duplicates.
+            $code = (string) ($row['fueltype'] ?? '');
+            if ($respondent === 'US48' && $code !== '') {
+                $energyByTime[$rowTime][$code] = array_key_exists($code, $energyByTime[$rowTime] ?? [])
+                    ? null
+                    : (float) $row['value'];
             }
 
             // Storage rows are signed hourly energy. Keep batteries separate
@@ -94,18 +113,15 @@ class UsLatestGeneration
         return [
             'time' => $latestTime,
             'respondent' => 'US48',
-            'source' => [
-                'key' => $source['key'],
-                'label' => $source['label'],
-                'detail' => $source['detail'],
-            ],
+            'source' => $source,
+            'hourly_energy_mwh' => $energyByTime,
             'generation' => $generation,
             'battery_storage' => $batteryByTime[$latestTime] ?? null,
             'history' => self::buildHistory($history, $batteryByTime, $latestTime),
             'diagnostics' => [
                 'source' => $source['key'],
                 'source_label' => $source['label'],
-                'source_errors' => $source['errors'],
+                'source_errors' => [],
                 'row_count' => count($rows),
                 'raw_row_count' => $rowCount,
                 'latest_row_count' => count($latestRows),
@@ -120,17 +136,6 @@ class UsLatestGeneration
                     ? count($periodRespondents[$latestTime])
                     : 0,
             ],
-        ];
-    }
-
-    private static function fetchRows(): array
-    {
-        return [
-            'rows' => EiaFuelMix::fetchSample(),
-            'key' => 'eia',
-            'label' => 'EIA',
-            'detail' => 'EIA hourly US fuel-mix data',
-            'errors' => [],
         ];
     }
 

@@ -74,7 +74,7 @@ try {
     'index.html' => renderUsPage($state, './'),
     'us/index.html' => renderUsPage($state, '../'),
     'favicon.svg' => Favicon::create($state->datum->types),
-  ] + UsTabs::dailyDownloads($state) + UsTabs::monthlyDownloads($state);
+  ] + UsTabs::dailyDownloads($state) + UsTabs::generationDownloads($state);
   $ads = UsAds::adsTxt();
 
   if ($ads !== null) {

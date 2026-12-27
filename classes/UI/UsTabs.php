@@ -42,6 +42,15 @@ class UsTabs {
     'other'
   ];
 
+  // Keep EIA-930 codes separate, including sources grouped as Other on the plot.
+  private const HOURLY_FUELS = [
+    'COL' => 'coal', 'NG' => 'gas', 'OIL' => 'oil', 'SUN' => 'solar',
+    'WND' => 'wind', 'WAT' => 'hydro', 'NUC' => 'nuclear', 'GEO' => 'geothermal',
+    'SNB' => 'solar_with_battery', 'WNB' => 'wind_with_battery',
+    'OTH' => 'other', 'UNK' => 'unknown', 'BAT' => 'battery_storage',
+    'PS' => 'pumped_storage', 'OES' => 'other_storage', 'UES' => 'unknown_storage',
+  ];
+
   public static function output(UsState $state): void {
     $history = self::getHistory($state);
     $historicalHistory = self::getHistoricalHistory($state);
@@ -172,9 +181,7 @@ class UsTabs {
   if ($hasGeneration) {
     UsGraph::outputSources($graphSeries, 'GW', $timeStep, $timeFormat, 2, $generationDate, $generationGap);
     self::outputGenerationCoverage($generationSeries, $daily);
-    if ($daily) {
-      self::outputMonthlyDownload($generationSeries, $seconds);
-    }
+    self::outputFuelDownload($state, $generationSeries, $seconds, $daily);
   } else {
     UsGraph::outputUnavailable('Generation history is unavailable for this period');
   }
@@ -437,25 +444,55 @@ class UsTabs {
     return $csv;
   }
 
-  public static function monthlyDownloads(UsState $state): array {
-    $history = self::getHistoricalHistory($state);
+  public static function generationDownloads(UsState $state): array {
+    $hours = self::getHistory($state);
+    $months = self::getHistoricalHistory($state);
     $files = [];
     foreach (self::PERIODS as $period) {
       [, , , $seconds, , , , $range] = $period;
-      if ($range === 'live') {
-        continue;
-      }
-      $series = self::summarySeries([], $history, $range);
-      $csv = self::monthlyCsv($series);
+      $monthly = $range !== 'live';
+      $series = $monthly
+        ? self::summarySeries([], $months, $range)
+        : self::periodSeries($hours, $seconds);
+      $csv = self::fuelCsv($state, $series, $seconds, $monthly);
       if ($csv !== null) {
-        $files[self::monthlyPath($seconds)] = $csv;
+        $files[self::fuelPath($seconds, $monthly)] = $csv;
       }
     }
     return $files;
   }
 
-  private static function monthlyPath(?int $seconds): string {
-    return 'data/us-eia923-generation-' . ($seconds === null ? 'all-time' : 'past-year') . '.csv';
+  private static function fuelPath(?int $seconds, bool $monthly): string {
+    if ($monthly) {
+      return 'data/us-eia923-generation-' . ($seconds === null ? 'all-time' : 'past-year') . '.csv';
+    }
+    return 'data/us48-eia930-generation-' . ($seconds === 86400 ? 'past-day' : 'past-week') . '.csv';
+  }
+
+  private static function fuelCsv(UsState $state, array $series, ?int $seconds, bool $monthly): ?string {
+    if ($monthly) {
+      return self::monthlyCsv($series);
+    }
+    $energy = $state->latest['hourly_energy_mwh'] ?? [];
+    if (!$series || !$energy) {
+      return null;
+    }
+
+    // End at the chart's latest usable fuel hour, even if another feed is newer.
+    $window = self::coverage($series, 3600, $seconds);
+    $csv = 'hour_ending_utc,' . implode('_mwh,', self::HOURLY_FUELS) . "_mwh\r\n";
+    $reported = false;
+    for ($hour = $window['first']; $hour <= $window['last']; $hour += 3600) {
+      $time = gmdate('Y-m-d\TH', $hour);
+      $row = [$time . ':00:00Z'];
+      foreach (array_keys(self::HOURLY_FUELS) as $code) {
+        $value = $energy[$time][$code] ?? null;
+        $row[] = $value ?? '';
+        $reported = $reported || $value !== null;
+      }
+      $csv .= implode(',', $row) . "\r\n";
+    }
+    return $reported ? $csv : null;
   }
 
   private static function monthlyCsv(array $series): ?string {
@@ -479,21 +516,31 @@ class UsTabs {
     return $csv;
   }
 
-  private static function outputMonthlyDownload(array $series, ?int $seconds): void {
-    $csv = self::monthlyCsv($series);
+  private static function outputFuelDownload(UsState $state, array $series, ?int $seconds, bool $monthly): void {
+    $csv = self::fuelCsv($state, $series, $seconds, $monthly);
     if ($csv === null) {
       return;
     }
-    $path = self::monthlyPath($seconds);
-    $id = $seconds === null ? 'fuel-csv-all' : 'fuel-csv-year';
-    // EIA can revise a month without changing the covered dates.
+    $path = self::fuelPath($seconds, $monthly);
+    $id = $monthly
+      ? ($seconds === null ? 'fuel-csv-all' : 'fuel-csv-year')
+      : ($seconds === 86400 ? 'fuel-csv-day' : 'fuel-csv-week');
+    // Revisions may leave the reporting window unchanged.
     $href = '/' . $path . '?v=' . hash('crc32b', $csv);
 ?>
               <div class="fuel-download">
-<?php self::downloadLink('monthly', basename($path), $href, $id); ?>
+<?php self::downloadLink($monthly ? 'monthly' : 'hourly fuel', basename($path), $href, $id); ?>
                 <p id="<?= $id ?>">
+<?php if ($monthly) { ?>
                   U.S. net generation by fuel in GWh. Divide by each month’s hours for average GW.
                   Hydro includes net pumped storage. Blanks mean missing or incomplete data.
+<?php } else { ?>
+                  Lower 48 net generation in MWh by hour ending in UTC. Blanks mean unavailable.
+                  Negative battery values show charging. The chart groups sources and clips negative values at zero.
+<?php if ($seconds === 604800) { ?>
+                  The chart averages six-hour blocks.
+<?php } ?>
+<?php } ?>
                 </p>
               </div>
 <?php
