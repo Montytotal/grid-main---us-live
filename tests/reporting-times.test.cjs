@@ -2,6 +2,7 @@
 const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
+const { readFile } = require('node:fs/promises')
 const { join } = require('node:path')
 const { chromium } = require('playwright-core')
 
@@ -10,12 +11,21 @@ const origin = 'https://dashboard.test'
 const times = ['1:00 AM EST', '1:00 AM CDT', '12:00 AM MDT', '11:00 PM PDT']
 const zones = ['Eastern', 'Central', 'Mountain', 'Pacific']
 
+async function downloadBalance(page, hours, touch) {
+  const link = page.getByRole('link', { name: 'Download hourly CSV', exact: true })
+  const [file] = await Promise.all([page.waitForEvent('download'), touch ? link.tap() : link.press('Enter')])
+  assert.equal(file.suggestedFilename(), 'us48-eia930-balance-' + hours + 'h-20261101T0600Z.csv')
+  const rows = (await readFile(await file.path(), 'utf8')).trimEnd().split('\r\n')
+  assert.equal(rows.length, hours + 1)
+  assert.deepEqual(rows.slice(-2), ['2026-11-01T05:00:00Z,482,480,2', '2026-11-01T06:00:00Z,482,480,2'])
+}
+
 test('Local readings and charts survive tab changes and refreshes', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
   for (const [route, javaScriptEnabled] of [['/', true], ['/us/', false]]) {
     const html = execFileSync('php', [join(__dirname, 'reporting-times.php'), '--page', route], { encoding: 'utf8' })
-    const page = await browser.newPage({ javaScriptEnabled, timezoneId: 'Asia/Tokyo' })
+    const page = await browser.newPage({ javaScriptEnabled, timezoneId: 'Asia/Tokyo', hasTouch: true })
     page.setDefaultTimeout(4000)
     const errors = []
     page.on('pageerror', err => errors.push(err.message))
@@ -44,9 +54,10 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       const problems = await page.evaluate(() => {
         const issues = []
         if (document.documentElement.scrollWidth > innerWidth) issues.push('page overflow')
-        for (const node of document.querySelectorAll('.us-clocks > span, .us-clocks strong, #history-zone')) {
+        for (const node of document.querySelectorAll('.us-clocks > span, .us-clocks strong, #history-zone, #tab-panel-day .balance-download a')) {
           const rect = node.getBoundingClientRect()
           if (rect.left < 0 || rect.right > innerWidth || node.scrollWidth > node.clientWidth + 1) issues.push(node.innerText)
+          if (node.matches('a') && rect.height < 44) issues.push('small download target')
         }
         const columns = new Set([...document.querySelectorAll('#status .us-clocks > span')].map(n => n.offsetLeft))
         if (columns.size !== (innerWidth < 620 ? 2 : 4)) issues.push('wrong column count')
@@ -54,6 +65,7 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       })
       assert.deepEqual(problems, [], 'width ' + width + ': ' + problems.join(', '))
     }
+    await downloadBalance(page, 24, false)
     if (javaScriptEnabled) {
       await page.setViewportSize({ width: 320, height: 760 })
       const graph = page.locator('#tab-panel-day .us-history-demand .graph')
@@ -110,6 +122,7 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       assert.equal(await graph.locator('svg + div').isVisible(), true)
       const week = page.locator('#tab-panel-week .us-history-generation .graph')
       await page.locator('#tab-week').click()
+      await downloadBalance(page, 168, true)
       // Focusing an offscreen chart scrolls it under the last pointer position.
       // Start at a known sample, independent of prior pointer inspection.
       await page.mouse.move(0, 0)

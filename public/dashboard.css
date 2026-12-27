@@ -367,7 +367,7 @@ body.us-grid.us-dashboard #history [role="tab"][aria-selected="true"] {
 }
 
 body.us-grid.us-dashboard #history .history-lede,
-body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage) {
+body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage, .balance-download p) {
   margin: 0;
   color: var(--us-muted);
   font-size: 14px;
@@ -664,6 +664,14 @@ body.us-grid.us-dashboard .dashboard-price-grid .dashboard-price-value {
   text-decoration: none;
 }
 .us-dashboard .dashboard-button:hover { background: #21484c; }
+
+.us-dashboard .balance-download .dashboard-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0 0 8px;
+}
 
 body.us-grid.us-dashboard footer {
   border-color: var(--us-border-soft);
