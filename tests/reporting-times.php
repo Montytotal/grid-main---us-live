@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 // Run with php tests/reporting-times.php. --page emits a local browser fixture.
+use KateMorley\Grid\Data\EiaHistoricalGeneration;
 use KateMorley\Grid\Data\UsStateMap;
 use KateMorley\Grid\State\Datum;
 use KateMorley\Grid\State\UsLatestView;
@@ -163,3 +164,26 @@ ob_start();
 UsTabs::output($state);
 check(!str_contains(ob_get_clean(), 'Download daily CSV'), 'Download links without daily files');
 echo "Passed daily files, leap day, coverage, missing values and net exports.\n";
+
+// EIA-923 reports thousand MWh (GWh). Chart averages alone lose both
+// negative energy and the difference between missing and reported zero.
+function generationRows(string $period, array $values): array {
+    $rows = [];
+    foreach ($values as $code => $value) {
+        $rows[] = ['period' => $period, 'fueltypeid' => $code, 'generation' => $value];
+    }
+    return $rows;
+}
+$monthly = EiaHistoricalGeneration::buildFromRows(array_merge(
+    generationRows('2024-03', ['COW' => 744, 'HYC' => 5, 'HPS' => null, 'GEO' => 4, 'OTH' => 2, 'BIO' => 'NA']),
+    generationRows('2024-02', ['WND' => '1392', 'SUN' => '0', 'HYC' => 5, 'HPS' => -6.25, 'OTH' => 2]),
+    generationRows('2024-03', ['PET' => 2]),
+    generationRows('2024-03', ['PET' => 2, 'NGO' => '1e999']),
+    generationRows('2024-13', ['WND' => 9])
+))['history'];
+check(count($monthly) === 2 && $monthly[0]['generation']['wind'] == 2 && $monthly[1]['generation']['coal'] == 1,
+    'Leap February or March GW calculation');
+check($monthly[0]['energy_gwh'] === ['solar' => 0.0, 'wind' => 1392.0, 'hydro' => -1.25]
+    && $monthly[0]['generation']['hydro'] == 0, 'Lost signed hydro, zero solar or incomplete Other');
+check($monthly[1]['energy_gwh'] === ['coal' => 744.0, 'other' => 6.0], 'Missing, duplicate or invalid fuels');
+echo "Passed monthly energy, hours, zero, signs and incomplete groups.\n";
