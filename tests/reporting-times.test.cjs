@@ -3,11 +3,11 @@ const { test } = require('node:test')
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const { readFile } = require('node:fs/promises')
+const { createServer } = require('node:http')
 const { join } = require('node:path')
 const { chromium } = require('playwright-core')
 
 const root = join(__dirname, '..', 'public')
-const origin = 'https://dashboard.test'
 const times = ['1:00 AM EST', '1:00 AM CDT', '12:00 AM MDT', '11:00 PM PDT']
 const zones = ['Eastern', 'Central', 'Mountain', 'Pacific']
 
@@ -23,6 +23,16 @@ async function downloadBalance(page, hours, touch) {
 test('Local readings and charts survive tab changes and refreshes', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
+  const daily = JSON.parse(execFileSync('php', [join(__dirname, 'reporting-times.php'), '--daily-csv']))
+  // Chrome's native download manager requests the CSV outside page routing.
+  const server = createServer((request, response) => {
+    const path = new URL(request.url, 'http://localhost').pathname.slice(1)
+    if (!Object.hasOwn(daily, path)) return response.writeHead(404).end()
+    response.writeHead(200, { 'Content-Type': 'text/csv' }).end(daily[path])
+  })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const origin = 'http://127.0.0.1:' + server.address().port
   for (const [route, javaScriptEnabled] of [['/', true], ['/us/', false]]) {
     const html = execFileSync('php', [join(__dirname, 'reporting-times.php'), '--page', route], { encoding: 'utf8' })
     const page = await browser.newPage({ javaScriptEnabled, timezoneId: 'Asia/Tokyo', hasTouch: true })
@@ -34,12 +44,19 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       const url = new URL(handler.request().url())
       if (url.origin !== origin) return handler.abort()
       if (url.pathname === route) return handler.fulfill({ contentType: 'text/html', body: html })
+      if (url.pathname.startsWith('/data/')) return handler.continue()
       if (['/grid.css', '/page-sections.js', '/dashboard.css', '/grid.js', '/uspowerdata-mark.webp'].includes(url.pathname)) {
         return handler.fulfill({ path: join(root, url.pathname) })
       }
       return handler.abort()
     })
     await page.goto(origin + route)
+    for (const period of ['past-year', 'all-time']) {
+      const path = 'data/us48-eia930-' + period + '.csv'
+      const link = page.locator('a[download="' + path.split('/')[1] + '"]')
+      assert.equal(new URL(await link.evaluate(a => a.href)).pathname, '/' + path)
+      assert.ok(daily[path])
+    }
     const zone = page.getByLabel('Chart time zone')
     assert.equal(await zone.isVisible(), javaScriptEnabled)
     for (const id of ['status', 'storage', 'transfers']) {
@@ -103,6 +120,14 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
         const panel = page.locator('#tab-panel-' + period)
         assert.equal(await panel.locator('[data-zone-times]').count(), 0)
         assert.match(await panel.locator('.us-history-generation .operation-coverage').textContent(), /Jan 2026/)
+        const link = panel.getByRole('link', { name: 'Download daily CSV', exact: true })
+        const box = await link.boundingBox()
+        assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= 320)
+        assert.match(await panel.locator('.balance-download p').textContent(), /Arizona time.*UTC−7/)
+        const [file] = await Promise.all([page.waitForEvent('download'), period === 'year' ? link.tap() : link.press('Enter')])
+        const filename = 'us48-eia930-' + (period === 'year' ? 'past-year' : 'all-time') + '.csv'
+        assert.equal(file.suggestedFilename(), filename)
+        assert.equal(await readFile(await file.path(), 'utf8'), daily['data/' + filename])
       }
       await page.locator('#fuel-groups summary').press('Enter')
       await page.locator('#country-notes summary').press('Enter')

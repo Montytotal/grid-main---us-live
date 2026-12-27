@@ -6,6 +6,7 @@ use KateMorley\Grid\Environment;
 use KateMorley\Grid\State\UsState;
 use KateMorley\Grid\UI\Favicon;
 use KateMorley\Grid\UI\UsAds;
+use KateMorley\Grid\UI\UsTabs;
 use KateMorley\Grid\UI\UsUI;
 
 spl_autoload_register(static function (string $class): void {
@@ -73,7 +74,7 @@ try {
     'index.html' => renderUsPage($state, './'),
     'us/index.html' => renderUsPage($state, '../'),
     'favicon.svg' => Favicon::create($state->datum->types),
-  ];
+  ] + UsTabs::dailyDownloads($state);
   $ads = UsAds::adsTxt();
 
   if ($ads !== null) {
