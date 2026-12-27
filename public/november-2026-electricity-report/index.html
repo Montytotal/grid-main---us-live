@@ -17,8 +17,8 @@
       .hours td:last-child .track span { background: #4bdacf; }
       .annual .selected { background: #15374b; }
       .table-scroll { margin-block: 1rem; }
-      .balance :is(td, th) { white-space: nowrap; }
-      .balance th:first-child { white-space: normal; }
+      .balance td { white-space: nowrap; }
+      .balance thead th { text-wrap: balance; }
     </style>
   </head>
   <body class="us-grid privacy-page">
@@ -49,8 +49,8 @@
 
       <section aria-labelledby="demand">
         <h2 id="demand" data-jump="Demand and peaks">How did demand rise with a lower peak?</h2>
-        <p>Average demand rose from 445.5 to 451.7 GW. The biggest shift was in the 450–500 GW range. Demand reached 450 GW but stayed below 500 GW for <strong>370 hours</strong>, up from 333. That accounts for 37 of the 42 additional hours at or above 450 GW.</p>
-        <p class="note">Hours in each demand range, from EIA-930 Lower 48 data. Each November includes 721 hours on Eastern time, including the extra hour when clocks moved back. Each bar runs from 0 to 400 hours.</p>
+        <p>Demand averaged 451.7 GW, up from 445.5 GW a year earlier. Most of the extra high-demand hours fell in one range. The grid spent <strong>37 more hours</strong> between 450 GW and just under 500 GW, and five more at or above 500 GW.</p>
+        <p class="note">Hours in each demand range, from EIA-930 Lower 48 data. Each November had 721 hours in Eastern time because the clocks moved back. Each bar runs from 0 to 400 hours.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="demand">
           <table class="annual hours" aria-label="Number of hours by average demand in each November">
             <thead><tr><th scope="col">Demand<br>GW</th><th scope="col">Nov 2025<br>hours</th><th scope="col">Nov 2026<br>hours</th></tr></thead>
@@ -71,7 +71,7 @@
 
       <section aria-labelledby="generation">
         <h2 id="generation" data-jump="Generation and trade">Gas rose sharply as coal fell</h2>
-        <p>Lower 48 net generation grew just 0.2%. Gas plants generated 9.48 more terawatt-hours (TWh) than a year earlier. Coal plants generated 7.77 TWh less. Together those two sources gained 1.71 TWh, three times the increase in total generation.</p>
+        <p>Lower 48 net generation grew just 0.2%. Gas plants generated an extra 9.48 terawatt-hours (TWh) compared with a year earlier. Coal plants generated 7.77 TWh less. Together those two sources gained 1.71 TWh, three times the increase in total generation.</p>
         <p class="note">Monthly totals in TWh from EIA-930 hourly readings. Gas and coal are two parts of net generation. Net imports use EIA’s total interchange with the sign reversed. Reported demand and supply differ slightly.</p>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="generation">
           <table class="annual balance" aria-label="Lower 48 November energy in terawatt-hours and year-over-year changes">
