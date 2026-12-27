@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/florida-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Florida Electricity Bills, Rates and Power Mix in 2025"><meta property="og:description" content="Florida’s average residential bill reached $168 a month in 2025. Compare rates and usage with the U.S. and see how close solar came to nuclear power."><meta property="og:url" content="https://uspowerdata.com/florida-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <style>
       .solar-totals tbody tr:nth-child(3) { color: #ffe781; background: #eedd0010; }
@@ -16,17 +16,26 @@
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#solar">Solar generation</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>Florida electricity in 2025</h1>
@@ -39,7 +48,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">Why did Florida electric bills rise?</h2>
+        <h2 id="bills" data-jump="Prices and bills">Why did Florida electric bills rise?</h2>
         <p>The average residential price rose 7.6% between 2024 and 2025, from 14.14¢ to 15.21¢ per kWh. Monthly purchases barely changed, falling by about 1 kWh per customer. The estimated monthly bill rose from $156 to $168.</p>
         <p>To see what the price change alone meant, hold usage at 1,100 kWh. That amount cost <strong>$155.54</strong> at Florida’s 2024 average price and <strong>$167.31</strong> at its 2025 price, an increase of $11.77. At the 2025 U.S. price, the same electricity cost $189.53.</p>
         <details class="read-more annual-figures">
@@ -58,7 +67,7 @@
       </section>
 
       <section aria-labelledby="solar">
-        <h2 id="solar">How close did solar come to nuclear power?</h2>
+        <h2 id="solar" data-jump="Solar generation">How close did solar come to nuclear power?</h2>
         <p>In 2024, Florida’s nuclear plants generated 5,793 gigawatt-hours (GWh) more electricity than solar systems of all sizes. In 2025, the gap narrowed to <strong>458 GWh</strong>. Nuclear output grew by 1,534 GWh, while solar grew by 6,869 GWh.</p>
         <table class="annual solar-totals" aria-label="Florida solar and nuclear generation in gigawatt-hours">
           <thead><tr><th scope="col">Generation (GWh)</th><th scope="col">2024</th><th scope="col">2025</th></tr></thead>
@@ -74,7 +83,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">Florida electricity generation by source</h2>
+        <h2 id="mix" data-jump="Generation mix">Florida electricity generation by source</h2>
         <p>Florida generated <strong>268,263 GWh</strong> at utility-scale plants in 2025, up 2,144 GWh from 2024. Natural gas output fell by 8,802 GWh, but gas still supplied nearly three quarters of Florida’s generation.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>Florida</div><div class="mix-bar"><span class="gas" style="flex: 195705"></span><span class="nuclear" style="flex: 30588"></span><span class="solar" style="flex: 24916"></span><span class="coal" style="flex: 10185"></span><span class="biomass" style="flex: 3263"></span><span class="wind" style="flex: 0"></span><span class="others" style="flex: 3606"></span></div>
@@ -96,7 +105,7 @@
         <p>Natural gas supplied 73.0% of Florida’s utility-scale generation and 72.2% of Louisiana’s in 2025. Despite those similar shares, Florida generated more than twice as much electricity from gas. <a href="../electricity-generation-by-state/#state-comparison=US,FL,LA">Compare Florida and Louisiana</a> or see how the <a href="../us-electricity-generation/">U.S. power mix changed over a decade</a>.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="florida-electricity-2024-2025.csv" download>Download Florida and U.S. data for 2024–2025 (CSV)</a></p>
         <p>We used the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a>, released October 21, 2026.</p>

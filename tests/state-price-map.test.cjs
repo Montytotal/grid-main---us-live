@@ -10,7 +10,7 @@ const dir = 'electricity-prices-by-state'
 const doc = readFileSync(join(site, dir, 'index.html'), 'utf8')
 const rates = readFileSync(join(site, dir, 'residential-electricity-prices-2025.csv'), 'utf8')
   .trim().split(/\r?\n/).slice(1).map(line => line.split(','))
-const files = new Set(['grid.css', 'uspowerdata-mark.webp', 'favicon.png', dir + '/prices.css', dir + '/prices.js',
+const files = new Set(['grid.css', 'page-sections.js', 'uspowerdata-mark.webp', 'favicon.png', dir + '/prices.css', dir + '/prices.js',
   'ev/calculator.css', 'ev/calculator.js', 'ev/vehicles.json', dir + '/residential-electricity-prices-2025.csv'])
 let browser
 before(async () => {
@@ -241,7 +241,8 @@ test('EV prices follow a linked state, vehicle, driving preset and home/public s
     await page.setViewportSize({ width, height: 900 })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
-  await page.evaluate(() => { location.hash = 'running-cost' })
+  await page.locator('.section-trigger').click()
+  await page.locator('#page-drawer a[href="#running-cost"]').click()
   await page.waitForSelector('#running-cost')
   assert.equal(await page.isVisible('#ev-charging'), false)
 })

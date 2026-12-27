@@ -14,28 +14,38 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap">
-    <link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css">
+    <link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css">
     <link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../#latest">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-trends" href="../#history">Trends</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#source-table-heading">Dataset summary</a>
+          <a href="#source-list">Source inventory</a>
+          <a href="#calculations">Time periods and calculations</a>
+          <a href="#revisions">Coverage and revisions</a>
+          <a href="#limitations">Limitations</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/" aria-current="page">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <h1>US Electricity Data Methodology</h1>
       <p class="privacy-updated">Reviewed <time datetime="2026-12-04">4 December 2026</time></p>
       <p>This page documents how USPowerData turns the EIA series currently used by the dashboard into comparable charts and summaries. It describes the implemented scope, not a general model of every US electricity dataset.</p>
 
       <section>
-        <h2 id="source-table-heading">Dataset summary</h2>
+        <h2 id="source-table-heading" data-jump="Dataset summary">Dataset summary</h2>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="source-table-heading">
           <table class="data-summary-table">
             <thead><tr><th scope="col">Dashboard series</th><th scope="col">Primary source</th><th scope="col">Frequency</th><th scope="col">Available coverage used here</th></tr></thead>
@@ -54,7 +64,7 @@
       </section>
 
       <section>
-        <h2>Source inventory</h2>
+        <h2 id="source-list" data-jump="Source inventory">Source inventory</h2>
         <ul>
           <li><strong>Recent operations:</strong> hourly EIA-930 US48 demand, net generation and total net interchange.</li>
           <li><strong>Recent fuel mix:</strong> hourly EIA fuel-mix rows, with US48 rows preferred when available.</li>
@@ -66,7 +76,7 @@
       </section>
 
       <section>
-        <h2>Time periods and calculations</h2>
+        <h2 id="calculations" data-jump="Time periods and calculations">Time periods and calculations</h2>
         <p>Read the dates on each chart separately. The dashboard shows net imports as positive and net exports as negative. In the dashboard fuel mix pie, negative generation contributes no slice. The annual State mix tables retain signed values.</p>
         <details class="read-more">
           <summary>How we match readings across four time zones</summary>
@@ -112,13 +122,13 @@
       </section>
 
       <section>
-        <h2>Coverage, missing data and revisions</h2>
+        <h2 id="revisions" data-jump="Coverage and revisions">Coverage, missing data and revisions</h2>
         <p>Period charts plot the observations EIA reported and show gaps where records are missing. Published averages use the available observations, and the daily operations display reports how many calendar days are present. EIA may revise observations, respondent coverage or classifications between site builds.</p>
         <p>The year and all-time generation sections and operational sections use different EIA programs and may cover different dates. Read their coverage labels independently. Missing storage rows, unavailable price or emissions benchmarks, and missing state, operator or plant data are left unestimated.</p>
       </section>
 
       <section>
-        <h2>Limitations and appropriate use</h2>
+        <h2 id="limitations" data-jump="Limitations">Limitations and appropriate use</h2>
         <p>EIA-930 US48 data do not cover every US electric system and may omit distributed or unmonitored resources. EIA-923 is published on a slower schedule than EIA-930. The dashboard is educational and analytical, not operational telemetry. Review <a href="../about/">About USPowerData</a> and the <a href="../terms/">terms of use</a> before relying on the presentation.</p>
       </section>
     </main>

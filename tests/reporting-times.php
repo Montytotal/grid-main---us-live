@@ -8,6 +8,7 @@ use KateMorley\Grid\State\Datum;
 use KateMorley\Grid\State\UsLatestView;
 use KateMorley\Grid\State\UsState;
 use KateMorley\Grid\UI\UsStatus;
+use KateMorley\Grid\UI\UsTabs;
 use KateMorley\Grid\UI\UsUI;
 
 spl_autoload_register(static function (string $class): void {
@@ -54,6 +55,11 @@ function statusHtml(UsState $state): string {
     return ob_get_clean();
 }
 
+if (($argv[1] ?? '') === '--daily-csv') {
+    echo json_encode(UsTabs::dailyDownloads(sample(strtotime('2026-11-01T06:00:00Z'))), JSON_THROW_ON_ERROR);
+    exit;
+}
+
 if (($argv[1] ?? '') === '--page') {
     UsUI::output(sample(strtotime('2026-11-01T06:00:00Z')), ($argv[2] ?? '') === '/us/' ? '../' : './');
     exit;
@@ -96,3 +102,64 @@ $html = statusHtml($state);
 check(str_contains($html, 'Unavailable') && !str_contains($html, 'data-observation="fuel-mix"'),
     'Missing time displayed as an observation');
 echo "Passed four local calendars, both DST transitions, distinct, shared and missing readings.\n";
+
+// Export the same complete hours as the balance card. The newest partial
+// report must not shift the window, and an incomplete hour is not zero.
+function balanceDownloads(UsState $state): array {
+    ob_start();
+    UsTabs::output($state);
+    $html = ob_get_clean();
+    preg_match_all('/href="data:text\/csv;charset=utf-8;base64,([^"]+)"/', $html, $matches);
+    return array_map(static fn ($data) => explode("\r\n", rtrim(base64_decode($data, true))), $matches[1]);
+}
+
+$state = sample($winter);
+$state->latest['operations']['history'] = [
+    ['timestamp' => $winter + 3600, 'demand' => 500],
+    ['timestamp' => $winter, 'demand' => 480.125, 'generation' => 482.375, 'net_imports' => -2.25],
+    ['timestamp' => $winter - 3600, 'demand' => 481, 'generation' => 481],
+    ['timestamp' => $winter - 10800, 'demand' => 472, 'generation' => 472, 'net_imports' => -0.0],
+];
+$downloads = balanceDownloads($state);
+check(count($downloads) === 2, 'Only day and week should offer hourly CSVs');
+foreach ([24, 168] as $i => $hours) {
+    $lines = $downloads[$i];
+    check(count($lines) === $hours + 1, 'Incorrect CSV window');
+    check($lines[0] === 'hour_ending_utc,demand_gw,net_generation_gw,net_imports_gw', 'CSV units');
+    for ($row = 1; $row <= $hours; $row++) {
+        $time = gmdate('Y-m-d\TH:i:s\Z', $winter - ($hours - $row) * 3600);
+        $values = match ($hours - $row) {
+            0 => '480.125,482.375,-2.25',
+            3 => '472,472,0',
+            default => ',,',
+        };
+        check($lines[$row] === "$time,$values", "Unexpected balance at $time in $hours-hour CSV");
+    }
+}
+$state->latest['operations']['history'] = [['timestamp' => $winter, 'demand' => 400]];
+check(balanceDownloads($state) === [], 'No download without at least one complete hour');
+echo "Passed hourly CSV coverage, missing hours, precision, zero and export signs.\n";
+
+// Calendar labels remain in the EIA reporting zone across leap days and DST.
+$daily = &$state->latest['historical_operations']['history'];
+$daily = [
+    ['timestamp' => strtotime('2025-03-01'), 'demand' => 470],
+    ['timestamp' => strtotime('2025-02-28'), 'demand' => 471.5, 'generation' => 472, 'net_imports' => -0.5],
+    ['timestamp' => strtotime('2024-03-10'), 'demand' => 460, 'generation' => 460, 'net_imports' => -0.0],
+    ['timestamp' => strtotime('2024-03-02'), 'generation' => 470],
+    ['timestamp' => strtotime('2024-02-29'), 'demand' => 450, 'generation' => 449, 'net_imports' => 1],
+];
+$files = UsTabs::dailyDownloads($state);
+$year = explode("\r\n", trim($files['data/us48-eia930-past-year.csv']));
+$all = explode("\r\n", trim($files['data/us48-eia930-all-time.csv']));
+check($year[0] === 'date_arizona,avg_demand_gw,avg_net_generation_gw,avg_net_imports_gw', 'Daily units');
+check(count($all) === 367 && $all[1] === '2024-02-29,450,449,1', 'Lost leap day');
+check(count($year) === 366 && array_slice($all, 2) === array_slice($year, 1), 'Wrong trailing 365 days');
+check($year[1] === '2024-03-01,,,' && $year[2] === '2024-03-02,,,', 'Missing or partial daily data');
+check($year[10] === '2024-03-10,460,460,0' && $year[365] === '2025-02-28,471.5,472,-0.5', 'Daily date or sign');
+$daily = [['timestamp' => $winter, 'demand' => 400]];
+check(UsTabs::dailyDownloads($state) === [], 'No daily files without a complete reading');
+ob_start();
+UsTabs::output($state);
+check(!str_contains(ob_get_clean(), 'Download daily CSV'), 'Download links without daily files');
+echo "Passed daily files, leap day, coverage, missing values and net exports.\n";

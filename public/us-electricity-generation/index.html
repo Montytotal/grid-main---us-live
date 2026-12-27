@@ -7,27 +7,41 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-electricity-generation/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="U.S. Electricity Generation by Source in 2025"><meta property="og:description" content="Compare U.S. electricity generation by source in 2015, 2024 and 2025. See how wind and solar combined overtook coal and explore the latest hourly fuel mix."><meta property="og:url" content="https://uspowerdata.com/us-electricity-generation/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-trends" href="../#history">Trends</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#annual-mix">Annual mix</a>
+          <a href="#hourly-mix">Hourly mix</a>
+          <a href="#source-table-heading">Generation views</a>
+          <a href="#latest-mix">Latest generation</a>
+          <a href="#data-sources">Recent and historical data</a>
+          <a href="#figures">Behind the figures</a>
+          <a href="#time-views">Time ranges</a>
+          <a href="#limitations">Limitations</a>
+          <a href="#sources">Related guides</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <h1>U.S. electricity generation by source in 2025</h1>
       <p class="privacy-updated">Updated <time datetime="2026-12-21">December 21, 2026</time></p>
       <p>Natural gas supplied <strong>40.9%</strong> of U.S. utility-scale electricity in 2025. Nuclear power accounted for 17.7% and coal for 16.6%. Wind and solar together supplied 17.2%, up from 5.3% a decade earlier.</p>
 
       <section>
-        <h2 id="annual-mix">How the U.S. electricity mix changed</h2>
+        <h2 id="annual-mix" data-jump="Annual mix">How the U.S. electricity mix changed</h2>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="annual-mix">
           <table class="data-summary-table generation-shares" aria-label="Share of annual U.S. utility-scale net generation by source">
             <thead><tr><th scope="col">Source</th><th scope="col">2015</th><th scope="col">2024</th><th scope="col">2025</th></tr></thead>
@@ -44,18 +58,20 @@
         </div>
         <p>In 2015, coal produced more than six times as much electricity as wind and solar combined. By 2024, wind and solar had pulled ahead. In 2025, coal generation rose by 82.8 terawatt-hours (TWh), but wind and solar together grew by 90.1 TWh, widening their lead from 19.6 to 27.0 TWh.</p>
         <p>See <a href="../us-solar-electricity/">how U.S. solar generation changed in 2025</a>, including estimates for small systems and a comparison of the leading states.</p>
-        <p>Texas alone generated 28.2% of U.S. wind power in 2025. See how <a href="../texas-electricity/#mix">wind, solar and natural gas compare in Texas</a>.</p>
+        <p>Two states produced 38.7% of U.S. conventional hydropower in 2025. See <a href="../washington-electricity/#change">why Washington’s generation fell as hydro grew</a> and <a href="../oregon-electricity/#mix">how hydro widened its lead over gas in Oregon</a>.</p>
+        <p>In <a href="../ohio-electricity/#change">Ohio, utility-scale solar output more than doubled</a>. The state added even more generation from coal that year.</p>
+        <p>Texas alone generated 28.2% of U.S. wind power in 2025. Nationally, <a href="../us-wind-electricity/">wind output rose while its share fell</a>. See how <a href="../texas-electricity/#mix">wind, solar and natural gas compare in Texas</a>.</p>
         <p>Renewables supplied <strong>24.0%</strong> of utility-scale electricity in 2025 when conventional hydropower, biomass and geothermal are counted alongside wind and solar. Small solar installations such as rooftop systems fall outside this comparison. See how including them changes the comparison of <a href="../california-electricity/#solar">solar and gas in California</a> and <a href="../florida-electricity/#solar">solar and nuclear power in Florida</a>.</p>
         <p>USPowerData calculated these shares from the U.S. Energy Information Administration’s <cite>Electric Power Annual</cite>, <a href="https://www.eia.gov/electricity/annual/html/epa_03_01_a.html">Table 3.1.A</a> and <a href="https://www.eia.gov/electricity/annual/html/epa_03_01_b.html">Table 3.1.B</a>. Each share uses that year’s national total. Hydro covers conventional plants. Other includes biomass, geothermal, petroleum and the net contribution of pumped storage. Rounding can leave the total slightly below or above 100%.</p>
       </section>
 
       <section>
-        <h2>Why does the hourly mix look different?</h2>
+        <h2 id="hourly-mix" data-jump="Hourly mix">Why does the hourly mix look different?</h2>
         <p>The <a href="../#generation">latest Lower 48 fuel mix</a> covers one reported hour. After sunset, solar output can fall close to zero even though solar supplied 6.8% of U.S. utility-scale generation over the full year. Compare the <a href="../#past-day">past day</a> with the <a href="../#past-year">latest 12 published months</a> to see how those daily swings average out.</p>
       </section>
 
       <section>
-        <h2 id="source-table-heading">Generation views at a glance</h2>
+        <h2 id="source-table-heading" data-jump="Generation views">Generation views at a glance</h2>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="source-table-heading">
           <table class="data-summary-table">
             <thead><tr><th scope="col">View</th><th scope="col">Resolution</th><th scope="col">Source</th><th scope="col">What it supports</th></tr></thead>
@@ -71,19 +87,19 @@
       </section>
 
       <section>
-        <h2>What the latest generation mix shows</h2>
+        <h2 id="latest-mix" data-jump="Latest generation">What the latest generation mix shows</h2>
         <p>The <a href="../#generation">latest generation pie</a> uses the newest usable hourly fuel-mix observation. Each outer segment is a displayed source such as gas, coal, wind, solar, hydroelectric or nuclear. Inner segments show fossil fuels, renewables, nuclear and other sources. Percentages are shares of the displayed positive generation total for that snapshot.</p>
         <p>Hover over or tap a segment for its source, power and share. The accompanying table lists the same figures.</p>
       </section>
 
       <section>
-        <h2>Recent and historical sources</h2>
+        <h2 id="data-sources" data-jump="Recent and historical data">Recent and historical sources</h2>
         <p>Recent hourly generation views use EIA fuel-mix data, preferring the US48 respondent rows available in the source. The past day and past week summarize those hourly observations. The past year and all-time generation sections instead use monthly <a href="https://www.eia.gov/electricity/data/eia923/">EIA-923 electricity generation data</a> for the United States.</p>
         <p>Because EIA-923 is monthly and published on a slower schedule, its latest month does not necessarily match the date of the EIA-930 demand and net-flow charts displayed in the same period panel. Their coverage labels should be read separately.</p>
       </section>
 
       <section>
-        <h2>Behind the generation figures</h2>
+        <h2 id="figures" data-jump="Behind the figures">Behind the generation figures</h2>
         <p>The hourly fuel mix reports standalone battery storage separately. Monthly hydro includes pumped storage. Monthly averages smooth out short peaks.</p>
         <details class="read-more">
           <summary>Which sources count as renewables, hydro and Other?</summary>
@@ -99,7 +115,7 @@
       </section>
 
       <section>
-        <h2>How to read the time views</h2>
+        <h2 id="time-views" data-jump="Time ranges">How to read the time views</h2>
         <ul>
           <li><strong>Past day:</strong> recent hourly fuel-mix observations within the available day window.</li>
           <li><strong>Past week:</strong> recent observations summarized into broader chart intervals.</li>
@@ -110,13 +126,13 @@
       </section>
 
       <section>
-        <h2>Limitations</h2>
+        <h2 id="limitations" data-jump="Limitations">Limitations</h2>
         <p>Reported generation can omit distributed resources, including some rooftop solar, or resources a reporting authority does not directly monitor. Preliminary rows and fuel classifications can be revised. Negative source values, which can occur in source accounting, are set to zero for display; the chart therefore is not a complete settlement-quality energy balance.</p>
         <p>For annual totals, <a href="../electricity-generation-by-state/">look up electricity generation by state</a>. The hourly view does not measure individual plant output, utility ownership, capacity, emissions, costs or wholesale prices.</p>
       </section>
 
       <section>
-        <h2>Sources and related guides</h2>
+        <h2 id="sources" data-jump="Related guides">Sources and related guides</h2>
         <p>Sources: <a href="https://www.eia.gov/electricity/gridmonitor/">EIA Hourly Electric Grid Monitor</a> for recent operating context and <a href="https://www.eia.gov/electricity/data/eia923/">EIA-923</a> for monthly generation history. Read the full <a href="../methodology/">USPowerData methodology</a>, then compare generation with the separately documented <a href="../us-electricity-demand/">demand</a> and <a href="../us-cross-border-electricity-flow/">net-flow</a> series.</p>
       </section>
     </main>

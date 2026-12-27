@@ -7,7 +7,7 @@ const { readFileSync } = require('node:fs')
 const { chromium } = require('playwright-core')
 
 const root = join(__dirname, '..', 'public')
-// Florida and California combine utility PV with solar thermal. The older profiles show PV alone.
+// Florida and California combine utility PV with solar thermal. Other profiles show PV alone.
 const columns = {
   nuclear: 'nuclear_gwh', coal: 'coal_gwh', gas: 'natural_gas_gwh', wind: 'wind_gwh',
   biomass: 'biomass_gwh', hydro: 'conventional_hydro_gwh', geothermal: 'geothermal_gwh', others: 'other_net_gwh'
@@ -19,6 +19,12 @@ const profiles = [
     order: ['gas', 'nuclear', 'solar', 'coal', 'biomass', 'wind', 'others'] },
   { code: 'IL', peer: 'PA', name: 'Illinois', order: ['nuclear', 'coal', 'gas', 'wind', 'solar', 'others'] },
   { code: 'NY', peer: 'PA', name: 'New York', order: ['gas', 'nuclear', 'hydro', 'wind', 'solar', 'others'] },
+  { code: 'OH', peer: 'PA', name: 'Ohio', anchor: 'change', example: [900, '$152.10'],
+    order: ['gas', 'coal', 'nuclear', 'solar', 'wind', 'hydro', 'others'] },
+  { code: 'OR', peer: 'WA', name: 'Oregon', anchor: 'mix', example: [800, '$123.68'],
+    order: ['hydro', 'gas', 'wind', 'solar', 'biomass', 'others'] },
+  { code: 'WA', peer: 'OR', name: 'Washington', anchor: 'change', example: [1000, '$131.70'],
+    order: ['hydro', 'gas', 'wind', 'nuclear', 'coal', 'biomass', 'solar', 'others'] },
   { code: 'PA', peer: 'IL', name: 'Pennsylvania', order: ['gas', 'nuclear', 'coal', 'wind', 'solar', 'others'] },
   { code: 'TX', peer: 'OK', name: 'Texas', anchor: 'mix', order: ['gas', 'wind', 'coal', 'solar', 'nuclear', 'others'] }
 ]
@@ -27,7 +33,7 @@ for (const profile of profiles) {
     t => verifyProfile(t, profile))
 }
 
-async function verifyProfile(t, { code, peer, name, order, anchor }) {
+async function verifyProfile(t, { code, peer, name, order, anchor, example }) {
   const slug = name.toLowerCase().replaceAll(' ', '-') + '-electricity'
   const route = '/' + slug + '/'
   const csv = slug + '-2024-2025.csv'
@@ -81,7 +87,7 @@ async function verifyProfile(t, { code, peer, name, order, anchor }) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
   for (const javaScriptEnabled of [true, false]) {
-    const page = await browser.newPage({ javaScriptEnabled })
+    const page = await browser.newPage({ javaScriptEnabled, hasTouch: Boolean(example) })
     page.setDefaultTimeout(4000)
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
@@ -144,6 +150,27 @@ async function verifyProfile(t, { code, peer, name, order, anchor }) {
     const [download] = await Promise.all([page.waitForEvent('download'), page.locator('a[download]').click()])
     assert.equal(download.suggestedFilename(), csv)
     assert.equal(readFileSync(await download.path(), 'utf8'), file)
+    if (example) {
+      const [kwh, expected] = example
+      const canonical = 'https://uspowerdata.com' + route
+      assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), canonical)
+      const metadata = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())
+      assert.equal(metadata.mainEntityOfPage, canonical)
+      assert.ok((await page.locator('main').innerText()).includes(expected))
+      if (javaScriptEnabled) {
+        await page.setViewportSize({ width: 360, height: 800 })
+        const first = page.locator('.mix-bar span').first()
+        await first.tap()
+        assert.ok(await first.evaluate(el => el.classList.contains('is-tapped')))
+        await page.locator('#mix').tap()
+        assert.equal(await page.locator('.is-tapped').count(), 0)
+        await page.getByRole('link', { name: 'state bill calculator' }).press('Enter')
+        await page.waitForSelector('#calculator')
+        assert.equal(await page.inputValue('#area'), code)
+        await page.fill('#usage', String(kwh))
+        assert.equal(await page.locator('#bill-total').innerText(), expected)
+      }
+    }
     if (code === 'FL') {
       const [last, current] = records
       const article = await page.locator('main').innerText()

@@ -7,27 +7,39 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-electricity-demand/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="US Electricity Demand Data Explained"><meta property="og:description" content="A practical guide to the EIA-930 US48 demand series shown by USPowerData."><meta property="og:url" content="https://uspowerdata.com/us-electricity-demand/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-trends" href="../#history">Trends</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#source-table-heading">Demand views</a>
+          <a href="#demand">Measuring demand</a>
+          <a href="#balance">Supply and demand</a>
+          <a href="#comparison">Comparisons over time</a>
+          <a href="#graph">Reading the graph</a>
+          <a href="#limitations">Limitations</a>
+          <a href="#sources">Sources and guides</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <h1>US Electricity Demand Data Explained</h1>
       <p class="privacy-updated">Reviewed: 15 July 2026</p>
       <p>USPowerData uses the EIA-930 US48 demand series to show the reported electricity requirement of the Lower 48 system at national reporting scale. It is a system-data measure, not an estimate of a particular customer’s use or bill.</p>
 
       <section>
-        <h2 id="source-table-heading">Demand views at a glance</h2>
+        <h2 id="source-table-heading" data-jump="Demand views">Demand views at a glance</h2>
         <div class="table-scroll" tabindex="0" role="region" aria-labelledby="source-table-heading">
           <table class="data-summary-table">
             <thead><tr><th scope="col">View</th><th scope="col">Source resolution</th><th scope="col">Displayed unit</th><th scope="col">Coverage rule</th></tr></thead>
@@ -43,20 +55,20 @@
       </section>
 
       <section>
-        <h2>What “demand” means on the dashboard</h2>
+        <h2 id="demand" data-jump="Measuring demand">What “demand” means on the dashboard</h2>
         <p>The displayed value is EIA’s reported US48 demand observation for the selected timestamp or the average of complete observations in a selected period. It does not represent generating capacity, retail sales, a forecast, a state total or a utility service area. Recent observations are delayed source reports rather than second-by-second telemetry.</p>
         <p>Open the <a href="../#status">latest national balance</a> for the current displayed observation, or use the <a href="../#history">period controls</a> for demand charts.</p>
       </section>
 
       <section>
-        <h2>The balance relationship</h2>
+        <h2 id="balance" data-jump="Supply and demand">The balance relationship</h2>
         <p>EIA’s convention normally relates demand to net generation minus total interchange. EIA total interchange is positive when power flows out of US48. USPowerData reverses that interchange sign, so the dashboard’s readable relationship is:</p>
         <p><strong>Demand approximately equals net generation plus net imports.</strong></p>
         <p>“Approximately” is intentional. Source reports may be preliminary, revised, missing or processed separately. USPowerData displays the reported fields and does not overwrite demand with a value calculated from generation.</p>
       </section>
 
       <section>
-        <h2>How we compare demand over time</h2>
+        <h2 id="comparison" data-jump="Comparisons over time">How we compare demand over time</h2>
         <p>The balance uses demand, generation and net interchange from the same reporting interval. Missing values are never counted as zero.</p>
         <details class="read-more">
           <summary>Why must the three readings match?</summary>
@@ -71,13 +83,13 @@
       </section>
 
       <section>
-        <h2>Reading the demand graph</h2>
+        <h2 id="graph" data-jump="Reading the graph">Reading the demand graph</h2>
         <p>The horizontal position represents the reporting time and the vertical position represents average power in gigawatts. Hover or keyboard chart details identify a particular interval and value. Broader week or long-range intervals may be averages, so a tooltip value is not necessarily an instantaneous peak.</p>
         <p>Coverage checks require enough complete observations before a chart is shown. Daily long-range views disclose present reporting days, and missing days are omitted rather than interpolated.</p>
       </section>
 
       <section>
-        <h2>Scope and limitations</h2>
+        <h2 id="limitations" data-jump="Limitations">Scope and limitations</h2>
         <ul>
           <li>The US48 series covers the Lower 48 reporting scope, not Alaska, Hawaii or every US electric system.</li>
           <li>Distributed and unmonitored resources can make system accounting incomplete.</li>
@@ -88,7 +100,7 @@
       </section>
 
       <section>
-        <h2>Sources and related reading</h2>
+        <h2 id="sources" data-jump="Sources and guides">Sources and related reading</h2>
         <p>The source is EIA-930, documented through the <a href="https://www.eia.gov/electricity/gridmonitor/">EIA Hourly Electric Grid Monitor</a> and <a href="https://www.eia.gov/opendata/browser/electricity/rto">EIA electricity operating-data routes</a>. See the <a href="../methodology/">full methodology</a>, the <a href="../us-electricity-generation/">generation guide</a> and the <a href="../us-cross-border-electricity-flow/">cross-border flow guide</a> before comparing measures.</p>
       </section>
     </main>

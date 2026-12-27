@@ -20,28 +20,42 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"
     >
-    <link rel="stylesheet" href="../grid.css?v=20261223-2" type="text/css">
+    <link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css">
     <link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"> <img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span> </a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-book" href="../about/">About</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#policy">About this policy</a>
+          <a href="#planner">ComEd planner</a>
+          <a href="#advertising">Advertising cookies</a>
+          <a href="#personalisation">Ad personalisation</a>
+          <a href="#third-parties">Third-party processing</a>
+          <a href="#consent">Consent choices</a>
+          <a href="#analytics">Analytics and server logs</a>
+          <a href="#retention">Retention and security</a>
+          <a href="#contact">Contact</a>
+          <a href="#changes">Changes</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
-
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <h1>Privacy &amp; Cookies</h1>
       <p class="privacy-updated">Last updated <time datetime="2026-12-21">21 December 2026</time></p>
 
       <section>
-        <h2>About this policy</h2>
+        <h2 id="policy" data-jump="About this policy">About this policy</h2>
         <p>
           This policy explains how USPowerData and the services
           used to operate it may process information about visitors. The site is
@@ -52,12 +66,12 @@
       </section>
 
       <section>
-        <h2>ComEd pricing planner</h2>
+        <h2 id="planner" data-jump="ComEd planner">ComEd pricing planner</h2>
         <p>The <a href="../comed-hourly-pricing/">ComEd pricing planner</a> processes prices and scheduling choices in your browser. The planner does not send those inputs to USPowerData. Calendar reminders download as files you can import into a calendar of your choice.</p>
       </section>
 
       <section>
-        <h2>Google AdSense and advertising cookies</h2>
+        <h2 id="advertising" data-jump="Advertising cookies">Google AdSense and advertising cookies</h2>
         <p>
           When advertising is enabled, this site uses Google AdSense. Google and
           its advertising partners may use cookies, local storage, device
@@ -75,7 +89,7 @@
       </section>
 
       <section>
-        <h2>Personalised and non-personalised ads</h2>
+        <h2 id="personalisation" data-jump="Ad personalisation">Personalised and non-personalised ads</h2>
         <p>
           Subject to a visitor's location, consent choices, and Google account
           settings, Google may show personalised ads based on interests or past
@@ -93,7 +107,7 @@
       </section>
 
       <section>
-        <h2>Google and third-party processing</h2>
+        <h2 id="third-parties" data-jump="Third-party processing">Google and third-party processing</h2>
         <p>
           Advertising requests may be processed by Google and approved ad
           technology providers involved in ad delivery, measurement, consent,
@@ -110,7 +124,7 @@
       </section>
 
       <section>
-        <h2>Consent and withdrawal choices</h2>
+        <h2 id="consent" data-jump="Consent choices">Consent and withdrawal choices</h2>
         <p>
           Where required, including for visitors in the EEA, the UK, and
           Switzerland, a Google-certified consent management platform and Google
@@ -131,7 +145,7 @@
       </section>
 
       <section>
-        <h2>Analytics, hosting, and server logs</h2>
+        <h2 id="analytics" data-jump="Analytics and server logs">Analytics, hosting, and server logs</h2>
         <p>
           The site is hosted using GitHub Pages. GitHub may process technical
           request and diagnostic information, such as IP addresses, browser and
@@ -168,7 +182,7 @@
       </section>
 
       <section>
-        <h2>Retention and security</h2>
+        <h2 id="retention" data-jump="Retention and security">Retention and security</h2>
         <p>
           The site owner does not maintain a database of visitor accounts or
           direct contact details. Hosting, advertising, analytics, consent, and
@@ -180,7 +194,7 @@
       </section>
 
       <section>
-        <h2>Contact the site owner</h2>
+        <h2 id="contact" data-jump="Contact">Contact the site owner</h2>
         <p>
           For privacy questions or requests, contact the site owner through the
           project's
@@ -193,7 +207,7 @@
       </section>
 
       <section>
-        <h2>Changes to this policy</h2>
+        <h2 id="changes" data-jump="Changes">Changes to this policy</h2>
         <p>
           This policy may be updated when the site's advertising, hosting,
           analytics, or legal requirements change. The latest version and its

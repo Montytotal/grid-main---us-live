@@ -7,22 +7,30 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/illinois-electricity/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Illinois Electricity Prices, Bills and Power Mix in 2025"><meta property="og:description" content="Compare Illinois electricity rates, monthly household use and bills with U.S. averages. Explore nuclear, coal, gas, wind and solar generation and download the data."><meta property="og:url" content="https://uspowerdata.com/illinois-electricity/">
-    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-3" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
   <body class="us-grid privacy-page">
-    <header aria-label="Site">
-      <nav aria-label="Primary">
-        <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
-        <div>
-          <a class="nav-grid" href="../">Dashboard</a>
-          <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
-          <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
-          <a class="nav-download" href="#data">Get data</a>
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#bills">Prices and bills</a>
+          <a href="#mix">Generation mix</a>
+          <a href="#data">Get data</a>
+          <a href="#top">Back to top</a>
         </div>
-      </nav>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
     </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <div class="overview">
         <h1>Illinois electricity in 2025</h1>
@@ -35,7 +43,7 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills">What changed on Illinois bills?</h2>
+        <h2 id="bills" data-jump="Prices and bills">What changed on Illinois bills?</h2>
         <p>The residential price rose 11.3%, from 15.87¢ to 17.67¢ per kWh. Illinois went from 0.61¢ below the U.S. average in 2024 to 0.44¢ above it in 2025.</p>
         <p>For a home using 700 kWh each month, the price rise alone adds $12.60. Average monthly use also rose, from 693 to 716 kWh, taking the estimated average bill from $110 to $127.</p>
         <p class="note">Individual bills depend on usage and the utility’s rate plan. Compare both years at your own usage in the <a href="../electricity-prices-by-state/?state=IL#calculator">state bill calculator</a>.</p>
@@ -55,7 +63,7 @@
       </section>
 
       <section aria-labelledby="mix">
-        <h2 id="mix">Illinois power generation by source</h2>
+        <h2 id="mix" data-jump="Generation mix">Illinois power generation by source</h2>
         <p>Illinois utility-scale plants generated <strong>191.8 terawatt-hours</strong> in 2025, up 3.7% from 2024. Nuclear plants supplied just over half of that electricity. Nationwide, natural gas was the largest source.</p>
         <div class="mix-chart" aria-hidden="true">
           <div>Illinois</div><div class="mix-bar"><span class="nuclear" style="flex: 97670"></span><span class="coal" style="flex: 30891"></span><span class="gas" style="flex: 30735"></span><span class="wind" style="flex: 25109"></span><span class="solar" style="flex: 6680"></span><span class="others" style="flex: 736"></span></div>
@@ -78,7 +86,7 @@
         <p>EIA estimates that small-scale solar PV systems in Illinois generated 2,225 GWh in 2025. This output falls outside the utility-scale total. Explore the <a href="../us-electricity-generation/">U.S. generation mix over a decade</a>.</p>
       </section>
 
-      <section id="data" aria-labelledby="sources">
+      <section id="data" data-jump="Get data" aria-labelledby="sources">
         <h2 id="sources">Data and calculations</h2>
         <p><a class="download" href="illinois-electricity-2024-2025.csv" download>Download Illinois and U.S. data for 2024–2025 (CSV)</a></p>
         <p>We used final figures from the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/">2025 Electric Power Annual</a>.</p>
