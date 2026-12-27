@@ -111,12 +111,7 @@ class UsTabs {
     $hasGeneration = $generationSeries && $generation > 0;
     $sourceRows = self::getSourceRows($generationMap);
     $typeRows = UsLatestView::typeRows($generationMap);
-    $operationHistory = self::getOperationHistory($state, $operationSource);
-    $balanceHistory = self::completeSeries(
-      $operationHistory,
-      ['demand', 'generation', 'net_imports']
-    );
-    $balanceSeries = self::periodSeries($balanceHistory, $seconds);
+    $balanceSeries = self::balanceSeries($state, $operationSource, $seconds);
     $equation = self::averageBalanceSummary($balanceSeries);
     $graphSeries = self::averageFuelSeries(
       $generationSeries,
@@ -255,6 +250,35 @@ class UsTabs {
     ]];
   }
 
+  private static function balanceSeries(UsState $state, string $source, ?int $seconds): array {
+    $complete = self::completeSeries(
+      self::getOperationHistory($state, $source),
+      ['demand', 'generation', 'net_imports']
+    );
+    return self::periodSeries($complete, $seconds);
+  }
+
+  /** Separate assets keep the daily history out of both dashboard HTML files. */
+  public static function dailyDownloads(UsState $state): array {
+    $files = [];
+    foreach (self::PERIODS as $period) {
+      [, , , $seconds, , , , , $source, $interval] = $period;
+      if ($source !== 'daily') {
+        continue;
+      }
+      $series = self::balanceSeries($state, $source, $seconds);
+      if ($series) {
+        $coverage = self::coverage($series, $interval, $seconds);
+        $files[self::dailyPath($seconds)] = self::balanceCsv($series, $coverage, $interval);
+      }
+    }
+    return $files;
+  }
+
+  private static function dailyPath(?int $seconds): string {
+    return 'data/us48-eia930-' . ($seconds === null ? 'all-time' : 'past-year') . '.csv';
+  }
+
   private static function getOperationHistory(
     UsState $state,
     string  $source
@@ -346,19 +370,54 @@ class UsTabs {
 <?php } ?>
             </p>
 <?php
-    if (!$daily) {
-      self::outputHourlyDownload($series, $coverage);
+    if ($daily) {
+      $id = $seconds === null ? 'all' : 'year';
+      $path = self::dailyPath($seconds);
+      $file = basename($path);
+      $href = '/' . $path . '?v=' . $coverage['last'] . '-' . $coverage['reported'];
+    } else {
+      // Keep the smaller 24/168-hour snapshots embedded as before.
+      $id = $coverage['expected'];
+      $end = gmdate('Ymd\THi\Z', $coverage['last']);
+      $file = "us48-eia930-balance-{$id}h-{$end}.csv";
+      $href = 'data:text/csv;charset=utf-8;base64,' . base64_encode(self::balanceCsv($series, $coverage, $interval));
     }
+?>
+              <div class="balance-download">
+                <a class="dashboard-button" download="<?= $file ?>" href="<?= $href ?>"
+                   aria-describedby="balance-csv-<?= $id ?>">
+                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+                  </svg>
+                  Download <?= $daily ? 'daily' : 'hourly' ?> CSV
+                </a>
+                <p id="balance-csv-<?= $id ?>">
+<?php if ($daily) { ?>
+                  Lower 48 daily averages in GW. Dates follow Arizona time (UTC−7).
+<?php } else { ?>
+                  Lower 48 grid balance in GW by hour ending in UTC.
+<?php } ?>
+                  Negative net imports mean net exports.
+<?php if ($coverage['reported'] < $coverage['expected']) { ?>
+                  <?= $daily ? 'Days' : 'Hours' ?> without a complete balance have blank values.
+<?php } ?>
+                </p>
+              </div>
+<?php
   }
 
-  private static function outputHourlyDownload(array $series, array $coverage): void {
-    // Embed the small 24/168-hour window so a later Pages build cannot change
-    // the file under an open chart. Use complete hours before chart averaging.
+  private static function balanceCsv(array $series, array $coverage, int $interval): string {
+    // Daily timestamps are calendar labels in EIA's Arizona reporting zone.
+    // Use their original date, never convert midnight UTC to the previous day.
+    $daily = $interval === 86400;
+    $format = $daily ? 'Y-m-d' : 'Y-m-d\TH:i:s\Z';
+    $csv = $daily
+      ? "date_arizona,avg_demand_gw,avg_net_generation_gw,avg_net_imports_gw\r\n"
+      : "hour_ending_utc,demand_gw,net_generation_gw,net_imports_gw\r\n";
     $points = array_column($series, null, 'timestamp');
-    $csv = "hour_ending_utc,demand_gw,net_generation_gw,net_imports_gw\r\n";
-    for ($hour = $coverage['first']; $hour <= $coverage['last']; $hour += 3600) {
-      $point = $points[$hour] ?? null;
-      $csv .= gmdate('Y-m-d\TH:i:s\Z', $hour) . ',';
+    for ($time = $coverage['first']; $time <= $coverage['last']; $time += $interval) {
+      $point = $points[$time] ?? null;
+      $csv .= gmdate($format, $time) . ',';
       $csv .= $point === null ? ',,' : implode(',', [
         (float)$point['demand'],
         (float)$point['generation'],
@@ -366,26 +425,7 @@ class UsTabs {
       ]);
       $csv .= "\r\n";
     }
-    $hours = $coverage['expected'];
-    $end = gmdate('Ymd\THi\Z', $coverage['last']);
-?>
-              <div class="balance-download">
-                <a class="dashboard-button" download="us48-eia930-balance-<?= $hours ?>h-<?= $end ?>.csv"
-                   href="data:text/csv;charset=utf-8;base64,<?= base64_encode($csv) ?>"
-                   aria-describedby="balance-csv-<?= $hours ?>">
-                  <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
-                  </svg>
-                  Download hourly CSV
-                </a>
-                <p id="balance-csv-<?= $hours ?>">
-                  Lower 48 grid balance in GW by hour ending in UTC. Negative net imports mean net exports.
-<?php if ($coverage['reported'] < $hours) { ?>
-                  Hours without a complete balance have blank values.
-<?php } ?>
-                </p>
-              </div>
-<?php
+    return $csv;
   }
 
   private static function outputGenerationCoverage(array $series, bool $monthly): void {
