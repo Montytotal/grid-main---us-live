@@ -11,6 +11,64 @@ const pages = Array.from(sitemap.matchAll(/<loc>([^<]+)<\/loc>/g), m => new URL(
 const origin = 'https://navigation.test'
 const mix = '/electricity-generation-by-state/'
 const prices = '/electricity-prices-by-state/'
+const articles = [
+  '/us-solar-electricity/', '/us-wind-electricity/', '/us-hydropower/', '/us-nuclear-electricity/',
+  '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/'
+]
+
+test('search metadata and related articles match the static pages and sitemap', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ javaScriptEnabled: false })
+  await page.route('**/*', route => route.abort())
+  const seen = new Set()
+  assert.equal(new Set(pages).size, pages.length)
+  for (const path of [...pages, '/us/']) {
+    const dashboard = path === '/' || path === '/us/'
+    const html = dashboard
+      ? execFileSync('php', [join(__dirname, 'reporting-times.php'), '--page', path], { encoding: 'utf8' })
+      : readFileSync(join(root, path, 'index.html'), 'utf8')
+    const info = await page.evaluate(({ html, path }) => {
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const attr = (selector, name) => Array.from(doc.querySelectorAll(selector), n => n.getAttribute(name))
+      return {
+        canonical: attr('link[rel="canonical"]', 'href'),
+        description: attr('meta[name="description"]', 'content'),
+        robots: attr('meta[name="robots"]', 'content'),
+        title: doc.title,
+        heading: doc.querySelector('h1')?.textContent.trim(),
+        data: Array.from(doc.querySelectorAll('script[type="application/ld+json"]'), n => JSON.parse(n.textContent)),
+        links: attr('main a[href]', 'href').map(href => new URL(href, 'https://uspowerdata.com' + path).href)
+      }
+    }, { html, path })
+    const canonical = 'https://uspowerdata.com' + (dashboard ? '/' : path)
+    assert.deepEqual(info.canonical, [canonical], path)
+    assert.ok(info.title && info.description.length === 1 && info.description[0].trim(), path)
+    assert.doesNotMatch(info.robots.join(' '), /\b(noindex|none)\b/i, path)
+    if (path !== '/us/') {
+      assert.ok(!seen.has(info.title), path)
+      seen.add(info.title)
+    }
+    if (!articles.includes(path)) continue
+    const entries = info.data.filter(item => item['@type'] === 'Article')
+    assert.equal(entries.length, 1, path)
+    const [article] = entries
+    assert.equal(article.headline, info.heading, path)
+    assert.equal(article.description, info.description[0], path)
+    assert.equal(article.mainEntityOfPage, canonical, path)
+    const sources = info.links.filter(url => url.startsWith('https://www.eia.gov/'))
+    assert.ok(sources.length, path)
+    assert.deepEqual(article.citation, [...new Set(sources)], path)
+    const related = info.links.map(url => new URL(url)).filter(u =>
+      u.origin === 'https://uspowerdata.com' && u.pathname !== path && articles.includes(u.pathname))
+    assert.ok(related.length, path)
+    for (const { pathname, hash } of related) {
+      const target = readFileSync(join(root, pathname, 'index.html'), 'utf8')
+      assert.ok(hash && target.includes('id="' + hash.slice(1) + '"'), pathname + hash)
+    }
+  }
+  for (const path of articles) assert.ok(pages.includes(path), path)
+})
 
 test('centred headers, touch targets and optional notes on every published page', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
@@ -55,10 +113,7 @@ test('centred headers, touch targets and optional notes on every published page'
         assert.equal(new Set(jumps.map(j => j.hash)).size, jumps.length)
         if (dashboard) {
           const urls = await page.locator('#explore a').evaluateAll(links => links.map(a => a.href))
-          for (const guide of [
-            '/us-solar-electricity/', '/us-wind-electricity/', '/us-hydropower/', '/us-nuclear-electricity/',
-            '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/'
-          ]) {
+          for (const guide of articles) {
             assert.ok(html.has(guide) && urls.includes(origin + guide), path + ' missing ' + guide)
           }
         }
