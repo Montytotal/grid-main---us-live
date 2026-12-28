@@ -374,6 +374,16 @@ body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage, 
   text-align: left;
 }
 
+.us-dashboard .history-lede a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--us-cyan);
+  text-decoration: underline;
+}
+
+.us-dashboard .history-lede a:is(:hover, :focus-visible) { color: white; }
+
 body.us-grid.us-dashboard #history [role="tabpanel"]:not([hidden]) {
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: none;

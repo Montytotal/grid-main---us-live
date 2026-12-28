@@ -66,20 +66,20 @@
 
       <section>
         <h2 id="downloads" data-jump="Dashboard CSV files">How to compare dashboard CSV files</h2>
-        <p>Choose a period in <a href="../#history">Electricity history</a>. Download the balance under <strong>Average grid balance</strong> and the fuel breakdown under <strong>Generation by fuel over time</strong>.</p>
-        <p><strong>Past day and Past week</strong> give hourly EIA-930 readings for the Lower 48. Match rows by <code>hour_ending_utc</code>. The files can end at different hours. Both keep hourly rows even when the weekly charts show six-hour averages.</p>
+        <p>Choose a period in <a href="../#history">Electricity history</a>. Look for downloads under <strong>Average grid balance</strong> and <strong>Generation by fuel over time</strong>.</p>
+        <p><strong>Past day and Past week</strong> use hourly EIA-930 readings for the Lower 48. Match rows by <code>hour_ending_utc</code> because the two files can end at different hours. Weekly charts average six hours at a time.</p>
         <ul>
-          <li>The <strong>grid balance</strong> shows average demand, net generation and net imports in GW. Negative net imports mean net exports. An incomplete hour has all three values blank.</li>
-          <li>The <strong>fuel file</strong> gives energy in MWh. Keep the signs when adding values. Negative battery readings mean net charging. A blank means the value is unavailable. A zero is a reported value.</li>
+          <li>The <strong>balance</strong> gives average demand, net generation and net imports in GW. Negative net imports mean net exports. Incomplete hours have three blank cells.</li>
+          <li>The <strong>fuel file</strong> gives energy in MWh. Keep negative values, including battery charging. A blank means unavailable. A zero is a reported value.</li>
         </ul>
-        <p>Divide the hourly sum in MWh by 1,000 to get average GW. This can differ from EIA’s separately reported net generation. For the Lower 48 total, use <code>net_generation_gw</code> in the balance file.</p>
+        <p>Divide the hourly fuel and storage sum by 1,000 for average GW. It can differ from EIA’s separately reported total. Use <code>net_generation_gw</code> in the balance file for total net generation.</p>
         <details class="read-more">
-          <summary>How to check one hour against the chart and the balance</summary>
+          <summary>Why one hour can look different on the chart</summary>
           <p>Use the UTC timestamp even if you changed the chart time zone. It identifies the end of the hour and distinguishes the two local hours when clocks turn back. For example, 05:00 and 06:00 UTC on November 1, 2026 both read 1 a.m. in New York, first in daylight time and then in standard time.</p>
           <p>The hourly chart groups fuels, leaves out separate storage rows and draws negative values at zero. The CSV keeps the signed readings. If any cells are blank, the sum is incomplete.</p>
           <p>Even a complete sum may differ from the balance. EIA can revise readings and <a href="https://www.eia.gov/electricity/930-content/about.html">describes how it handles missing and unusual values</a> in regional totals. A difference alone cannot tell you which reading changed or why.</p>
         </details>
-        <p><strong>Past year and All time</strong> cover different areas and intervals. The EIA-930 balance gives daily Lower 48 averages in GW by Arizona date (UTC−7). The EIA-923 fuel file gives monthly U.S. generation in GWh. Divide by the month’s <code>hours</code> for average GW. Check both date ranges before comparing trends.</p>
+        <p>For <strong>Past year and All time</strong>, the EIA-930 balance gives daily Lower 48 averages in GW by Arizona date (UTC−7). The EIA-923 fuel file gives monthly U.S. generation in GWh. Divide by the month’s <code>hours</code> for average GW. Check both date ranges before comparing trends.</p>
       </section>
 
       <section>
