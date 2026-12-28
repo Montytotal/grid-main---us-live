@@ -1,0 +1,5 @@
+area,year,residential_sales_gwh,residential_revenue_million_usd,residential_cents_per_kwh,residential_customers,utility_scale_net_gwh,natural_gas_gwh,coal_gwh,nuclear_gwh,utility_scale_solar_pv_gwh,wind_gwh,conventional_hydro_gwh,other_net_gwh,estimated_small_scale_solar_pv_gwh
+IA,2024,14469,1939,13.40,1448818,70464,9765,14464,0,663,44277,1030,265,478
+IA,2025,15089,2056,13.62,1460591,74505,9124,19102,0,1286,43573,1150,270,552
+US,2024,1482874,244367,16.48,143144185,4308634,1869902,652156,781865,216715,451904,242896,93196,83918
+US,2025,1519151,261819,17.23,144800940,4425029,1811004,734928,785304,297448,461577,241303,93465,93041
