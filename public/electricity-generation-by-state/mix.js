@@ -95,6 +95,7 @@
   const chart = document.getElementById('mix-bars')
   const table = document.getElementById('share-table')
   const status = document.getElementById('comparison-status')
+  const savedBox = document.getElementById('saved-comparisons')
   const [lookupTab, compareTab] = tabs.querySelectorAll('button')
   const element = (tag, text, className = '') => {
     const node = document.createElement(tag)
@@ -208,11 +209,146 @@
     }
     document.getElementById('one-area').hidden = codes.length > 1
     checkWidth()
+    showSavedSelection()
+  }
+
+  // Only open the browser's collection on request. A shared URL always sets
+  // the active areas independently of anything saved on this device.
+  function setupSavedComparisons(box) {
+    if (!box) return () => {}
+    const key = 'uspowerdata:state-mix:v1'
+    const saveButton = document.getElementById('save-mix')
+    const clearButton = document.getElementById('clear-saved')
+    const current = document.getElementById('save-codes')
+    const savedList = document.getElementById('saved-list')
+    const notice = document.getElementById('saved-status')
+    const blocked = 'Browser storage is unavailable. Bookmark this page to keep the comparison.'
+    let entries = []
+
+    function valid(entry) {
+      if (typeof entry !== 'string') return false
+      const ids = entry.split(',')
+      return ids.length <= areas.size && new Set(ids).size === ids.length && ids.every(id => areas.has(id))
+    }
+
+    function selection() {
+      if (!box.open) return
+      current.textContent = codes.map(display).join(' · ')
+      const saved = entries.includes(codes.join(','))
+      saveButton.textContent = saved ? 'Already saved' : 'Save comparison'
+      saveButton.setAttribute('aria-disabled', String(saved || saveButton.disabled))
+      if (!saveButton.disabled) notice.textContent = ''
+    }
+
+    function render(message) {
+      savedList.replaceChildren()
+      clearButton.hidden = !entries.length
+      for (const entry of entries) {
+        const ids = entry.split(',')
+        const names = ids.map(id => areas.get(id).title).join(', ')
+        const open = element('button', 'Open ')
+        const short = element('span', ids.map(display).join(', '))
+        if (ids.length <= 4) {
+          open.append(element('span', names, 'saved-names'))
+          short.className = 'saved-codes'
+        }
+        open.append(short)
+        open.title = names
+        const remove = element('button', 'Remove')
+        open.type = remove.type = 'button'
+        remove.setAttribute('aria-label', 'Remove saved comparison ' + names)
+        open.addEventListener('click', () => {
+          codes = ids.slice()
+          box.open = false
+          update('Opened ' + names + '.')
+          const summary = box.querySelector('summary')
+          summary.focus({ preventScroll: true })
+          summary.scrollIntoView({ block: 'start' })
+        })
+        remove.addEventListener('click', () => {
+          const index = entries.indexOf(entry)
+          if (!read()) return
+          if (entries.includes(entry)) {
+            if (!write(entries.filter(item => item !== entry), 'Saved comparison removed.')) return
+          } else render('This comparison was already removed.')
+          const buttons = savedList.querySelectorAll('button:last-child')
+          ;(buttons[index] || buttons[index - 1] || saveButton).focus()
+        })
+        const row = element('li', '')
+        row.append(open, remove)
+        savedList.append(row)
+      }
+      selection()
+      notice.textContent = message
+    }
+
+    // Never repair or overwrite unrecognised data silently. Clear only our key.
+    function read() {
+      let raw
+      try {
+        raw = localStorage.getItem(key)
+      } catch {
+        entries = []
+        saveButton.disabled = true
+        render(blocked)
+        return false
+      }
+      saveButton.disabled = false
+      try {
+        const values = raw === null ? [] : JSON.parse(raw)
+        if (!Array.isArray(values) || !values.every(valid)) throw new Error()
+        entries = [...new Set(values)]
+        return true
+      } catch {
+        entries = []
+        saveButton.disabled = true
+        render('Saved comparisons could not be read. Clear them to start again or bookmark this page.')
+        clearButton.hidden = false
+        return false
+      }
+    }
+
+    function write(values, message) {
+      const next = values.length ? JSON.stringify(values) : null
+      try {
+        if (next === null) localStorage.removeItem(key)
+        else localStorage.setItem(key, next)
+        if (localStorage.getItem(key) !== next) throw new Error()
+      } catch {
+        notice.textContent = 'Could not confirm the change. Check browser storage or bookmark this page.'
+        return false
+      }
+      entries = values
+      saveButton.disabled = false
+      render(message)
+      return true
+    }
+
+    function refresh() {
+      if (box.open && !panel.hidden && read()) render('')
+    }
+    box.addEventListener('toggle', refresh)
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) refresh()
+    })
+    saveButton.addEventListener('click', () => {
+      if (saveButton.getAttribute('aria-disabled') === 'true' || !read()) return
+      const entry = codes.join(',')
+      if (entries.includes(entry)) render('This comparison is already saved.')
+      else write([entry, ...entries], 'Comparison saved in this browser.')
+    })
+    clearButton.addEventListener('click', () => {
+      if (window.confirm('Clear all saved State mix comparisons from this browser?') &&
+          write([], 'Saved comparisons cleared.')) saveButton.focus()
+    })
+    box.hidden = false
+    return selection
   }
 
   function setView(comparing) {
     lookup.hidden = comparing
     panel.hidden = !comparing
+    if (!comparing && savedBox) savedBox.open = false
     for (const tab of [lookupTab, compareTab]) {
       const active = tab === (comparing ? compareTab : lookupTab)
       tab.setAttribute('aria-selected', String(active))
@@ -223,14 +359,14 @@
 
   // Keep a bookmarkable selection locally in the fragment. Only known codes
   // are read or written. The first code is always the reference area.
-  function save(comparing) {
+  function syncLink(comparing) {
     const hash = comparing ? '#state-comparison=' + codes.join(',') : '#comparison'
     history.replaceState(history.state, '', hash)
   }
 
   function update(message) {
     draw()
-    save(true)
+    syncLink(true)
     status.textContent = message + ' ' + codes.length + (codes.length === 1 ? ' area' : ' areas') + ' in the comparison.'
   }
 
@@ -285,7 +421,7 @@
       const comparing = tab === compareTab
       if (comparing) started = true
       setView(comparing)
-      save(comparing)
+      syncLink(comparing)
     })
     tab.addEventListener('keydown', event => {
       let next
@@ -300,6 +436,7 @@
   }
   lookup.setAttribute('role', 'tabpanel')
   lookup.setAttribute('aria-labelledby', 'lookup-tab')
+  const showSavedSelection = setupSavedComparisons(savedBox)
   tabs.hidden = false
   window.addEventListener('hashchange', fromLink)
   fromLink()
