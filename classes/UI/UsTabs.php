@@ -72,7 +72,8 @@ class UsTabs {
           </select>
         </label>
         <p class="history-lede">
-          Ranges end at the latest usable observation in each feed. The year and all-time fuel mix use monthly data and can end earlier than the operating data. Gaps in the curves show missing reporting intervals.
+          Each series ends at its latest usable reading. Monthly fuel data can end earlier than daily grid data.
+          Gaps show missing intervals. <a href="/methodology/#downloads">How to compare the CSV files</a>
         </p>
 <?php
 
@@ -537,6 +538,7 @@ class UsTabs {
 <?php } else { ?>
                   Lower 48 net generation in MWh by hour ending in UTC. Blanks mean unavailable.
                   Negative battery values show charging. The chart groups sources and clips negative values at zero.
+                  The fuel sum can differ from total net generation reported in the grid balance.
 <?php if ($seconds === 604800) { ?>
                   The chart averages six-hour blocks.
 <?php } ?>
