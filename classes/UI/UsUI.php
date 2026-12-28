@@ -163,6 +163,8 @@ class UsUI {
           <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>terms/">Terms</a>
           <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>privacy/">Privacy &amp; cookies</a>
         </nav>
+        <button id="dashboard-privacy" type="button" hidden>Change privacy choices</button>
+        <p id="dashboard-privacy-status" role="status" hidden></p>
       </div>
     </footer>
 

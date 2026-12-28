@@ -7,21 +7,36 @@ const path = require('node:path')
 const source = readFileSync(path.join(__dirname, '../public/dashboard-selection.js'), 'utf8')
 const origin = 'https://uspowerdata.com'
 
-function dashboard(site = origin, isDashboard = true) {
+function dashboard(site = origin, isDashboard = true, withSettings = true) {
   const listeners = new Set()
   const events = []
+  let openSettings
+  const settings = {
+    hidden: true, isConnected: true,
+    addEventListener(type, fn) {
+      assert.equal(type, 'click')
+      openSettings = fn
+    }
+  }
+  const notice = { hidden: true }
   const fc = {
     callbackQueue: [],
     ConsentModePurposeStatusEnum: { GRANTED: 1 },
+    showRevocationMessage() {},
     getGoogleConsentModeValues: () => ({ analyticsStoragePurposeConsentStatus: 1 })
   }
   const window = { googlefc: fc, gtag: (...args) => events.push(args) }
   const navigator = {}
   const document = {
     body: { classList: { contains: name => isDashboard && name === 'us-dashboard' } },
+    getElementById: id => id === 'dashboard-privacy' ? (withSettings ? settings : null) : notice,
     addEventListener(type, fn) {
       assert.equal(type, 'click')
       listeners.add(fn)
+    },
+    removeEventListener(type, fn) {
+      assert.equal(type, 'click')
+      listeners.delete(fn)
     }
   }
   runInNewContext(source, { window, navigator, document, location: { origin: site } })
@@ -32,7 +47,7 @@ function dashboard(site = origin, isDashboard = true) {
     const target = { closest: selector => selector === 'main a[href], nav.site-pages a[href]' ? link : null }
     for (const listener of listeners) listener({ isTrusted: true, button: 0, target, ...overrides })
   }
-  return { window, navigator, fc, click, ready, events }
+  return { window, navigator, fc, click, ready, events, settings, notice, change: () => openSettings() }
 }
 
 test('each allowed destination sends one event with only fixed fields', () => {
@@ -82,6 +97,63 @@ test('an explicit current analytics grant is required, including after withdrawa
   d.fc.getGoogleConsentModeValues = () => ({ analyticsStoragePurposeConsentStatus: 2 })
   d.click('/us-wind-electricity/')
   assert.equal(d.events.length, 1)
+})
+
+test('a regional tag default or ad consent cannot enable selections, even after reload', () => {
+  for (const value of [0, 2, 3, 4, undefined, null, true, '1']) {
+    const d = dashboard()
+    d.window.dataLayer = [['consent', 'default', { analytics_storage: 'granted' }]]
+    d.fc.getGoogleConsentModeValues = () => ({
+      adStoragePurposeConsentStatus: 1, analyticsStoragePurposeConsentStatus: value
+    })
+    d.ready()
+    d.click('/electricity-generation-by-state/#state-comparison')
+    assert.ok(d.settings.hidden)
+    assert.equal(d.events.length, 0)
+  }
+})
+
+test('missing or removed privacy controls stop selection reporting', () => {
+  const d = dashboard(origin, true, false)
+  d.ready()
+  d.click()
+  assert.equal(d.events.length, 0)
+  const noProvider = dashboard()
+  delete noProvider.fc.showRevocationMessage
+  noProvider.ready()
+  noProvider.click()
+  assert.ok(noProvider.settings.hidden)
+  assert.equal(noProvider.events.length, 0)
+  const active = dashboard()
+  active.ready()
+  active.settings.isConnected = false
+  active.click()
+  active.settings.isConnected = true
+  delete active.fc.showRevocationMessage
+  active.click()
+  assert.equal(active.events.length, 0)
+})
+
+test('opening settings stops reporting immediately, including if Google is blocked', () => {
+  for (const blocked of [false, true]) {
+    const d = dashboard()
+    let calls = 0
+    d.fc.showRevocationMessage = () => {
+      calls++
+      d.click()
+      if (blocked) throw new Error('blocked')
+    }
+    d.ready()
+    assert.equal(d.settings.hidden, false)
+    d.click()
+    d.change()
+    d.ready()
+    d.click('/electricity-prices-by-state/')
+    assert.equal(calls, 1)
+    assert.equal(d.events.length, 1)
+    assert.equal(d.notice.hidden, !blocked)
+    if (blocked) assert.match(d.notice.textContent, /paused on this page/)
+  }
 })
 
 test('missing, incomplete and blocked providers leave links alone', () => {

@@ -2,6 +2,8 @@
 // No new tags, storage, or event queue for clicks made before consent.
 (() => {
   if (location.origin !== 'https://uspowerdata.com' || !document.body.classList.contains('us-dashboard')) return
+  const settings = document.getElementById('dashboard-privacy')
+  if (!settings) return
 
   // Only exact public links. Never build a label from link text, input or URL data.
   const destinations = new Map([
@@ -24,6 +26,21 @@
     ['/comed-hourly-pricing/', ['tool', 'comed_planner']]
   ])
 
+  // A regional tag default, an unconfigured purpose or an absent withdrawal
+  // mechanism cannot authorise these events. Read the current choice on every click.
+  function hasConsent() {
+    try {
+      const fc = window.googlefc
+      const status = fc.ConsentModePurposeStatusEnum
+      const grant = status?.CONSENT_MODE_PURPOSE_STATUS_GRANTED ?? status?.GRANTED
+      return typeof fc.showRevocationMessage === 'function' &&
+        Number.isInteger(grant) && grant > 0 &&
+        fc.getGoogleConsentModeValues()?.analyticsStoragePurposeConsentStatus === grant
+    } catch {
+      return false
+    }
+  }
+
   function reportSelection(event) {
     if (!event.isTrusted || event.defaultPrevented || event.button !== 0) return
     if (navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1') return
@@ -32,16 +49,9 @@
     if (!link || link.origin !== location.origin || link.hasAttribute('download') ||
         link.search || link.username || link.password) return
     const destination = destinations.get(link.pathname + link.hash)
-    if (!destination) return
+    if (!destination || settings.hidden || !settings.isConnected || !hasConsent()) return
 
     try {
-      // Read the current choice each time so withdrawal takes effect on this page.
-      const fc = window.googlefc
-      const status = fc.ConsentModePurposeStatusEnum
-      const grant = status?.CONSENT_MODE_PURPOSE_STATUS_GRANTED ?? status?.GRANTED
-      if (!Number.isInteger(grant) || grant <= 0 ||
-          fc.getGoogleConsentModeValues()?.analyticsStoragePurposeConsentStatus !== grant) return
-
       const [type, id] = destination
       window.gtag?.('event', 'select_content', {
         send_to: 'G-DDT6043DWS',
@@ -55,11 +65,30 @@
     }
   }
 
-  const fc = window.googlefc = window.googlefc || {}
-  fc.callbackQueue = fc.callbackQueue || []
-  fc.callbackQueue.push({
-    CONSENT_MODE_DATA_READY() {
-      document.addEventListener('click', reportSelection)
+  function changeChoices() {
+    // Stop immediately, even if the dialog is blocked or the old grant is cached.
+    document.removeEventListener('click', reportSelection)
+    try {
+      window.googlefc.showRevocationMessage()
+    } catch {
+      const notice = document.getElementById('dashboard-privacy-status')
+      notice.hidden = false
+      notice.textContent = 'Link reporting is paused on this page. Google’s settings could not open. See Privacy & cookies for other options.'
     }
-  })
+  }
+
+  try {
+    const fc = window.googlefc = window.googlefc || {}
+    fc.callbackQueue = fc.callbackQueue || []
+    fc.callbackQueue.push({
+      CONSENT_MODE_DATA_READY() {
+        if (!settings.hidden || !hasConsent()) return
+        settings.addEventListener('click', changeChoices)
+        settings.hidden = false
+        document.addEventListener('click', reportSelection)
+      }
+    })
+  } catch {
+    // A blocked consent script must never prevent navigation.
+  }
 })()
