@@ -23,6 +23,7 @@
         <summary class="section-trigger">Sections</summary>
         <div class="section-links" role="navigation" aria-label="On this page">
           <a href="#source-table-heading">Dataset summary</a>
+          <a href="#downloads">Dashboard CSV files</a>
           <a href="#source-list">Source inventory</a>
           <a href="#calculations">Time periods and calculations</a>
           <a href="#revisions">Coverage and revisions</a>
@@ -41,8 +42,8 @@
     <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <h1>US Electricity Data Methodology</h1>
-      <p class="privacy-updated">Reviewed <time datetime="2026-12-04">4 December 2026</time></p>
-      <p>This page documents how USPowerData turns the EIA series currently used by the dashboard into comparable charts and summaries. It describes the implemented scope, not a general model of every US electricity dataset.</p>
+      <p class="privacy-updated">Reviewed <time datetime="2026-12-28">28 December 2026</time></p>
+      <p>Use the grid balance for total net generation and the fuel mix to see which sources supplied power. Check the dates on each chart. The U.S. Energy Information Administration (EIA) updates these series on different schedules.</p>
 
       <section>
         <h2 id="source-table-heading" data-jump="Dataset summary">Dataset summary</h2>
@@ -61,6 +62,24 @@
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section>
+        <h2 id="downloads" data-jump="Dashboard CSV files">How to compare dashboard CSV files</h2>
+        <p>Choose a period in <a href="../#history">Electricity history</a>. Download the balance under <strong>Average grid balance</strong> and the fuel breakdown under <strong>Generation by fuel over time</strong>.</p>
+        <p><strong>Past day and Past week</strong> give hourly EIA-930 readings for the Lower 48. Match rows by <code>hour_ending_utc</code>. The files can end at different hours. Both keep hourly rows even when the weekly charts show six-hour averages.</p>
+        <ul>
+          <li><strong>Grid balance (GW).</strong> Demand, net generation and net imports are hourly averages. Negative net imports mean net exports.</li>
+          <li><strong>Fuel and storage (MWh).</strong> Keep the signs when adding values. Negative battery readings mean net charging. A blank means the value is unavailable. A zero is a reported value.</li>
+        </ul>
+        <p>The fuel sum can differ from EIA’s separately reported net generation. For the Lower 48 total, use <code>net_generation_gw</code> in the balance file.</p>
+        <details class="read-more">
+          <summary>How to check one hour against the chart and the balance</summary>
+          <p>Use the UTC timestamp even if you changed the chart time zone. It identifies the end of the hour and distinguishes the two local hours when clocks turn back. Divide each hourly MWh value by 1,000 to get average GW. For example, 1,000 MWh over one hour equals 1 GW on average.</p>
+          <p>The hourly chart groups fuels, leaves out separate storage rows and draws negative values at zero. The CSV keeps the signed readings. If any cells are blank, the sum is incomplete.</p>
+          <p>Even a complete sum may differ from the balance. EIA can revise readings and <a href="https://www.eia.gov/electricity/930-content/about.html">describes how it handles missing and unusual values</a> in regional totals. A difference alone cannot tell you which reading changed or why.</p>
+        </details>
+        <p><strong>Past year and All time</strong> cover different areas and intervals. The EIA-930 balance gives daily Lower 48 averages in GW by Arizona date (UTC−7). The EIA-923 fuel file gives monthly U.S. generation in GWh. Divide by the month’s <code>hours</code> for average GW. Check both date ranges before comparing trends.</p>
       </section>
 
       <section>
@@ -86,7 +105,7 @@
         </details>
         <details class="read-more">
           <summary>How we convert hourly, daily and monthly figures to GW</summary>
-          <p>Hourly EIA power values reported in megawatts are divided by 1,000 and displayed in gigawatts. Daily EIA-930 energy values reported in megawatt-hours are divided by 24 hours and then by 1,000 to produce average gigawatts. The historical daily query uses an Arizona reporting day, a fixed-offset boundary that avoids daylight-saving days of unequal length.</p>
+          <p>For an hourly reading, one megawatt-hour (MWh) of energy over the hour corresponds to one megawatt (MW) of average power. We divide MW by 1,000 to display gigawatts (GW). For daily EIA-930 energy, we first divide MWh by 24 hours. The Arizona reporting day stays at UTC−7 throughout the year.</p>
           <p>Monthly EIA-923 generation is reported in thousand megawatt-hours. USPowerData divides each month’s energy by the number of hours in that calendar month to calculate average gigawatts. Multi-month generation summaries are weighted by the number of hours represented.</p>
         </details>
         <details class="read-more">
