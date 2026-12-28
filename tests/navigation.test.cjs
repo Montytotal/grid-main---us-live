@@ -56,6 +56,14 @@ test('search metadata and related articles match the static pages and sitemap', 
     assert.equal(article.headline, info.heading, path)
     assert.equal(article.description, info.description[0], path)
     assert.equal(article.mainEntityOfPage, canonical, path)
+    const breadcrumbs = info.data.filter(item => item['@type'] === 'BreadcrumbList')
+    assert.equal(breadcrumbs.length, 1, path)
+    assert.deepEqual(breadcrumbs[0].itemListElement.map(item => [
+      item['@type'], item.position, item.name, item.item
+    ]), [
+      ['ListItem', 1, 'USPowerData', 'https://uspowerdata.com/'],
+      ['ListItem', 2, info.heading, canonical]
+    ], path)
     const sources = info.links.filter(url => url.startsWith('https://www.eia.gov/'))
     assert.ok(sources.length, path)
     assert.deepEqual(article.citation, [...new Set(sources)], path)
