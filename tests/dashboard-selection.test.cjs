@@ -26,14 +26,16 @@ function dashboard(site = origin, isDashboard = true) {
   }
   runInNewContext(source, { window, navigator, document, location: { origin: site } })
   const ready = () => fc.callbackQueue.forEach(callback => callback.CONSENT_MODE_DATA_READY())
-  function click(href = '/us-electricity-demand/', overrides = {}) {
-    const target = { closest: selector => selector === 'main a[href]' ? new URL(href, site) : null }
+  function click(href = '/us-electricity-demand/', overrides = {}, download = false) {
+    const link = new URL(href, site)
+    link.hasAttribute = name => name === 'download' && download
+    const target = { closest: selector => selector === 'main a[href], nav.site-pages a[href]' ? link : null }
     for (const listener of listeners) listener({ isTrusted: true, button: 0, target, ...overrides })
   }
   return { window, navigator, fc, click, ready, events }
 }
 
-test('only four named destinations are reported once each, with fixed fields', () => {
+test('each allowed destination sends one event with only fixed fields', () => {
   const d = dashboard()
   d.click()
   d.ready()
@@ -42,7 +44,20 @@ test('only four named destinations are reported once each, with fixed fields', (
     ['/us-electricity-demand/', 'guide', 'demand'],
     ['/us-electricity-generation/', 'guide', 'generation'],
     ['/us-cross-border-electricity-flow/', 'guide', 'electricity_trade'],
-    ['/comed-hourly-pricing/?private=omit#ignore', 'tool', 'comed_planner']
+    ['/comed-hourly-pricing/', 'tool', 'comed_planner'],
+    ['/electricity-generation-by-state/', 'tool', 'state_mix'],
+    ['/electricity-generation-by-state/#state-comparison', 'tool', 'state_comparison'],
+    ['/electricity-prices-by-state/', 'tool', 'state_prices'],
+    ['/electricity-prices-by-state/#calculator', 'tool', 'bill_calculator'],
+    ['/us-solar-electricity/', 'guide', 'solar'],
+    ['/us-wind-electricity/', 'guide', 'wind'],
+    ['/us-hydropower/', 'guide', 'hydropower'],
+    ['/us-nuclear-electricity/', 'guide', 'nuclear'],
+    ['/us-natural-gas-electricity/', 'guide', 'natural_gas'],
+    ['/us-coal-electricity/', 'guide', 'coal'],
+    ['/november-2026-electricity-report/', 'report', 'electricity_2026_11'],
+    ['/methodology/', 'guide', 'methodology'],
+    ['/methodology/#downloads', 'guide', 'download_guide']
   ]) {
     d.click(url)
     assert.deepEqual(JSON.parse(JSON.stringify(d.events)), [
@@ -58,14 +73,14 @@ test('an explicit current analytics grant is required, including after withdrawa
   d.ready()
   for (const value of [0, 2, 3, 4, undefined, null, true, '1']) {
     d.fc.getGoogleConsentModeValues = () => ({ analyticsStoragePurposeConsentStatus: value })
-    d.click()
+    d.click('/electricity-prices-by-state/#calculator')
   }
   assert.equal(d.events.length, 0)
   d.fc.ConsentModePurposeStatusEnum = { CONSENT_MODE_PURPOSE_STATUS_GRANTED: 1 }
   d.fc.getGoogleConsentModeValues = () => ({ analyticsStoragePurposeConsentStatus: 1 })
-  d.click()
+  d.click('/us-wind-electricity/')
   d.fc.getGoogleConsentModeValues = () => ({ analyticsStoragePurposeConsentStatus: 2 })
-  d.click()
+  d.click('/us-wind-electricity/')
   assert.equal(d.events.length, 1)
 })
 
@@ -98,13 +113,29 @@ test('privacy signals, cancelled and synthetic clicks, and unrelated links are i
   d.navigator.doNotTrack = '1'
   d.click()
   d.navigator.doNotTrack = '0'
+  d.window.doNotTrack = '1'
+  d.click('/us-wind-electricity/')
+  d.window.doNotTrack = '0'
   for (const override of [{ button: 1 }, { defaultPrevented: true }, { isTrusted: false }, { target: {} }]) {
     d.click(undefined, override)
   }
+  d.click('https://example.com/us-electricity-demand/')
+  d.click('#history')
+  assert.equal(d.events.length, 0)
+})
+
+test('downloads, private links and unrecognised fragments never produce events', () => {
+  const d = dashboard()
+  d.ready()
+  d.click('/methodology/#downloads', {}, true)
   for (const href of [
-    'https://example.com/us-electricity-demand/', '/privacy/', '#history', '/',
-    '/us-solar-electricity/', '/us-wind-electricity/', '/us-hydropower/', '/us-nuclear-electricity/',
-    '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/'
+    '/privacy/', '/', '/california-electricity/', '/data/hourly.csv',
+    '/electricity-prices-by-state/?state=CA#calculator',
+    '/electricity-generation-by-state/#state-comparison=US,TX',
+    '/electricity-generation-by-state/#lookup',
+    '/comed-hourly-pricing/?private=omit#ignore',
+    '/methodology/#other', '/us-wind-electricity/?q=private',
+    'https://reader@uspowerdata.com/us-electricity-demand/'
   ]) d.click(href)
   assert.equal(d.events.length, 0)
 })
