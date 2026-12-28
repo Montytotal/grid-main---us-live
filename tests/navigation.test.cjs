@@ -220,6 +220,69 @@ test('centred headers, touch targets and optional notes on every published page'
   }
 })
 
+test('both dashboards count only consented link choices and provide a keyboard and touch withdrawal route', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const site = 'https://uspowerdata.com'
+  for (const path of ['/', '/us/']) {
+    const html = execFileSync('php', [join(__dirname, 'reporting-times.php'), '--page', path])
+    const page = await browser.newPage({
+      viewport: { width: path === '/' ? 320 : 1280, height: 760 }, hasTouch: true, reducedMotion: 'reduce'
+    })
+    page.setDefaultTimeout(5000)
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    // The production origin is required by the script. Fulfil local fixtures only.
+    await page.route('**/*', route => {
+      const u = new URL(route.request().url())
+      if (u.origin !== site) return route.abort()
+      if (u.pathname === path) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
+      if (!['/grid.css', '/dashboard.css', '/grid.js', '/page-sections.js', '/dashboard-selection.js'].includes(u.pathname)) return route.abort()
+      return route.fulfill({ path: join(root, u.pathname) })
+    })
+    await page.goto(site + path + '?private=omit#prices')
+    const choices = page.getByRole('button', { name: 'Change privacy choices' })
+    const selections = () => page.evaluate(() => window.dataLayer
+      .filter(call => call[0] === 'event' && call[1] === 'select_content')
+      .map(call => call[2]))
+    await page.evaluate(() => {
+      // Block navigation after the document click listener, leaving the links intact.
+      window.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault() })
+      Object.assign(window.googlefc, {
+        ConsentModePurposeStatusEnum: { GRANTED: 1 },
+        getGoogleConsentModeValues: () => ({ analyticsStoragePurposeConsentStatus: 1 }),
+        showRevocationMessage: () => { window.settingsOpened = true }
+      })
+    })
+    assert.ok(await choices.isHidden())
+    await page.locator('.nav-mix').tap()
+    assert.deepEqual(await selections(), [])
+    await page.evaluate(() => window.googlefc.callbackQueue.forEach(c => c.CONSENT_MODE_DATA_READY()))
+    await page.locator('.nav-mix').press('Enter')
+    await page.locator('#explore a[href$="#state-comparison"] strong').tap()
+    await page.locator('.nav-rates').tap()
+    await page.locator('#explore a[href$="#calculator"]').press('Enter')
+    await page.locator('#explore a[href$="us-wind-electricity/"]').tap()
+    await page.locator('#explore a[href$="november-2026-electricity-report/"]').press('Enter')
+    await page.locator('.nav-book').tap()
+    await page.locator('footer a[href$="methodology/"]').press('Enter')
+    const events = await selections()
+    assert.deepEqual(events.map(e => e.content_id), [
+      'state_mix', 'state_comparison', 'state_prices', 'bill_calculator', 'wind', 'electricity_2026_11', 'methodology'
+    ])
+    assert.ok(events.every(e => e.page_location === site + '/' && e.page_referrer === ''))
+    const box = await choices.boundingBox()
+    assert.ok(box.height >= 44 && box.x >= 0 && box.x + box.width <= page.viewportSize().width)
+    if (path === '/') await choices.tap()
+    else await choices.press('Enter')
+    assert.ok(await page.evaluate(() => window.settingsOpened))
+    await page.locator('.nav-mix').tap()
+    assert.deepEqual(await selections(), events)
+    assert.deepEqual(errors, [])
+    await page.close()
+  }
+})
+
 test('section drawer handles keyboard, touch, fragment history and state views', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
