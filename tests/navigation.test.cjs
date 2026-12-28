@@ -105,7 +105,10 @@ test('centred headers, touch targets and optional notes on every published page'
           await page.keyboard.press('Tab')
           assert.ok(await link.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== 'none'), path)
         }
-        const notes = page.locator('details.read-more')
+        // The saved controls live in the inactive comparison tab. Exercise them
+        // in state-comparison.test.cjs and keep every editorial note checked here.
+        if (path === mix) assert.equal(await page.locator('#saved-comparisons').isVisible(), false)
+        const notes = page.locator('details.read-more:not(#saved-comparisons)')
         if (!['/privacy/', '/terms/'].includes(path)) assert.ok(await notes.count(), path)
         assert.equal(await notes.locator('a[download], [data-observation], .mix-bar, .graph, [role="alert"]').count(), 0)
         for (const panel of await notes.all()) {

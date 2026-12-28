@@ -218,7 +218,7 @@ details td:last-child { color: var(--us-muted); }
   padding-top: 10px;
   border-top: 1px solid var(--us-border-soft);
 }
-#saved-list button:first-child { text-align: left; overflow-wrap: anywhere; }
+#saved-list button:first-child { text-align: left; overflow-wrap: anywhere; text-wrap: balance; }
 #saved-list button:last-child, #saved-comparisons #clear-saved {
   color: #d6e2ed;
   background: transparent;
@@ -228,3 +228,12 @@ details td:last-child { color: var(--us-muted); }
 #saved-comparisons #clear-saved { margin-top: 10px; text-decoration: underline; text-underline-offset: 3px; }
 #saved-comparisons button:enabled:not([aria-disabled="true"]):hover { background: #204853; border-color: var(--us-cyan); color: white; }
 #saved-comparisons button:is(:disabled, [aria-disabled="true"]) { opacity: .7; cursor: default; }
+.saved-codes { display: none; }
+@media (max-width: 540px) {
+  body.us-grid main #saved-comparisons > summary { padding-inline: 10px; gap: 6px; font-size: .9rem; }
+  #saved-comparisons summary span { gap: 6px; }
+  .saved-body { padding: 10px; }
+  #saved-comparisons button { font-size: .9rem; padding-inline: 8px; }
+  .saved-codes { display: inline; }
+  .saved-names { display: none; }
+}
