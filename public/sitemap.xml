@@ -22,19 +22,34 @@
     <loc>https://uspowerdata.com/us-electricity-generation/</loc>
   </url>
   <url>
+    <loc>https://uspowerdata.com/us-natural-gas-electricity/</loc>
+  </url>
+  <url>
     <loc>https://uspowerdata.com/us-solar-electricity/</loc>
   </url>
   <url>
     <loc>https://uspowerdata.com/us-wind-electricity/</loc>
   </url>
   <url>
+    <loc>https://uspowerdata.com/us-nuclear-electricity/</loc>
+  </url>
+  <url>
     <loc>https://uspowerdata.com/electricity-generation-by-state/</loc>
+  </url>
+  <url>
+    <loc>https://uspowerdata.com/us-coal-electricity/</loc>
   </url>
   <url>
     <loc>https://uspowerdata.com/us-electricity-demand/</loc>
   </url>
   <url>
+    <loc>https://uspowerdata.com/us-hydropower/</loc>
+  </url>
+  <url>
     <loc>https://uspowerdata.com/us-cross-border-electricity-flow/</loc>
+  </url>
+  <url>
+    <loc>https://uspowerdata.com/november-2026-electricity-report/</loc>
   </url>
   <url>
     <loc>https://uspowerdata.com/electricity-prices-by-state/</loc>

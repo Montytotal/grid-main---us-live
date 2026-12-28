@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <title>U.S. Hydropower by State in 2025 | USPowerData</title>
+    <meta name="description" content="See how U.S. hydropower fell in 2025 despite gains in Washington and Oregon. Compare state output, generation shares and the separate role of pumped storage.">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="https://uspowerdata.com/us-hydropower/">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="U.S. Hydropower by State in 2025"><meta property="og:description" content="See how U.S. hydropower fell in 2025 despite gains in Washington and Oregon. Compare state output, generation shares and the separate role of pumped storage."><meta property="og:url" content="https://uspowerdata.com/us-hydropower/">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
+    <style>
+      .annual tr > :last-child { width: 44%; }
+      .annual tfoot { background: #102b41; color: #e3f6ff; }
+      .annual a { display: inline-block; padding-block: .35rem; }
+      .swing { display: block; position: relative; height: .6rem; margin-block: .35rem .1rem; background: #203c50; border-radius: 3px; }
+      .swing::after { content: ""; position: absolute; inset-block: -2px; left: 50%; border-left: 1px solid #d5ecf4; }
+      .swing .hydro { position: absolute; left: 50%; height: 100%; background: currentColor; border-radius: 0 3px 3px 0; }
+      .swing .fall { left: auto; right: 50%; border-radius: 3px 0 0 3px; }
+    </style>
+  </head>
+  <body class="us-grid privacy-page">
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#changes">Hydro by state</a>
+          <a href="#shares">Output and share</a>
+          <a href="#storage">Pumped storage</a>
+          <a href="#sources">Sources and data</a>
+          <a href="#top">Back to top</a>
+        </div>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
+    </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
+    <main>
+      <div class="overview">
+        <h1>U.S. hydropower by state in 2025</h1>
+        <p>Washington and Oregon generated 5,699 more gigawatt-hours (GWh) of conventional hydropower than in 2024. Across the rest of the country, output fell by 7,292 GWh. That left the <strong>U.S. down 1,593 GWh</strong> for the year.</p>
+      </div>
+
+      <section aria-labelledby="changes">
+        <h2 id="changes" data-jump="Hydro by state">Where did hydropower rise and fall?</h2>
+        <p>Four states produced <strong>60.7% of U.S. hydropower</strong> in 2025. New York had the largest reported drop among states, down 3,010 GWh. Washington alone gained more than New York lost.</p>
+        <p class="note">EIA annual utility-scale net generation from conventional hydro, excluding pumped storage. Bars show the change from 2024 to 2025 in GWh. The center line is zero, with losses to the left and gains to the right. Each half spans 4,000 GWh.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="changes">
+          <table class="annual" aria-label="Conventional hydropower in the four leading states and the rest of the United States">
+            <thead><tr><th scope="col">Area</th><th scope="col">2025<br>GWh</th><th scope="col">Change<br>GWh</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"><a href="../washington-electricity/#mix">Washington</a></th><td>64,662</td><td>+3,926<span class="swing" aria-hidden="true"><span class="hydro" style="width: 49.075%"></span></span></td></tr>
+              <tr><th scope="row"><a href="../oregon-electricity/#mix">Oregon</a></th><td>28,706</td><td>+1,773<span class="swing" aria-hidden="true"><span class="hydro" style="width: 22.163%"></span></span></td></tr>
+              <tr><th scope="row"><a href="../california-electricity/#mix">California</a></th><td>28,146</td><td>−1,308<span class="swing" aria-hidden="true"><span class="hydro fall" style="width: 16.350%"></span></span></td></tr>
+              <tr><th scope="row"><a href="../new-york-electricity/#mix">New York</a></th><td>24,935</td><td>−3,010<span class="swing" aria-hidden="true"><span class="hydro fall" style="width: 37.625%"></span></span></td></tr>
+              <tr><th scope="row">Rest of U.S.</th><td>94,854</td><td>−2,974<span class="swing" aria-hidden="true"><span class="hydro fall" style="width: 37.175%"></span></span></td></tr>
+            </tbody>
+            <tfoot>
+              <tr><th scope="row">U.S. total</th><td>241,303</td><td>−1,593<span class="swing" aria-hidden="true"><span class="hydro fall" style="width: 19.913%"></span></span></td></tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="note">EIA marks Rhode Island’s 2025 hydro figure as NM (not meaningful). It is unavailable for ranking. “Rest of U.S.” uses the national total less the four named states, so the calculation never substitutes zero for missing data.</p>
+        <p><a href="../electricity-generation-by-state/#state-comparison=US,WA,OR,CA,NY">Compare the four leading states’ fuel mixes with the U.S. average</a></p>
+        <details class="read-more">
+          <summary>How do the state changes add up to the national decline?</summary>
+          <p>The four states together generated 146,449 GWh in 2025, up 1,381 GWh. The rest of the country went from 97,828 to 94,854 GWh, a drop of 2,974 GWh. Subtracting that drop from the four states’ gain gives the national change of −1,593 GWh. EIA rounds each figure independently.</p>
+        </details>
+      </section>
+
+      <section aria-labelledby="shares">
+        <h2 id="shares" data-jump="Output and share">Why does Vermont rank second by share?</h2>
+        <p>Vermont generated 1,011 GWh of hydropower out of 2,033 GWh from all utility-scale sources. That put hydro at <strong>49.7% of Vermont’s mix</strong>. New York produced nearly 25 times as much hydropower, yet hydro supplied only 19.0% of its much larger total.</p>
+        <p>Washington led on both measures. Hydro supplied 63.6% of its generation, compared with 5.5% nationally. These shares describe electricity generated within each state. Power crosses state lines, so the mix delivered to homes can differ.</p>
+        <p><a href="../electricity-generation-by-state/#state-comparison=US,WA,VT,OR,ID,MT">Compare the five highest reported hydro shares</a></p>
+      </section>
+
+      <section aria-labelledby="storage">
+        <h2 id="storage" data-jump="Pumped storage">Why can pumped storage show a negative value?</h2>
+        <p><a href="https://www.eia.gov/energyexplained/hydropower/index.php">Pumped storage plants</a> use electricity to move water uphill, then release it through turbines when power is needed. In 2025, U.S. plants used 5,362 GWh more than they generated. EIA records that balance as <strong>−5,362 GWh</strong>.</p>
+        <p>State mix lists pumped storage separately. The dashboard’s <a href="../us-electricity-generation/#figures">monthly hydro series</a> combines it with conventional generation. For a full-year comparison, combining the two annual figures gives 235,941 GWh instead of the 241,303 GWh of conventional hydro shown above.</p>
+      </section>
+
+      <section id="sources" data-jump="Sources and data" aria-labelledby="sources-heading">
+        <h2 id="sources-heading">Sources and data</h2>
+        <p>USPowerData calculated the changes and shares from the U.S. Energy Information Administration’s 2025 <cite>Electric Power Annual</cite>. See <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_14.html">Table 3.14 (conventional hydro)</a>, <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_16.html">Table 3.16 (pumped storage)</a> and <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_03_07.html">Table 3.7 (all sources)</a>. The figures cover all sectors. One GWh equals 1,000 megawatt-hours.</p>
+        <p><a class="download" href="../electricity-generation-by-state/state-generation-2024-2025.csv" download>Download 2024–2025 generation for all 50 states, DC and the U.S. (CSV)</a></p>
+        <p>Explore the <a href="../us-electricity-generation/#annual-mix">annual U.S. generation mix</a> or the <a href="../#generation">delayed hourly Lower 48 fuel mix</a>.</p>
+      </section>
+    </main>
+    <footer><div><p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p><nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav></div></footer>
+  </body>
+</html>

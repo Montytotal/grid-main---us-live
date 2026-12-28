@@ -53,6 +53,15 @@ test('centred headers, touch targets and optional notes on every published page'
         })))
         assert.ok(jumps.length >= 3 && jumps.every(j => j.local && j.exists), JSON.stringify(jumps))
         assert.equal(new Set(jumps.map(j => j.hash)).size, jumps.length)
+        if (dashboard) {
+          const urls = await page.locator('#explore a').evaluateAll(links => links.map(a => a.href))
+          for (const guide of [
+            '/us-solar-electricity/', '/us-wind-electricity/', '/us-hydropower/', '/us-nuclear-electricity/',
+            '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/'
+          ]) {
+            assert.ok(html.has(guide) && urls.includes(origin + guide), path + ' missing ' + guide)
+          }
+        }
         const widths = javaScriptEnabled
           ? [320, 360, 390, 540, 670, 671, 719, 720, 768, 860, 959, 960, 1024, 1366]
           : [320, 1280]
@@ -65,6 +74,11 @@ test('centred headers, touch targets and optional notes on every published page'
             const bounds = links.map(a => a.getBoundingClientRect())
             const rows = new Map()
             const issues = []
+            for (const a of document.querySelectorAll('#explore .source-guides a')) {
+              const r = a.getBoundingClientRect()
+              if (r.height < 44 || r.left < 0 || r.right > innerWidth || a.scrollWidth > a.clientWidth + 1)
+                issues.push('source guide ' + a.innerText)
+            }
             const centred = r => Math.abs(r.left + r.right - document.documentElement.clientWidth) < 2
             if (rect.left < 0 || rect.right > bounds[0].left || rect.width < 44 || rect.height < 44 ||
               !trigger.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2))) issues.push('trigger')
@@ -105,7 +119,10 @@ test('centred headers, touch targets and optional notes on every published page'
           await page.keyboard.press('Tab')
           assert.ok(await link.evaluate(el => el === document.activeElement && getComputedStyle(el).outlineStyle !== 'none'), path)
         }
-        const notes = page.locator('details.read-more')
+        // The saved controls live in the inactive comparison tab. Exercise them
+        // in state-comparison.test.cjs and keep every editorial note checked here.
+        if (path === mix) assert.equal(await page.locator('#saved-comparisons').isVisible(), false)
+        const notes = page.locator('details.read-more:not(#saved-comparisons)')
         if (!['/privacy/', '/terms/'].includes(path)) assert.ok(await notes.count(), path)
         assert.equal(await notes.locator('a[download], [data-observation], .mix-bar, .graph, [role="alert"]').count(), 0)
         for (const panel of await notes.all()) {
@@ -117,12 +134,18 @@ test('centred headers, touch targets and optional notes on every published page'
           assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), path + ' ' + await button.innerText())
           const select = panel.locator('#comed-price-kind')
           if (await select.count()) {
+            // Wait for the native disclosure to render the control before testing tab order.
+            await select.waitFor({ state: 'visible' })
             await page.keyboard.press('Tab')
-            assert.ok(await select.evaluate(el => {
+            const layout = await select.evaluate(el => {
               const box = el.getBoundingClientRect()
               const panel = el.closest('details').getBoundingClientRect()
-              return el === document.activeElement && box.left - panel.left >= 10 && panel.right - box.right >= 10
-            }))
+              const active = document.activeElement
+              return { focused: active === el, active: active.id || active.tagName,
+                left: box.left - panel.left, right: panel.right - box.right }
+            })
+            assert.ok(layout.focused, path + ' Tab reached ' + layout.active + ' instead of the price selector')
+            assert.ok(layout.left >= 10 && layout.right >= 10, path + ' price selector margins ' + JSON.stringify(layout))
             await page.keyboard.press('Shift+Tab')
           }
           await button.press('Space')

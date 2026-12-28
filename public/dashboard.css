@@ -675,6 +675,62 @@ body.us-grid.us-dashboard .dashboard-price-grid .dashboard-price-value {
 }
 .us-dashboard .dashboard-button:hover { background: #21484c; }
 
+.us-dashboard #explore .data-guide {
+  container-type: inline-size;
+  margin-top: 22px;
+}
+
+.us-dashboard .source-guides {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+
+.us-dashboard .source-guides a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 8px 12px;
+  background: var(--dashboard-inner);
+  border: 1px solid var(--dashboard-glow-border);
+  border-radius: 8px;
+}
+
+.us-dashboard .source-guides span {
+  flex: 0 0 10px;
+  height: 10px;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.us-dashboard .source-guides a::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+
+body.us-grid .source-guides a:is(:hover, :focus-visible) {
+  color: white;
+  border-color: var(--us-cyan);
+  background: #19384a;
+}
+
+@container (max-width: 540px) {
+  .us-dashboard .source-guides { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .us-dashboard .source-guides a { padding: 8px; font-size: 14px; gap: 6px; }
+  .us-dashboard .source-guides a::after { display: none; }
+}
+
+@container (max-width: 250px) {
+  .us-dashboard .source-guides { grid-template-columns: minmax(0, 1fr); }
+}
+
 .us-dashboard .fuel-download {
   grid-column: 1 / -1;
   margin-top: 12px;

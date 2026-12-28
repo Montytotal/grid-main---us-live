@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en-us">
+  <head>
+    <meta charset="utf-8">
+    <title>November 2026 Lower 48 Electricity Report | USPowerData</title>
+    <meta name="description" content="Lower 48 electricity demand rose 1.4% despite a lower peak. Compare November 2026 with November 2025 and download the 1,442 hourly EIA readings.">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="https://uspowerdata.com/november-2026-electricity-report/">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="November 2026 Electricity Report | Lower 48 Demand and Generation"><meta property="og:description" content="Lower 48 electricity demand rose 1.4% despite a lower peak. Compare November 2026 with November 2025 and download the 1,442 hourly EIA readings."><meta property="og:url" content="https://uspowerdata.com/november-2026-electricity-report/">
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <link rel="stylesheet" href="../state-electricity.css?v=20261223-2">
+    <style>
+      .annual tr > :last-child { color: #91ece2; }
+      .hours td { width: 33%; }
+      .hours .track { display: block; margin-top: .4rem; height: .55rem; border-radius: 3px; background: #203e55; }
+      .track span { display: block; height: 100%; border-radius: inherit; background: #92bce7; }
+      .hours td:last-child .track span { background: #4bdacf; }
+      .annual .selected { background: #15374b; }
+      .table-scroll { margin-block: 1rem; }
+      .balance td { white-space: nowrap; }
+      .balance thead th { text-wrap: balance; }
+    </style>
+  </head>
+  <body class="us-grid privacy-page">
+    <header class="site-masthead" aria-label="Site">
+      <details class="section-menu">
+        <summary class="section-trigger">Sections</summary>
+        <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#demand">Demand and peaks</a>
+          <a href="#generation">Generation and trade</a>
+          <a href="#sources">Sources and data</a>
+          <a href="#top">Back to top</a>
+        </div>
+      </details>
+      <a class="us-brand" href="../" aria-label="USPowerData home"><img class="us-brand-mark" src="../uspowerdata-mark.webp" width="192" height="128" alt=""><span>USPower<span class="us-brand-accent">Data</span></span></a>
+    </header>
+    <nav class="site-pages" aria-label="Primary">
+      <a class="nav-grid" href="../">Dashboard</a>
+      <a class="nav-mix" href="../electricity-generation-by-state/">State mix</a>
+      <a class="nav-rates" href="../electricity-prices-by-state/">State prices</a>
+      <a class="nav-book" href="../methodology/">Methodology</a>
+    </nav>
+    <script defer src="../page-sections.js?v=20261226-1"></script>
+    <main>
+      <div class="overview">
+        <h1>November 2026 electricity report</h1>
+        <p>Across the Lower 48, <strong>average demand rose 1.4%</strong> from a year earlier while the highest hourly reading fell 1.7%. The grid spent 42 more hours at or above 450 gigawatts (GW).</p>
+      </div>
+
+      <section aria-labelledby="demand">
+        <h2 id="demand" data-jump="Demand and peaks">How did demand rise with a lower peak?</h2>
+        <p>Demand averaged 451.7 GW, up from 445.5 GW a year earlier. Most of the extra high-demand hours fell in one range. The grid spent <strong>37 more hours</strong> between 450 GW and just under 500 GW, and five more at or above 500 GW.</p>
+        <p class="note">Hours in each demand range, from EIA-930 Lower 48 data. Each November had 721 hours in Eastern time because the clocks moved back. Each bar runs from 0 to 400 hours.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="demand">
+          <table class="annual hours" aria-label="Number of hours by average demand in each November">
+            <thead><tr><th scope="col">Demand<br>GW</th><th scope="col">Nov 2025<br>hours</th><th scope="col">Nov 2026<br>hours</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Under 400</th><td>98<span class="track" aria-hidden="true"><span style="width: 24.5%"></span></span></td><td>66<span class="track" aria-hidden="true"><span style="width: 16.5%"></span></span></td></tr>
+              <tr><th scope="row">400 to &lt;450</th><td>259<span class="track" aria-hidden="true"><span style="width: 64.75%"></span></span></td><td>249<span class="track" aria-hidden="true"><span style="width: 62.25%"></span></span></td></tr>
+              <tr class="selected"><th scope="row">450 to &lt;500</th><td>333<span class="track" aria-hidden="true"><span style="width: 83.25%"></span></span></td><td>370<span class="track" aria-hidden="true"><span style="width: 92.5%"></span></span></td></tr>
+              <tr><th scope="row">500 or more</th><td>31<span class="track" aria-hidden="true"><span style="width: 7.75%"></span></span></td><td>36<span class="track" aria-hidden="true"><span style="width: 9%"></span></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Both peaks came in the same evening hour. Demand reached 522.0 GW on <time datetime="2026-11-25T01:00:00Z">November 24, 2026</time>, down from 531.0 GW on <time datetime="2025-11-11T01:00:00Z">November 10, 2025</time>. Both hours ended at 8 PM Eastern, 7 PM Central, 6 PM Mountain and 5 PM Pacific.</p>
+        <details class="read-more">
+          <summary>How are average demand and the peak calculated?</summary>
+          <p>We divided each month’s demand in megawatt-hours by 721 hours and then by 1,000 to get average GW. The peak is the highest one-hour average. A shorter spike can exceed it. The chart groups hours before rounding, so exactly 450 GW enters the 450 to under 500 GW row.</p>
+        </details>
+      </section>
+
+      <section aria-labelledby="generation">
+        <h2 id="generation" data-jump="Generation and trade">Gas rose sharply as coal fell</h2>
+        <p>Lower 48 net generation grew just 0.2%. Gas plants generated an extra 9.48 terawatt-hours (TWh) compared with a year earlier. Coal plants generated 7.77 TWh less. Together those two sources gained 1.71 TWh, three times the increase in total generation.</p>
+        <p class="note">Monthly totals in TWh from EIA-930 hourly readings. Gas and coal are two parts of net generation. Net imports use EIA’s total interchange with the sign reversed. Reported demand and supply differ slightly.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="generation">
+          <table class="annual balance" aria-label="Lower 48 November energy in terawatt-hours and year-over-year changes">
+            <thead><tr><th scope="col">TWh</th><th scope="col">Nov 2025</th><th scope="col">Nov 2026</th><th scope="col">Change</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Demand</th><td>321.20</td><td>325.69</td><td>+4.49</td></tr>
+              <tr><th scope="row">Net generation</th><td>322.02</td><td>322.59</td><td>+0.57</td></tr>
+              <tr><th scope="row">Natural gas</th><td>121.69</td><td>131.17</td><td>+9.48</td></tr>
+              <tr><th scope="row">Coal</th><td>55.86</td><td>48.10</td><td>−7.77</td></tr>
+              <tr><th scope="row">Net imports</th><td>0.38</td><td>3.06</td><td>+2.68</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Net imports increased by 2.68 TWh. That was more than four times the rise in Lower 48 generation. We calculated changes before rounding, so the displayed columns can differ by 0.01 TWh.</p>
+        <details class="read-more">
+          <summary>Why don’t generation and net imports add up exactly to demand?</summary>
+          <p>The EIA series can include estimates, reporting gaps and revisions. Subtracting generation and net imports from demand gives −1.205 TWh in November 2025 and +0.032 TWh in November 2026. We keep the reported values and leave those differences unallocated. See <a href="../us-electricity-demand/#balance">how the dashboard handles the balance</a>.</p>
+        </details>
+      </section>
+
+      <section id="sources" data-jump="Sources and data" aria-labelledby="sources-heading">
+        <h2 id="sources-heading">Sources and data</h2>
+        <p>USPowerData analyzed the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/gridmonitor/dashboard/electric_overview/US48/US48">Hourly Electric Grid Monitor</a> on <time datetime="2026-12-27">December 27, 2026</time>. The figures cover grid operations in the contiguous United States. EIA may revise them. They exclude Alaska and Hawaii and can miss generation outside grid operators’ view.</p>
+        <p><a class="download" href="us48-november-2025-2026.csv" download>Download both Novembers · 1,442 hourly readings (CSV)</a></p>
+        <details class="read-more">
+          <summary>How to reproduce the comparison</summary>
+          <p>In EIA’s <a href="https://www.eia.gov/electricity/gridmonitor/knownissues/xls/Region_US48.xlsx">Lower 48 workbook (Excel)</a>, filter Published Hourly Data by Local date for November 2025 and November 2026. The download pairs each Eastern reporting date with its unique UTC hour ending. We verified every hour and checked all five daily sums against Published Daily Data. EIA’s <a href="https://www.eia.gov/electricity/930-content/about.html">aggregation methods</a> include estimates for some missing reports.</p>
+          <p>Sum each column in megawatt-hours and divide by one million for TWh. Natural gas uses NG: NG and coal uses NG: COL. The dashboard’s longer demand charts use fixed 24-hour days, while its <a href="../us-electricity-generation/#data-sources">monthly generation charts</a> use a separate nationwide survey. Their totals can differ from this report.</p>
+        </details>
+        <p>Explore <a href="../#history">historical dashboard charts</a> or <a href="../us-cross-border-electricity-flow/">how electricity moves across U.S. borders</a>.</p>
+      </section>
+    </main>
+    <footer><div><p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p><nav aria-label="Footer"><a href="../">Data dashboard</a><a href="../about/">About</a><a href="../methodology/">Methodology</a><a href="../contact/">Contact</a><a href="../terms/">Terms</a><a href="../privacy/">Privacy &amp; cookies</a></nav></div></footer>
+  </body>
+</html>

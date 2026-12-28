@@ -11,6 +11,46 @@ const annual = readFileSync(join(root, route, 'state-generation-2024-2025.csv'),
   .trim().split(/\r?\n/).slice(1).map(row => row.split(','))
 const data = annual.filter(row => row[2] === '2025')
 
+test('natural gas guide compares gas declines with total changes and opens both state groups', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true })
+  page.setDefaultTimeout(5000)
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== 'https://state.test') return handler.abort()
+    return handler.fulfill({ path: join(root, u.pathname, u.pathname.endsWith('/') ? 'index.html' : '') })
+  })
+  const guide = 'https://state.test/us-natural-gas-electricity/'
+  await page.goto(guide)
+  const prior = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], r]))
+  const changes = data.filter(r => !['US', 'DC'].includes(r[0])).map(row => {
+    const delta = i => Number(row[i]) - Number(prior.get(row[0])[i])
+    return { code: row[0], name: row[1], gas: delta(7), total: delta(3) }
+  })
+  assert.equal(changes.length, 50)
+  const count = changes.filter(r => r.gas < 0 && r.total > 0).length
+  assert.ok((await page.locator('.overview').innerText()).includes('In ' + count + ' states'))
+  const ranked = changes.sort((a, b) => a.gas - b.gas).slice(0, 5)
+  const signed = n => n.toLocaleString('en-US', { signDisplay: 'always' }).replace('-', '−')
+  const rows = await page.locator('.changes tbody tr').evaluateAll(nodes =>
+    nodes.map(row => Array.from(row.cells, c => c.textContent)))
+  assert.deepEqual(rows, ranked.map(r => [r.name, signed(r.gas), signed(r.total)]))
+  const bars = await page.locator('.decline .gas').evaluateAll(nodes => nodes.map(el =>
+    el.getBoundingClientRect().width / el.parentElement.getBoundingClientRect().width))
+  assert.equal(bars.length, 5)
+  bars.forEach((width, i) => assert.ok(Math.abs(width - ranked[i].gas / ranked[0].gas) < .001))
+  const groups = [ranked.map(r => r.code), ['TX', 'FL', 'PA', 'RI']]
+  for (const [i, codes] of groups.entries()) {
+    await page.goto(guide)
+    const link = page.locator('a[href*="#state-comparison="]').nth(i)
+    if (i) await link.tap()
+    else await link.press('Enter')
+    await page.waitForSelector('#share-table thead th')
+    assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...codes])
+  }
+})
+
 test('compare state profiles, change the reference, restore a link and check every source', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
@@ -182,6 +222,47 @@ test('compare state profiles, change the reference, restore a link and check eve
   assert.deepEqual(errors, [])
 })
 
+test('coal guide separates majority shares from the largest annual gains', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true })
+  page.setDefaultTimeout(5000)
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== 'https://state.test') return handler.abort()
+    const path = u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname
+    return handler.fulfill({ path: join(root, path) })
+  })
+  const guide = 'https://state.test/us-coal-electricity/'
+  await page.goto(guide)
+  const previous = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], Number(r[4])]))
+  const gain = r => Number(r[4]) - previous.get(r[0])
+  const share = r => 100 * Number(r[4]) / Number(r[3])
+  const states = data.filter(r => !['US', 'DC'].includes(r[0]))
+  const majority = states.filter(r => share(r) > 50).sort((a, b) => share(b) - share(a))
+  const leaders = states.sort((a, b) => gain(b) - gain(a)).slice(0, 5)
+  const total = leaders.reduce((sum, row) => sum + gain(row), 0)
+  const fraction = 100 * total / gain(data.find(r => r[0] === 'US'))
+  const growth = await page.locator('section[aria-labelledby="growth"]').innerText()
+  assert.ok(growth.includes(total.toLocaleString('en-US') + ' GWh'))
+  assert.ok(growth.includes(fraction.toFixed(1) + '%'))
+  const rows = await page.locator('tbody tr').evaluateAll(rows => rows.map(row =>
+    Array.from(row.cells, cell => cell.textContent)))
+  assert.deepEqual(rows, majority.map(r => [r[1], Number(r[4]).toLocaleString('en-US'), share(r).toFixed(1) + '%']))
+  const widths = await page.locator('.share-track .coal').evaluateAll(bars =>
+    bars.map(b => 100 * b.getBoundingClientRect().width / b.parentElement.getBoundingClientRect().width))
+  assert.equal(widths.length, majority.length)
+  widths.forEach((width, i) => assert.ok(Math.abs(width - share(majority[i])) < 0.1))
+  for (const [i, group] of [majority, leaders].entries()) {
+    await page.goto(guide)
+    const link = page.locator('a[href*="#state-comparison="]').nth(i)
+    if (i) await link.tap()
+    else await link.press('Enter')
+    await page.waitForSelector('#share-table thead th')
+    assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...group.map(r => r[0])])
+  }
+})
+
 test('tapping a fuel moves the highlight and tapping outside clears it', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
@@ -201,7 +282,13 @@ test('tapping a fuel moves the highlight and tapping outside clears it', async t
   }
 })
 
-test('wind guide ranks states by output and links to the advertised comparisons', async t => {
+test('wind guide ranks states by output and links to the advertised comparisons',
+  t => checkGuide(t, 'wind', 14, [['TX', 'WY'], ['IA', 'SD', 'TX']]))
+
+test('nuclear guide ranks states, scales their shares and restores both comparisons',
+  t => checkGuide(t, 'nuclear', 9, [['IL', 'PA', 'SC', 'GA', 'NC'], ['NH', 'SC', 'IL']]))
+
+async function checkGuide(t, source, column, comparisons) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport: { width: 320, height: 800 }, hasTouch: true })
@@ -212,23 +299,182 @@ test('wind guide ranks states by output and links to the advertised comparisons'
     const path = u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname
     return handler.fulfill({ path: join(root, path) })
   })
-  const guide = 'https://state.test/us-wind-electricity/'
+  const guide = 'https://state.test/us-' + source + '-electricity/'
   await page.goto(guide)
-  // Columns 3 and 14 are total utility-scale generation and wind in GWh.
-  const previous = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], Number(r[14])]))
-  const leaders = data.filter(r => r[0] !== 'US').sort((a, b) => b[14] - a[14]).slice(0, 5)
+  // Column 3 is total utility-scale generation in GWh.
+  const previous = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], Number(r[column])]))
+  const leaders = data.filter(r => r[0] !== 'US').sort((a, b) => b[column] - a[column]).slice(0, 5)
   const expected = leaders.map(r => {
-    const wind = Number(r[14])
-    const change = wind - previous.get(r[0])
-    return [r[1], wind.toLocaleString('en-US'), change.toLocaleString('en-US', { signDisplay: 'always' }).replace('-', '−'),
-      (100 * wind / Number(r[3])).toFixed(1) + '%']
+    const output = Number(r[column])
+    const change = output - previous.get(r[0])
+    return [r[1], output.toLocaleString('en-US'), change.toLocaleString('en-US', { signDisplay: 'always' }).replace('-', '−'),
+      (100 * output / Number(r[3])).toFixed(1) + '%']
   })
   assert.deepEqual(await page.locator('tbody tr').evaluateAll(rows => rows.map(row =>
     Array.from(row.cells, cell => cell.textContent))), expected)
-  for (const [i, codes] of [['TX', 'WY'], ['IA', 'SD', 'TX']].entries()) {
+  if (source === 'nuclear') {
+    const widths = await page.locator('.share-track .nuclear').evaluateAll(bars =>
+      bars.map(bar => 100 * bar.getBoundingClientRect().width / bar.parentElement.getBoundingClientRect().width))
+    assert.equal(widths.length, expected.length)
+    widths.forEach((width, i) => assert.ok(Math.abs(width - parseFloat(expected[i][3])) < 0.1))
+  }
+  for (const [i, codes] of comparisons.entries()) {
     await page.goto(guide)
     await page.locator('a[href*="#state-comparison="]').nth(i).tap()
     await page.waitForSelector('#share-table thead th')
     assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...codes])
   }
+}
+
+test('saved comparisons are local, opt-in and independent of the active link', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const context = await browser.newContext({ viewport: { width: 320, height: 800 }, hasTouch: true })
+  const errors = []
+  const requests = []
+  await context.route('**/*', handler => {
+    const request = handler.request()
+    const u = new URL(request.url())
+    requests.push({ method: request.method(), url: u.href, body: request.postData(), referrer: request.headers().referer })
+    if (u.origin !== 'https://state.test') return handler.abort()
+    return handler.fulfill({ path: join(root, u.pathname, u.pathname === route ? 'index.html' : '') })
+  })
+  const key = 'uspowerdata:state-mix:v1'
+  const page = await context.newPage()
+  page.setDefaultTimeout(4000)
+  page.on('pageerror', e => errors.push(e.message))
+  await page.addInitScript(() => {
+    const store = window.localStorage
+    window.accesses = 0
+    Object.defineProperty(window, 'localStorage', { get() { window.accesses++; return store } })
+    window.gtag = () => { throw new Error('Unexpected analytics') }
+  })
+  const box = page.locator('#saved-comparisons')
+  const summary = box.locator('summary')
+  const save = page.locator('#save-mix')
+  const clear = page.locator('#clear-saved')
+  const status = page.locator('#saved-status')
+  const stored = () => page.evaluate(k => localStorage.getItem(k), key)
+  const active = () => page.locator('#share-table thead th').allTextContents()
+  const rows = page.locator('#saved-list li')
+  const openPanel = async () => {
+    await summary.press('Enter')
+    await page.waitForFunction(() => document.getElementById('save-codes').textContent !== '')
+  }
+
+  await page.goto(url + '#state-comparison=VA,RI,US,DC')
+  await page.check('#show-gwh')
+  assert.equal(await page.evaluate(() => window.accesses), 0)
+  assert.equal(await box.getAttribute('open'), null)
+  await openPanel()
+  assert.equal(await stored(), null)
+  const before = requests.length
+  await save.press('Enter')
+  assert.equal(await stored(), '["VA,RI,US,DC"]')
+  assert.equal(await save.getAttribute('aria-disabled'), 'true')
+  await save.press('Enter')
+  assert.equal(await rows.count(), 1)
+  assert.deepEqual(requests.slice(before), [], 'Saving alone should not make any requests')
+  await page.selectOption('#add-state', 'TX')
+  await page.locator('#add-area').tap()
+  assert.equal(await stored(), '["VA,RI,US,DC"]')
+  await save.tap()
+  assert.equal(await stored(), '["VA,RI,US,DC,TX","VA,RI,US,DC"]')
+  // Add changes the URL fragment. Full Chrome can re-request the document
+  // icon on same-document navigation. Check the exact request, including that
+  // no comparison appears in a query, request body or referring URL.
+  const afterAdd = requests.slice(before)
+  for (const request of afterAdd) {
+    assert.equal(request.url, 'https://state.test/favicon.png')
+    assert.equal(request.method, 'GET')
+    assert.equal(request.body, null)
+    assert.ok(!request.referrer || request.referrer === url)
+  }
+  t.diagnostic('Save alone made no requests. Static favicon GETs after changing the comparison URL: ' + afterAdd.length)
+  await page.reload()
+  assert.equal(await page.evaluate(() => window.accesses), 0)
+  await page.goto(url + '#state-comparison=US,NY')
+  assert.deepEqual(await active(), ['Source', 'U.S.', 'NY'])
+  await openPanel()
+  await rows.nth(1).waitFor()
+  for (const width of [320, 390, 540, 541, 768, 1366]) {
+    await page.setViewportSize({ width, height: 810 })
+    assert.ok(await box.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
+      [...el.querySelectorAll('summary, button')].every(button => {
+        const rect = button.getBoundingClientRect()
+        return rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth && button.scrollWidth <= button.clientWidth + 1
+      })), 'Saved controls at ' + width)
+  }
+  await rows.nth(1).locator('button').first().press('Enter')
+  assert.equal(await box.getAttribute('open'), null)
+  assert.ok(await summary.evaluate(el => el === document.activeElement))
+  assert.equal(new URL(page.url()).hash, '#state-comparison=VA,RI,US,DC')
+  assert.deepEqual(await active(), ['Source', 'VA', 'RI', 'U.S.', 'DC'])
+  assert.equal(await page.inputValue('#benchmark'), 'VA')
+  assert.match(await page.locator('#mix-bars small').textContent(), /Hydro unavailable/)
+  await page.check('#show-gwh')
+  assert.match(await page.locator('#share-table').innerText(), /−1,481 GWh/)
+  await summary.tap()
+  await rows.first().getByRole('button', { name: /Remove saved/ }).tap()
+  assert.equal(await stored(), '["VA,RI,US,DC"]')
+  assert.equal(await rows.count(), 1)
+  await page.evaluate(() => localStorage.setItem('unrelated', 'keep'))
+  page.once('dialog', d => d.dismiss())
+  await clear.press('Enter')
+  assert.equal(await rows.count(), 1)
+  page.once('dialog', d => d.accept())
+  await clear.tap()
+  assert.equal(await stored(), null)
+  assert.equal(await page.evaluate(() => localStorage.getItem('unrelated')), 'keep')
+  assert.ok(await save.evaluate(el => el === document.activeElement))
+  assert.deepEqual(await active(), ['Source', 'VA', 'RI', 'U.S.', 'DC'])
+
+  // A second tab updates the collection without replacing the visible chart.
+  const other = await context.newPage()
+  other.setDefaultTimeout(4000)
+  await other.goto(url + '#state-comparison=CA,NY')
+  await other.locator('#saved-comparisons summary').click()
+  await other.locator('#save-mix').click()
+  await rows.first().waitFor()
+  assert.equal(await stored(), '["CA,NY"]')
+  assert.equal(await page.inputValue('#benchmark'), 'VA')
+  await save.press('Enter')
+  assert.equal(await stored(), '["VA,RI,US,DC","CA,NY"]')
+  await other.close()
+
+  // Never insert unknown text into the page or silently overwrite damaged data.
+  for (const value of ['{', '["VA,VA"]', '["US,<img>"]', '[null]']) {
+    await page.evaluate(([k, value]) => localStorage.setItem(k, value), [key, value])
+    await page.reload()
+    await openPanel()
+    assert.match(await status.innerText(), /could not be read/)
+    assert.equal(await save.isDisabled(), true)
+    assert.equal(await rows.count(), 0)
+    assert.equal(await stored(), value)
+  }
+  page.once('dialog', d => d.accept())
+  await clear.click()
+  assert.equal(await stored(), null)
+  assert.equal(await save.isEnabled(), true)
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError') }
+  })
+  await save.click()
+  assert.match(await status.innerText(), /bookmark/i)
+  assert.equal(await rows.count(), 0)
+  assert.equal(await stored(), null)
+  await page.addInitScript(() => {
+    Object.defineProperty(Storage.prototype, 'getItem', { value() { throw new DOMException('Denied', 'SecurityError') } })
+  })
+  await page.reload()
+  await openPanel()
+  assert.match(await status.innerText(), /storage is unavailable/i)
+  assert.equal(await save.isDisabled(), true)
+  await page.selectOption('#add-state', 'NY')
+  await page.locator('#add-area').click()
+  assert.equal(new URL(page.url()).hash, '#state-comparison=VA,RI,US,DC,NY')
+  await page.locator('#compare-tab').press('Home')
+  await page.fill('#state', 'DC')
+  assert.equal(await page.locator('#DC').isVisible(), true)
+  assert.deepEqual(errors, [])
 })
