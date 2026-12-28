@@ -240,8 +240,9 @@ test('saved comparisons are local, opt-in and independent of the active link', a
   const errors = []
   const requests = []
   await context.route('**/*', handler => {
-    const u = new URL(handler.request().url())
-    requests.push(u.href)
+    const request = handler.request()
+    const u = new URL(request.url())
+    requests.push({ method: request.method(), url: u.href, body: request.postData(), referrer: request.headers().referer })
     if (u.origin !== 'https://state.test') return handler.abort()
     return handler.fulfill({ path: join(root, u.pathname, u.pathname === route ? 'index.html' : '') })
   })
@@ -280,12 +281,23 @@ test('saved comparisons are local, opt-in and independent of the active link', a
   assert.equal(await save.getAttribute('aria-disabled'), 'true')
   await save.press('Enter')
   assert.equal(await rows.count(), 1)
+  assert.deepEqual(requests.slice(before), [], 'Saving alone should not make any requests')
   await page.selectOption('#add-state', 'TX')
   await page.locator('#add-area').tap()
   assert.equal(await stored(), '["VA,RI,US,DC"]')
   await save.tap()
   assert.equal(await stored(), '["VA,RI,US,DC,TX","VA,RI,US,DC"]')
-  assert.equal(requests.length, before, 'Saving should not make any requests')
+  // Add changes the URL fragment. Full Chrome can re-request the document
+  // icon on same-document navigation. Check the exact request, including that
+  // no comparison appears in a query, request body or referring URL.
+  const afterAdd = requests.slice(before)
+  for (const request of afterAdd) {
+    assert.equal(request.url, 'https://state.test/favicon.png')
+    assert.equal(request.method, 'GET')
+    assert.equal(request.body, null)
+    assert.ok(!request.referrer || request.referrer === url)
+  }
+  t.diagnostic('Save alone made no requests. Static favicon GETs after changing the comparison URL: ' + afterAdd.length)
   await page.reload()
   assert.equal(await page.evaluate(() => window.accesses), 0)
   await page.goto(url + '#state-comparison=US,NY')
