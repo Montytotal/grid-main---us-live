@@ -12,8 +12,8 @@
     <meta property="og:description" content="See which sources generated electricity in each state and how their shares changed from 2024 to 2025.">
     <meta property="og:url" content="https://uspowerdata.com/electricity-generation-by-state/">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="mix.css?v=20261223-1">
-    <script defer src="mix.js?v=20261223-1"></script>
+    <link rel="stylesheet" href="mix.css?v=20261228-1">
+    <script defer src="mix.js?v=20261228-1"></script>
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
   <body class="us-grid privacy-page">
@@ -62,6 +62,21 @@
             <button type="button" id="set-reference" aria-label="Set reference" disabled>Set</button>
           </div>
         </div>
+        <details class="read-more" id="saved-comparisons" hidden>
+          <summary>
+            <span><svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M3 2h12v16l-6-4-6 4z"/></svg>Save or open comparisons</span>
+          </summary>
+          <div class="saved-body">
+            <p id="save-note">Save just the area codes and their order in this browser. The first area is the reference. Figures update with the site.</p>
+            <div class="save-current">
+              <button id="save-mix" type="button" aria-describedby="save-note save-codes">Save comparison</button>
+              <span id="save-codes"></span>
+            </div>
+            <p id="saved-status" role="status"></p>
+            <ul id="saved-list" aria-label="Saved comparisons"></ul>
+            <button id="clear-saved" type="button" hidden>Clear saved comparisons</button>
+          </div>
+        </details>
         <p class="visually-hidden" id="comparison-status" role="status"></p>
         <div id="mix-bars"></div>
         <p id="one-area" hidden>Choose another area above to compare generation shares.</p>
