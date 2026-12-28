@@ -750,6 +750,19 @@ body.us-grid.us-dashboard footer {
   color: var(--us-muted);
 }
 
+.us-dashboard #dashboard-privacy {
+  margin: .75rem 0 .25rem;
+  min-height: 44px;
+  padding: .5rem .875rem;
+  font: inherit;
+  color: #a4f3eb;
+  background: #163335;
+  border: 1px solid #3b7377;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.us-dashboard #dashboard-privacy:is(:hover, :focus-visible) { background: #21484c; }
+
 body.us-grid.us-dashboard .us-ad:has(ins[data-ad-status="unfilled"]),
 body.us-grid.us-dashboard .us-ad-rail:has(ins[data-ad-status="unfilled"]) { display: none; }
 
