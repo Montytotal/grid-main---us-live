@@ -101,7 +101,11 @@ test('privacy signals, cancelled and synthetic clicks, and unrelated links are i
   for (const override of [{ button: 1 }, { defaultPrevented: true }, { isTrusted: false }, { target: {} }]) {
     d.click(undefined, override)
   }
-  for (const href of ['https://example.com/us-electricity-demand/', '/privacy/', '#history', '/']) d.click(href)
+  for (const href of [
+    'https://example.com/us-electricity-demand/', '/privacy/', '#history', '/',
+    '/us-solar-electricity/', '/us-wind-electricity/', '/us-hydropower/', '/us-nuclear-electricity/',
+    '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/'
+  ]) d.click(href)
   assert.equal(d.events.length, 0)
 })
 
