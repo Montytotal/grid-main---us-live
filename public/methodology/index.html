@@ -69,13 +69,13 @@
         <p>Choose a period in <a href="../#history">Electricity history</a>. Download the balance under <strong>Average grid balance</strong> and the fuel breakdown under <strong>Generation by fuel over time</strong>.</p>
         <p><strong>Past day and Past week</strong> give hourly EIA-930 readings for the Lower 48. Match rows by <code>hour_ending_utc</code>. The files can end at different hours. Both keep hourly rows even when the weekly charts show six-hour averages.</p>
         <ul>
-          <li><strong>Grid balance (GW).</strong> Demand, net generation and net imports are hourly averages. Negative net imports mean net exports.</li>
-          <li><strong>Fuel and storage (MWh).</strong> Keep the signs when adding values. Negative battery readings mean net charging. A blank means the value is unavailable. A zero is a reported value.</li>
+          <li>The <strong>grid balance</strong> shows average demand, net generation and net imports in GW. Negative net imports mean net exports. An incomplete hour has all three values blank.</li>
+          <li>The <strong>fuel file</strong> gives energy in MWh. Keep the signs when adding values. Negative battery readings mean net charging. A blank means the value is unavailable. A zero is a reported value.</li>
         </ul>
-        <p>The fuel sum can differ from EIA’s separately reported net generation. For the Lower 48 total, use <code>net_generation_gw</code> in the balance file.</p>
+        <p>Divide the hourly sum in MWh by 1,000 to get average GW. This can differ from EIA’s separately reported net generation. For the Lower 48 total, use <code>net_generation_gw</code> in the balance file.</p>
         <details class="read-more">
           <summary>How to check one hour against the chart and the balance</summary>
-          <p>Use the UTC timestamp even if you changed the chart time zone. It identifies the end of the hour and distinguishes the two local hours when clocks turn back. Divide each hourly MWh value by 1,000 to get average GW. For example, 1,000 MWh over one hour equals 1 GW on average.</p>
+          <p>Use the UTC timestamp even if you changed the chart time zone. It identifies the end of the hour and distinguishes the two local hours when clocks turn back. For example, 05:00 and 06:00 UTC on November 1, 2026 both read 1 a.m. in New York, first in daylight time and then in standard time.</p>
           <p>The hourly chart groups fuels, leaves out separate storage rows and draws negative values at zero. The CSV keeps the signed readings. If any cells are blank, the sum is incomplete.</p>
           <p>Even a complete sum may differ from the balance. EIA can revise readings and <a href="https://www.eia.gov/electricity/930-content/about.html">describes how it handles missing and unusual values</a> in regional totals. A difference alone cannot tell you which reading changed or why.</p>
         </details>
