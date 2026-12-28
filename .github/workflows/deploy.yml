@@ -76,10 +76,12 @@ jobs:
             us-coal-electricity \
             us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity new-york-electricity \
             us-hydropower \
-            ohio-electricity oregon-electricity pennsylvania-electricity texas-electricity washington-electricity comed-hourly-pricing
+            ohio-electricity oregon-electricity pennsylvania-electricity texas-electricity washington-electricity comed-hourly-pricing \
+            november-2026-electricity-report
           do
             test -s "public/$page/index.html"
           done
+          test -s public/november-2026-electricity-report/us48-november-2025-2026.csv
           test -s public/comed-hourly-pricing/comed.js
           test -s public/comed-hourly-pricing/comed.css
           test -s public/comed-hourly-pricing/page.css
@@ -140,6 +142,7 @@ jobs:
               'https://uspowerdata.com/us-hydropower/',
               'https://uspowerdata.com/ohio-electricity/',
               'https://uspowerdata.com/oregon-electricity/',
+              'https://uspowerdata.com/november-2026-electricity-report/',
               'https://uspowerdata.com/washington-electricity/',
               'https://uspowerdata.com/texas-electricity/',
               'https://uspowerdata.com/comed-hourly-pricing/',
@@ -218,10 +221,13 @@ jobs:
             us-coal-electricity \
             us-cross-border-electricity-flow electricity-prices-by-state illinois-electricity new-york-electricity \
             us-hydropower \
-            ohio-electricity oregon-electricity pennsylvania-electricity texas-electricity washington-electricity comed-hourly-pricing
+            ohio-electricity oregon-electricity pennsylvania-electricity texas-electricity washington-electricity comed-hourly-pricing \
+            november-2026-electricity-report
           do
             fetch_public "https://uspowerdata.com/$page/?deploy=$GITHUB_RUN_ID" Googlebot /dev/null
           done
+
+          fetch_public "https://uspowerdata.com/november-2026-electricity-report/us48-november-2025-2026.csv?deploy=$GITHUB_RUN_ID" Googlebot /dev/null
 
           sitemap_ready=false
           for attempt in $(seq 1 12)
@@ -244,6 +250,7 @@ jobs:
               grep -Fq '<loc>https://uspowerdata.com/us-hydropower/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/ohio-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/oregon-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
+              grep -Fq '<loc>https://uspowerdata.com/november-2026-electricity-report/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/washington-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/texas-electricity/</loc>' /tmp/uspowerdata-sitemap.xml &&
               grep -Fq '<loc>https://uspowerdata.com/comed-hourly-pricing/</loc>' /tmp/uspowerdata-sitemap.xml
