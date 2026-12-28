@@ -10,8 +10,8 @@ const { chromium } = require('playwright-core')
 const root = join(__dirname, '..', 'public')
 const route = '/electricity-generation-by-state/'
 const csv = readFileSync(join(root, route, 'state-generation-2024-2025.csv'), 'utf8')
-const areas = csv.trim().split(/\r?\n/).slice(1).map(line => line.split(','))
-  .filter(([code, , year]) => code !== 'US' && year === '2025')
+const annual = csv.trim().split(/\r?\n/).slice(1).map(line => line.split(','))
+const areas = annual.filter(([code, , year]) => code !== 'US' && year === '2025')
 const widths = [320, 360, 390, 430, 520, 521, 540, 680, 681, 760, 761, 820, 1024, 1366]
 
 // Exercise the actual header and both relative asset paths without EIA calls.
@@ -154,5 +154,60 @@ test('State mix is usable from both dashboard routes, with and without scripts',
     assert.equal(await page.locator('h1').innerText(), 'Texas electricity in 2025')
     assert.deepEqual(errors, [])
     await page.close()
+  }
+})
+
+test('hydropower keeps signed changes, missing data and pumped storage distinct', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 820 }, hasTouch: true })
+  page.setDefaultTimeout(5000)
+  const origin = 'https://hydro.test'
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== origin) return handler.abort()
+    return handler.fulfill({ path: join(root, u.pathname, u.pathname.endsWith('/') ? 'index.html' : '') })
+  })
+  const guide = origin + '/us-hydropower/'
+  await page.goto(guide)
+  // EIA columns 3, 10 and 12 are total generation, conventional hydro and net pumped storage.
+  const hydro = row => Number(row[10])
+  const share = row => hydro(row) / Number(row[3])
+  const prior = new Map(annual.filter(r => r[2] === '2024').map(r => [r[0], hydro(r)]))
+  const change = r => hydro(r) - prior.get(r[0])
+  const us = annual.find(r => r[0] === 'US' && r[2] === '2025')
+  const states = areas.filter(r => r[0] !== 'DC' && Number.isFinite(hydro(r)))
+  assert.equal(states.length, 49)
+  const top = states.sort((a, b) => hydro(b) - hydro(a)).slice(0, 4)
+  const byShare = states.sort((a, b) => share(b) - share(a)).slice(0, 5)
+  const rest = f => f(us) - top.reduce((sum, row) => sum + f(row), 0)
+  const expected = top.map(r => [r[1], hydro(r), change(r)])
+  expected.push(['Rest of U.S.', rest(hydro), rest(change)], ['U.S. total', hydro(us), change(us)])
+  const format = (n, signDisplay = 'auto') => n.toLocaleString('en-US', { signDisplay }).replace('-', '−')
+  const rows = await page.locator('.annual tbody tr, .annual tfoot tr').evaluateAll(trs =>
+    trs.map(row => Array.from(row.cells, cell => cell.textContent)))
+  assert.deepEqual(rows, expected.map(([name, output, delta]) => [name, format(output), format(delta, 'always')]))
+  const bars = await page.locator('.swing .hydro').evaluateAll(nodes => nodes.map(node => {
+    const bar = node.getBoundingClientRect()
+    const track = node.parentElement.getBoundingClientRect()
+    const zero = track.left + track.width / 2
+    return [bar.left - zero, bar.right - zero].map(x => x * 8000 / track.width)
+  }))
+  assert.equal(bars.length, expected.length)
+  bars.forEach(([left, right], i) => {
+    const delta = expected[i][2]
+    assert.ok(Math.abs(left - Math.min(0, delta)) < 3 && Math.abs(right - Math.max(0, delta)) < 3)
+  })
+  assert.match(await page.locator('section[aria-labelledby="changes"]').innerText(), /Rhode Island.*NM/)
+  const storage = await page.locator('section[aria-labelledby="storage"]').innerText()
+  assert.ok(storage.includes(format(Number(us[12])) + ' GWh'))
+  assert.ok(storage.includes(format(hydro(us) + Number(us[12])) + ' GWh'))
+  for (const [i, group] of [top, byShare].entries()) {
+    await page.goto(guide)
+    const link = page.locator('a[href*="#state-comparison="]').nth(i)
+    if (i) await link.tap()
+    else await link.press('Enter')
+    await page.waitForSelector('#share-table thead th')
+    assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...group.map(r => r[0])])
   }
 })
