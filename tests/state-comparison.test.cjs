@@ -232,3 +232,144 @@ test('wind guide ranks states by output and links to the advertised comparisons'
     assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...codes])
   }
 })
+
+test('saved comparisons are local, opt-in and independent of the active link', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const context = await browser.newContext({ viewport: { width: 320, height: 800 }, hasTouch: true })
+  const errors = []
+  const requests = []
+  await context.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    requests.push(u.href)
+    if (u.origin !== 'https://state.test') return handler.abort()
+    return handler.fulfill({ path: join(root, u.pathname, u.pathname === route ? 'index.html' : '') })
+  })
+  const key = 'uspowerdata:state-mix:v1'
+  const page = await context.newPage()
+  page.setDefaultTimeout(4000)
+  page.on('pageerror', e => errors.push(e.message))
+  await page.addInitScript(() => {
+    const store = window.localStorage
+    window.accesses = 0
+    Object.defineProperty(window, 'localStorage', { get() { window.accesses++; return store } })
+    window.gtag = () => { throw new Error('Unexpected analytics') }
+  })
+  const box = page.locator('#saved-comparisons')
+  const summary = box.locator('summary')
+  const save = page.locator('#save-mix')
+  const clear = page.locator('#clear-saved')
+  const status = page.locator('#saved-status')
+  const stored = () => page.evaluate(k => localStorage.getItem(k), key)
+  const active = () => page.locator('#share-table thead th').allTextContents()
+  const rows = page.locator('#saved-list li')
+  const openPanel = async () => {
+    await summary.press('Enter')
+    await page.waitForFunction(() => document.getElementById('save-codes').textContent !== '')
+  }
+
+  await page.goto(url + '#state-comparison=VA,RI,US,DC')
+  await page.check('#show-gwh')
+  assert.equal(await page.evaluate(() => window.accesses), 0)
+  assert.equal(await box.getAttribute('open'), null)
+  await openPanel()
+  assert.equal(await stored(), null)
+  const before = requests.length
+  await save.press('Enter')
+  assert.equal(await stored(), '["VA,RI,US,DC"]')
+  assert.equal(await save.getAttribute('aria-disabled'), 'true')
+  await save.press('Enter')
+  assert.equal(await rows.count(), 1)
+  await page.selectOption('#add-state', 'TX')
+  await page.locator('#add-area').tap()
+  assert.equal(await stored(), '["VA,RI,US,DC"]')
+  await save.tap()
+  assert.equal(await stored(), '["VA,RI,US,DC,TX","VA,RI,US,DC"]')
+  assert.equal(requests.length, before, 'Saving should not make any requests')
+  await page.reload()
+  assert.equal(await page.evaluate(() => window.accesses), 0)
+  await page.goto(url + '#state-comparison=US,NY')
+  assert.deepEqual(await active(), ['Source', 'U.S.', 'NY'])
+  await openPanel()
+  await rows.nth(1).waitFor()
+  for (const width of [320, 390, 540, 541, 768, 1366]) {
+    await page.setViewportSize({ width, height: 810 })
+    assert.ok(await box.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
+      [...el.querySelectorAll('summary, button')].every(button => {
+        const rect = button.getBoundingClientRect()
+        return rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth && button.scrollWidth <= button.clientWidth + 1
+      })), 'Saved controls at ' + width)
+  }
+  await rows.nth(1).locator('button').first().press('Enter')
+  assert.equal(await box.getAttribute('open'), null)
+  assert.ok(await summary.evaluate(el => el === document.activeElement))
+  assert.equal(new URL(page.url()).hash, '#state-comparison=VA,RI,US,DC')
+  assert.deepEqual(await active(), ['Source', 'VA', 'RI', 'U.S.', 'DC'])
+  assert.equal(await page.inputValue('#benchmark'), 'VA')
+  assert.match(await page.locator('#mix-bars small').textContent(), /Hydro unavailable/)
+  await page.check('#show-gwh')
+  assert.match(await page.locator('#share-table').innerText(), /−1,481 GWh/)
+  await summary.tap()
+  await rows.first().getByRole('button', { name: /Remove saved/ }).tap()
+  assert.equal(await stored(), '["VA,RI,US,DC"]')
+  assert.equal(await rows.count(), 1)
+  await page.evaluate(() => localStorage.setItem('unrelated', 'keep'))
+  page.once('dialog', d => d.dismiss())
+  await clear.press('Enter')
+  assert.equal(await rows.count(), 1)
+  page.once('dialog', d => d.accept())
+  await clear.tap()
+  assert.equal(await stored(), null)
+  assert.equal(await page.evaluate(() => localStorage.getItem('unrelated')), 'keep')
+  assert.ok(await save.evaluate(el => el === document.activeElement))
+  assert.deepEqual(await active(), ['Source', 'VA', 'RI', 'U.S.', 'DC'])
+
+  // A second tab updates the collection without replacing the visible chart.
+  const other = await context.newPage()
+  other.setDefaultTimeout(4000)
+  await other.goto(url + '#state-comparison=CA,NY')
+  await other.locator('#saved-comparisons summary').click()
+  await other.locator('#save-mix').click()
+  await rows.first().waitFor()
+  assert.equal(await stored(), '["CA,NY"]')
+  assert.equal(await page.inputValue('#benchmark'), 'VA')
+  await save.press('Enter')
+  assert.equal(await stored(), '["VA,RI,US,DC","CA,NY"]')
+  await other.close()
+
+  // Never insert unknown text into the page or silently overwrite damaged data.
+  for (const value of ['{', '["VA,VA"]', '["US,<img>"]', '[null]']) {
+    await page.evaluate(([k, value]) => localStorage.setItem(k, value), [key, value])
+    await page.reload()
+    await openPanel()
+    assert.match(await status.innerText(), /could not be read/)
+    assert.equal(await save.isDisabled(), true)
+    assert.equal(await rows.count(), 0)
+    assert.equal(await stored(), value)
+  }
+  page.once('dialog', d => d.accept())
+  await clear.click()
+  assert.equal(await stored(), null)
+  assert.equal(await save.isEnabled(), true)
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError') }
+  })
+  await save.click()
+  assert.match(await status.innerText(), /bookmark/i)
+  assert.equal(await rows.count(), 0)
+  assert.equal(await stored(), null)
+  await page.addInitScript(() => {
+    Object.defineProperty(Storage.prototype, 'getItem', { value() { throw new DOMException('Denied', 'SecurityError') } })
+  })
+  await page.reload()
+  await openPanel()
+  assert.match(await status.innerText(), /storage is unavailable/i)
+  assert.equal(await save.isDisabled(), true)
+  await page.selectOption('#add-state', 'NY')
+  await page.locator('#add-area').click()
+  assert.equal(new URL(page.url()).hash, '#state-comparison=VA,RI,US,DC,NY')
+  await page.locator('#compare-tab').press('Home')
+  await page.fill('#state', 'DC')
+  assert.equal(await page.locator('#DC').isVisible(), true)
+  assert.deepEqual(errors, [])
+})
