@@ -226,5 +226,5 @@ details td:last-child { color: var(--us-muted); }
   font-weight: 500;
 }
 #saved-comparisons #clear-saved { margin-top: 10px; text-decoration: underline; text-underline-offset: 3px; }
-#saved-comparisons button:enabled:hover { background: #204853; border-color: var(--us-cyan); color: white; }
-#saved-comparisons button:disabled { opacity: .7; cursor: default; }
+#saved-comparisons button:enabled:not([aria-disabled="true"]):hover { background: #204853; border-color: var(--us-cyan); color: white; }
+#saved-comparisons button:is(:disabled, [aria-disabled="true"]) { opacity: .7; cursor: default; }
