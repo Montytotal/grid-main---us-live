@@ -55,6 +55,9 @@ jobs:
           npm install --ignore-scripts --no-save --no-audit --no-fund \
             --prefix "$RUNNER_TEMP/browser" playwright-core@1.56.1
           echo "NODE_PATH=$RUNNER_TEMP/browser/node_modules" >> "$GITHUB_ENV"
+          CHROME_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$CHROME_PATH"
+          echo "CHROME=$CHROME_PATH" >> "$GITHUB_ENV"
 
       - name: Check comparison, lookup, prices, profiles and reporting times
         run: |
