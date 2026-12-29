@@ -19,6 +19,7 @@ on:
       - 'public/uspowerdata-mark.webp'
       - 'public/electricity-generation-by-state/**'
       - 'public/electricity-prices-by-state/**'
+      - 'public/average-electric-bill-by-state/**'
       - 'public/*-electricity/**'
       - 'public/november-2026-electricity-report/**'
       - 'public/us-electricity-generation/**'

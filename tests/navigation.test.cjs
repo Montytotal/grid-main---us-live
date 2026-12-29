@@ -13,7 +13,8 @@ const mix = '/electricity-generation-by-state/'
 const prices = '/electricity-prices-by-state/'
 const articles = [
   '/us-solar-electricity/', '/us-wind-electricity/', '/us-hydropower/', '/us-nuclear-electricity/',
-  '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/'
+  '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/',
+  '/average-electric-bill-by-state/'
 ]
 
 test('search metadata and related articles match the static pages and sitemap', async t => {
@@ -84,6 +85,68 @@ test('search metadata and related articles match the static pages and sitemap', 
     }
   }
   for (const path of articles) assert.ok(pages.includes(path), path)
+})
+
+test('bills match the EIA inputs and a state lookup opens the right calculator', async t => {
+  const path = '/average-electric-bill-by-state/'
+  const csv = readFileSync(join(root, path, 'residential-bills-2024-2025.csv'), 'utf8')
+  const records = csv.trim().split(/\r?\n/).slice(1).map(line => line.split(','))
+  assert.equal(records.length, 104)
+  const pricesCsv = readFileSync(join(root, prices, 'residential-electricity-prices-2025.csv'), 'utf8')
+  const rates = pricesCsv.trim().split(/\r?\n/).slice(1).map(line => line.split(','))
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ viewport: { width: 320, height: 740 }, hasTouch: true })
+  await page.route('**/*', route => {
+    const u = new URL(route.request().url())
+    if (u.origin !== origin) return route.abort()
+    return route.fulfill({ path: join(root, u.pathname, u.pathname.endsWith('/') ? 'index.html' : '') })
+  })
+  await page.goto(origin + path)
+  const table = await page.locator('#averages tbody tr').evaluateAll(rows => rows.map(row =>
+    [row.dataset.code, Array.from(row.cells, cell => cell.textContent)]))
+  assert.equal(table.length, 52)
+  const data = new Map(table)
+  for (const [code, area, rate, previous] of rates) {
+    const inputs = records.filter(r => r[0] === code)
+    assert.deepEqual(inputs.map(r => r[2]), ['2024', '2025'])
+    const [before, after] = inputs.map(([, name, year, revenue, sales, count, cents, kwh, bill]) => {
+      assert.equal(name, area)
+      assert.equal(cents, year === '2025' ? rate : previous)
+      assert.ok(+revenue > 0 && +sales > 0 && +count > 0)
+      assert.equal((sales * 1000 / count / 12).toFixed(0), kwh)
+      const monthly = revenue * 1000 / count / 12
+      assert.equal(monthly.toFixed(2), bill)
+      return monthly
+    })
+    assert.deepEqual(data.get(code), [
+      (code === 'US' ? 'U.S. average' : area) + rate + '¢/kWh',
+      '$' + after.toFixed(2), Number(inputs[1][7]).toLocaleString('en-US'),
+      (after < before ? '−$' : '+$') + Math.abs(after - before).toFixed(2)
+    ])
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  const rows = page.locator('#averages tbody tr:visible')
+  for (const [sort, code] of [['high', 'HI'], ['low', 'NM'], ['rise', 'DC'], ['fall', 'NV'], ['name', 'AL']]) {
+    await page.selectOption('#sort', sort)
+    assert.equal(await rows.nth(1).getAttribute('data-code'), code)
+  }
+  for (const [query, code] of [['D.C.', 'DC'], ['Washington, D.C.', 'DC'], ['ks', 'KS'], ['Kansas', 'KS'], ['Virginia', 'VA']]) {
+    await page.fill('#find', query)
+    assert.equal(await rows.count(), 2, query)
+    assert.equal(await rows.last().getAttribute('data-code'), code)
+  }
+  await page.fill('#find', 'unknown')
+  assert.equal(await rows.count(), 1)
+  assert.match(await page.textContent('#matches'), /No state/)
+  assert.doesNotMatch(await page.getAttribute('#estimate', 'href'), /state=/)
+  await page.fill('#find', 'texas')
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  assert.ok(await page.locator('#estimate').evaluate(link => link === document.activeElement))
+  await page.keyboard.press('Enter')
+  await page.waitForURL(origin + prices + '?state=TX#calculator')
+  assert.equal(await page.inputValue('#area'), 'TX')
 })
 
 test('centred headers, touch targets and optional notes on every published page', async t => {

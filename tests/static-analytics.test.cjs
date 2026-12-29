@@ -143,7 +143,19 @@ if (process.env.CHROME) test('phone and keyboard choices gate tag requests on a 
   const menu = page.locator('.site-analytics-choice summary')
   const allow = page.getByRole('button', { name: 'Allow analytics' })
   const deny = page.getByRole('button', { name: 'Decline analytics' })
+  // The control stays in the document footer. It must never cover the tool
+  // or demand a choice before a visitor can search.
+  await page.goto(origin + '/average-electric-bill-by-state/')
+  const control = page.locator('footer details.site-analytics-choice')
+  assert.equal(await control.count(), 1)
+  assert.equal(await control.evaluate(el => el.open), false)
+  assert.ok(await allow.isHidden() && await deny.isHidden())
+  assert.equal(await page.locator('dialog[open], [aria-modal="true"]:visible').count(), 0)
+  await page.locator('#find').fill('TX')
+  assert.ok(await page.locator('tr[data-code="TX"]').isVisible())
+  assert.deepEqual(tags, [])
   await page.goto(origin + '/us-electricity-demand/?state=private#demand')
+  assert.equal(await control.evaluate(el => el.open), false)
   await menu.tap()
   for (const item of [menu, allow, deny]) {
     const rect = await item.boundingBox()
