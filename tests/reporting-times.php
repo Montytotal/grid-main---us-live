@@ -9,6 +9,7 @@ use KateMorley\Grid\Data\UsStateMap;
 use KateMorley\Grid\State\Datum;
 use KateMorley\Grid\State\UsLatestView;
 use KateMorley\Grid\State\UsState;
+use KateMorley\Grid\UI\UsLatestSection;
 use KateMorley\Grid\UI\UsStatus;
 use KateMorley\Grid\UI\UsTabs;
 use KateMorley\Grid\UI\UsUI;
@@ -112,6 +113,28 @@ $html = statusHtml($state);
 check(str_contains($html, 'Unavailable') && !str_contains($html, 'data-observation="fuel-mix"'),
     'Missing time displayed as an observation');
 echo "Passed four local calendars, both DST transitions, distinct, shared and missing readings.\n";
+
+// A genuine zero, a missing country and an empty report are different states.
+$state = sample($winter);
+foreach ([['canada' => 0, 'mexico' => -1], ['canada' => 2], []] as $values) {
+    $state->latest['operations']['latest']['country'] = [
+        'timestamp' => $winter, 'values' => $values, 'both_countries' => count($values) === 2,
+    ];
+    ob_start();
+    UsLatestSection::output($state);
+    $transfers = explode('<section id="transfers">', ob_get_clean())[1];
+    check(str_contains($transfers, 'transfer-table') === (bool)$values, 'Unexpected flow table');
+    check(str_contains($transfers, 'One country report is unavailable') === (count($values) === 1),
+        'Partial report label');
+    check(str_contains($transfers, 'does not mean zero') === !$values, 'Missing data shown as zero');
+    check(str_contains($transfers, 'href="/us-cross-border-electricity-flow/"') === !$values,
+        'Annual trade fallback link');
+    if (count($values) === 2) {
+        check(str_contains($transfers, 'Canada</th><td>0.00') && str_contains($transfers, 'Mexico</th>'),
+            'Genuine zero or second country dropped');
+    }
+}
+echo "Passed complete, partial and missing hourly country reports.\n";
 
 // Export the same complete hours as the balance card. The newest partial
 // report must not shift the window, and an incomplete hour is not zero.

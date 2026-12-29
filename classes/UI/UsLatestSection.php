@@ -84,7 +84,7 @@ class UsLatestSection {
       self::outputTransferRows($transferData['rows']);
       self::outputTransferContext($transferData);
     } else {
-      echo '          <p>Country interchange reports are unavailable.</p>' . "\n";
+      echo '          <p class="us-balance-note">Hourly flows with Canada and Mexico are unavailable. EIA reports them later than the national total. Missing data does not mean zero flow. <a href="/us-cross-border-electricity-flow/">See annual imports and exports</a>.</p>' . "\n";
     }
 ?>
         </section>
