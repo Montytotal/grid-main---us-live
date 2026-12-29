@@ -26,8 +26,8 @@ class UsGuides {
             <span>Why did average demand rise across the Lower 48 while peak demand fell?</span>
           </a>
           <a href="<?= $path ?>us-electricity-demand/">
-            <strong>U.S. electricity demand data</strong>
-            <span>Learn how the Lower 48 demand series and national balance work.</span>
+            <strong>How much electricity does the U.S. use?</strong>
+            <span>See the daily average and compare high and low demand days.</span>
           </a>
           <a href="<?= $path ?>us-cross-border-electricity-flow/">
             <strong>U.S. electricity imports and exports</strong>
