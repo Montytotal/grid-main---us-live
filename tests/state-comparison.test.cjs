@@ -11,6 +11,68 @@ const annual = readFileSync(join(root, route, 'state-generation-2024-2025.csv'),
   .trim().split(/\r?\n/).slice(1).map(row => row.split(','))
 const data = annual.filter(row => row[2] === '2025')
 
+test('top producers and 1,000 kWh costs match both published datasets before scripts run', async t => {
+  const prices = '/electricity-prices-by-state/'
+  const priceFile = 'residential-electricity-prices-2025.csv'
+  const rates = new Map(readFileSync(join(root, prices, priceFile), 'utf8').trim().split(/\r?\n/).slice(1)
+    .map(line => line.split(',')).map(([code, name, current, prior]) => [code, { name, current, prior }]))
+  const leaders = data.filter(r => !['US', 'DC'].includes(r[0])).sort((a, b) => b[3] - a[3]).slice(0, 5)
+  const total = Number(data.find(r => r[0] === 'US')[3])
+  const sum = leaders.reduce((n, r) => n + Number(r[3]), 0)
+  const gwh = value => Number(value).toLocaleString('en-US')
+  const share = value => (100 * value / total).toFixed(1) + '%'
+  const cost = rate => '$' + (10 * rate).toFixed(2)
+  const codes = leaders.map(row => row[0])
+  const byRate = codes.slice().sort((a, b) => rates.get(a).current - rates.get(b).current)
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 820 } })
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== 'https://state.test') return handler.abort()
+    return handler.fulfill({ path: join(root, u.pathname, u.pathname.endsWith('/') ? 'index.html' : '') })
+  })
+  for (const [path, id, file] of [
+    [route, 'top-producers', 'state-generation-2024-2025.csv'],
+    [prices, 'cost-per-1000-kwh', priceFile]
+  ]) {
+    const canonical = 'https://uspowerdata.com' + path
+    await page.goto('https://state.test' + path + '#' + id)
+    const entries = (await page.locator('script[type="application/ld+json"]').allTextContents())
+      .map(text => JSON.parse(text)).filter(item => item['@type'] === 'Dataset')
+    assert.equal(entries.length, 1)
+    const [meta] = entries
+    assert.ok(meta.name && meta.description)
+    assert.equal(meta.url, canonical)
+    assert.equal(meta.temporalCoverage, '2024-01-01/2025-12-31')
+    assert.deepEqual(meta.distribution, { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: canonical + file })
+    assert.equal(await page.locator('main a[download]').getAttribute('href'), file)
+    assert.ok(meta.isBasedOn.startsWith('https://www.eia.gov/'))
+    assert.ok(await page.locator('main a[href="' + meta.isBasedOn + '"]').isVisible())
+    const section = page.locator('section[aria-labelledby="' + id + '"]')
+    assert.ok(await section.evaluate(el => el.scrollWidth <= el.clientWidth &&
+      el.querySelector('table').getBoundingClientRect().right <= innerWidth))
+    const rows = await section.locator('tbody tr').evaluateAll(nodes =>
+      nodes.map(row => Array.from(row.cells, cell => cell.textContent)))
+    const lead = await section.locator('p').first().innerText()
+    if (path === route) {
+      assert.deepEqual(rows, leaders.map(r => [r[1], gwh(r[3]), share(r[3])]))
+      assert.ok(lead.includes(gwh(sum) + ' GWh, or ' + share(sum)))
+      assert.ok(Number(leaders[0][3]) > Number(leaders[1][3]) + Number(leaders[2][3]))
+      assert.ok(await section.locator('a[href="..' + prices + '#cost-per-1000-kwh"]').isVisible())
+    } else {
+      assert.deepEqual(rows, ['US', ...byRate].map(code => {
+        const r = rates.get(code)
+        return [code === 'US' ? 'U.S. average' : r.name, cost(r.prior), cost(r.current)]
+      }))
+      assert.ok(lead.includes(cost(rates.get(byRate.at(-1)).current - rates.get(byRate[0]).current)))
+      assert.ok(await section.locator('a[href="..' + route + '#top-producers"]').isVisible())
+      assert.equal(await section.locator('a[href*="#state-comparison="]').getAttribute('href'),
+        '..' + route + '#state-comparison=US,' + codes.join(','))
+    }
+  }
+})
+
 test('natural gas guide compares gas declines with total changes and opens both state groups', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
