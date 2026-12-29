@@ -1,5 +1,5 @@
 // Static pages use explicit opt-in before loading Google Analytics.
-// No analytics request, cookie or storage is created until the visitor chooses Allow.
+// Remember the choice locally. Only an explicit grant can load the analytics tag.
 (() => {
   if (location.origin !== 'https://uspowerdata.com' ||
       document.body.classList.contains('us-dashboard')) return
@@ -9,6 +9,8 @@
   const footer = document.querySelector('footer')
   if (!footer) return
   let loaded = false
+  let active = false
+  let storageFailed = false
 
   function readChoice() {
     try {
@@ -22,8 +24,13 @@
   function writeChoice(value) {
     try {
       localStorage.setItem(key, value)
+      storageFailed = readChoice() !== value
     } catch {
-      // A full or blocked storage area should leave measurement off.
+      storageFailed = true
+    }
+    if (storageFailed) {
+      // A failed refusal must not fall back to a previously saved grant.
+      try { localStorage.removeItem(key) } catch { /* Storage is blocked. */ }
     }
   }
 
@@ -54,7 +61,11 @@
   const summary = document.createElement('summary')
   summary.textContent = 'Analytics choices'
   const copy = document.createElement('p')
-  copy.textContent = 'Allow anonymous, aggregate visit measurement to help improve USPowerData. It stays off until you choose Allow and can be withdrawn here.'
+  copy.textContent = 'Google Analytics can use cookies and receive page addresses and device details to measure visits to guides and tools. It stays off until you allow it. You can withdraw here. '
+  const privacy = document.createElement('a')
+  privacy.href = '/privacy/#analytics'
+  privacy.textContent = 'How analytics works'
+  copy.append(privacy)
   const allow = document.createElement('button')
   allow.type = 'button'
   allow.textContent = 'Allow analytics'
@@ -68,13 +79,22 @@
   footer.append(panel)
 
   function render() {
+    const signal = window.navigator?.globalPrivacyControl || window.navigator?.doNotTrack === '1' || window.doNotTrack === '1'
     const choice = readChoice()
-    status.textContent = choice === 'granted'
-      ? 'Analytics is enabled on this browser.'
-      : choice === 'denied'
-        ? 'Analytics is disabled on this browser.'
-        : 'Analytics is off until you choose.'
-    if (choice === 'granted') loadAnalytics()
+    const enabled = !signal && !storageFailed && choice === 'granted'
+    // Disable the tag before updating consent, including while its script is in flight.
+    window['ga-disable-' + measurementId] = !enabled
+    if (loaded && enabled !== active) {
+      window.gtag('consent', 'update', { analytics_storage: enabled ? 'granted' : 'denied' })
+    }
+    active = enabled
+    if (enabled) loadAnalytics()
+    allow.disabled = Boolean(signal)
+    if (storageFailed) status.textContent = 'Analytics is off on this page. Your choice could not be saved.'
+    else if (signal) status.textContent = 'Analytics is off because of your browser’s privacy signal.'
+    else if (enabled) status.textContent = 'Analytics is enabled for guides and tools.'
+    else if (choice === 'denied') status.textContent = 'Analytics is disabled for guides and tools.'
+    else status.textContent = 'Analytics is off until you choose.'
   }
 
   allow.addEventListener('click', () => {
@@ -85,5 +105,9 @@
     writeChoice('denied')
     render()
   })
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) render()
+  })
+  window.addEventListener('pageshow', render)
   render()
 })()
