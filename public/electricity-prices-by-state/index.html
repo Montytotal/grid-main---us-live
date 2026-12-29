@@ -2,11 +2,32 @@
 <html lang="en-us">
   <head>
     <meta charset="utf-8">
-    <title>Electricity Prices by State in 2025 | USPowerData</title>
-    <meta name="description" content="Map 2025 residential electricity prices across all 50 states and DC, estimate a monthly bill and compare the same usage at 2024 prices. Download all rates.">
+    <title>Electricity Prices by State, 2025 | Rates per kWh &amp; Bill Calculator</title>
+    <meta name="description" content="Compare residential electricity rates per kWh in all 50 states and DC. See what 1,000 kWh cost in 2025 or estimate your bill at 2024 and 2025 prices.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/electricity-prices-by-state/">
-    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="Electricity Prices by State in 2025"><meta property="og:description" content="Map 2025 residential electricity prices across all 50 states and DC, estimate a monthly bill and compare the same usage at 2024 prices. Download all rates."><meta property="og:url" content="https://uspowerdata.com/electricity-prices-by-state/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="USPowerData">
+    <meta property="og:title" content="Electricity Prices by State, 2025 | Rates per kWh &amp; Bill Calculator">
+    <meta property="og:description" content="Compare residential electricity rates per kWh in all 50 states and DC. See what 1,000 kWh cost in 2025 or estimate your bill at 2024 and 2025 prices.">
+    <meta property="og:url" content="https://uspowerdata.com/electricity-prices-by-state/">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "Residential electricity prices by U.S. state, 2024–2025",
+      "description": "Annual average residential electricity prices in cents per kWh and the percentage change from 2024 to 2025 for all 50 states, DC and the United States. Source: U.S. EIA Electric Power Annual, table 2.10.",
+      "url": "https://uspowerdata.com/electricity-prices-by-state/",
+      "isBasedOn": "https://www.eia.gov/electricity/annual/html/epa_02_10.html",
+      "temporalCoverage": "2024-01-01/2025-12-31",
+      "spatialCoverage": "United States",
+      "distribution": {
+        "@type": "DataDownload",
+        "encodingFormat": "text/csv",
+        "contentUrl": "https://uspowerdata.com/electricity-prices-by-state/residential-electricity-prices-2025.csv"
+      }
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <link rel="stylesheet" href="prices.css?v=20261226-2">
     <script src="prices.js?v=20261226-2" defer></script>
@@ -18,6 +39,7 @@
         <div class="section-links" role="navigation" aria-label="On this page">
           <a href="#calculator">Map and bill calculator</a>
           <a href="#running-cost">Appliance and EV costs</a>
+          <a href="#cost-per-1000-kwh">Cost of 1,000 kWh</a>
           <a href="#comparison">State rates</a>
           <a href="#price-changes">Price changes</a>
           <a href="#source">Sources and data</a>
@@ -128,6 +150,24 @@
           </div>
         </div>
         <p class="note">Estimates use <a href="#source">EIA residential rates</a>. Actual costs depend on your utility’s pricing and when you use electricity. Your bill may already include this usage.</p>
+      </section>
+
+      <section aria-labelledby="cost-per-1000-kwh">
+        <h2 id="cost-per-1000-kwh" data-jump="Cost of 1,000 kWh">How much does 1,000 kWh of electricity cost?</h2>
+        <p>At the U.S. average residential rate, <strong>1,000 kWh cost $172.30 in 2025</strong>, up $7.50 from 2024. Among the <a href="../electricity-generation-by-state/#top-producers">five states that generated the most electricity</a>, the same usage cost $161.40 more in California than in Florida.</p>
+        <table class="data-summary-table generation-shares" aria-label="Estimated cost of 1,000 kWh at annual average residential rates">
+          <thead><tr><th scope="col">Area</th><th scope="col">2024</th><th scope="col">2025</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">U.S. average</th><td>$164.80</td><td>$172.30</td></tr>
+            <tr><th scope="row">Florida</th><td>$141.40</td><td>$152.10</td></tr>
+            <tr><th scope="row">Texas</th><td>$149.40</td><td>$154.00</td></tr>
+            <tr><th scope="row">Illinois</th><td>$158.70</td><td>$176.70</td></tr>
+            <tr><th scope="row">Pennsylvania</th><td>$177.70</td><td>$192.90</td></tr>
+            <tr><th scope="row">California</th><td>$319.70</td><td>$313.50</td></tr>
+          </tbody>
+        </table>
+        <p>These estimates hold usage constant. Multiply the <a href="#comparison">EIA rate in cents per kWh</a> by 10 to get dollars for 1,000 kWh. Actual bills depend on usage, fixed charges and your rate plan.</p>
+        <p><a href="../electricity-generation-by-state/#state-comparison=US,TX,FL,PA,CA,IL">Compare the five states’ power mixes with the U.S. average</a>.</p>
       </section>
 
       <section id="comparison" data-jump="State rates" aria-labelledby="compare-heading">
