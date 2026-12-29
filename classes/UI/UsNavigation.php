@@ -32,7 +32,9 @@ final class UsNavigation {
 <?php } ?>
     </nav>
     <script defer src="<?= $root ?>page-sections.js?v=20261226-1"></script>
-    <script defer src="<?= $root ?>site-analytics.js?v=20261229-1"></script>
+<?php if ($page !== '') { ?>
+    <script defer src="<?= $root ?>site-analytics.js?v=20261229-2"></script>
+<?php } ?>
 <?php
   }
 }

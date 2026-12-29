@@ -50,10 +50,22 @@
     window.gtag('consent', 'update', { analytics_storage: 'granted' })
     const tag = document.createElement('script')
     tag.async = true
+    tag.referrerPolicy = 'no-referrer'
     tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + measurementId
     document.head.append(tag)
+    // Exclude state codes, comparison fragments, link parameters and referring paths.
+    let referrer = ''
+    try {
+      const previous = new URL(document.referrer)
+      if (['http:', 'https:'].includes(previous.protocol)) referrer = previous.origin + '/'
+    } catch { /* No referring page. */ }
     window.gtag('js', new Date())
-    window.gtag('config', measurementId)
+    window.gtag('config', measurementId, {
+      page_location: location.origin + location.pathname,
+      page_referrer: referrer,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    })
   }
 
   const panel = document.createElement('details')

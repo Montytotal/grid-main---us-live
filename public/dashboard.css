@@ -107,6 +107,51 @@ body.us-grid.us-dashboard #status {
 }
 
 body.us-grid.us-dashboard #status h2 { margin: 0 0 15px; }
+
+.us-dashboard .grid-tools,
+.us-dashboard .profile-rates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+
+body.us-dashboard main :is(.grid-tools, .profile-rates) a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid #355165;
+  border-radius: 9px;
+  background: #102535;
+  color: var(--us-cyan);
+  font: 600 15px/1.35 system-ui, sans-serif;
+  text-decoration: none;
+}
+
+body.us-dashboard main .grid-tools a::after {
+  content: "→";
+  font-size: 1.15em;
+}
+
+body.us-dashboard main .profile-rates a::after { content: none; }
+.us-dashboard .profile-rates span {
+  color: var(--content-text);
+  font-variant-numeric: tabular-nums;
+}
+
+body.us-dashboard main :is(.grid-tools, .profile-rates) a:is(:hover, :focus-visible) {
+  background: #19394a;
+  border-color: var(--us-cyan);
+  color: white;
+}
+
+@media (max-width: 820px) {
+  .us-dashboard .grid-tools, .us-dashboard .profile-rates { grid-template-columns: 1fr; }
+}
+
 body.us-grid.us-dashboard #status .us-equation {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

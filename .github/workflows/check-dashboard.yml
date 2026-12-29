@@ -12,6 +12,7 @@ on:
       - 'update*.php'
       - 'public/grid.*'
       - 'public/page-sections.js'
+      - 'public/site-analytics.js'
       - 'public/*/index.html'
       - 'public/dashboard*'
       - 'public/state-electricity.css'
