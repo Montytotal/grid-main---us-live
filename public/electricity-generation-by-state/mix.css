@@ -182,7 +182,7 @@ details td:last-child { color: var(--us-muted); }
   body.us-grid main #comparison h2 { margin-inline: -12px; }
 }
 @media (max-width: 430px) {
-  body.us-grid main #state-comparison h2 { margin-inline: -10px; }
+  body.us-grid main section > h2 { margin-inline: -10px; }
 }
 
 /* A browser-only collection, separate from the active chart controls. */

@@ -3,16 +3,33 @@
   <head>
     <meta charset="utf-8">
     <title>Electricity Generation by State and Source, 2025 | USPowerData</title>
-    <meta name="description" content="Compare 2025 electricity generation by source across all 50 states, DC and the U.S. See each state’s fuel mix and download annual EIA figures for 2024 and 2025.">
+    <meta name="description" content="Which states produce the most electricity? See the top five, compare the 2025 power mix in all 50 states and DC, and download 2024–25 EIA data by source.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/electricity-generation-by-state/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="USPowerData">
     <meta property="og:title" content="Electricity generation by state in 2025">
-    <meta property="og:description" content="See which sources generated electricity in each state and how their shares changed from 2024 to 2025.">
+    <meta property="og:description" content="Which states produce the most electricity? See the top five, compare the 2025 power mix in all 50 states and DC, and download 2024–25 EIA data by source.">
     <meta property="og:url" content="https://uspowerdata.com/electricity-generation-by-state/">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Dataset",
+      "name": "U.S. electricity generation by state and source, 2024–2025",
+      "description": "Annual utility-scale net generation by source in GWh for all 50 states, DC and the United States. Small-scale solar estimates are separate. Source: U.S. EIA Electric Power Annual, tables 3.7–3.22.",
+      "url": "https://uspowerdata.com/electricity-generation-by-state/",
+      "isBasedOn": "https://www.eia.gov/electricity/annual/",
+      "temporalCoverage": "2024-01-01/2025-12-31",
+      "spatialCoverage": "United States",
+      "distribution": {
+        "@type": "DataDownload",
+        "encodingFormat": "text/csv",
+        "contentUrl": "https://uspowerdata.com/electricity-generation-by-state/state-generation-2024-2025.csv"
+      }
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="mix.css?v=20261228-1">
+    <link rel="stylesheet" href="mix.css?v=20261228-2">
     <script defer src="mix.js?v=20261228-1"></script>
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
@@ -23,6 +40,7 @@
         <div class="section-links" role="navigation" aria-label="On this page">
           <a href="#state-comparison">State comparison</a>
           <a href="#comparison">State lookup</a>
+          <a href="#top-producers">Top five producers</a>
           <a href="#national-comparison">U.S. comparison</a>
           <a href="#source">Sources and data</a>
           <a href="#top">Back to top</a>
@@ -41,7 +59,7 @@
       <div class="intro">
         <p class="eyebrow">Annual data · 2025 · U.S. EIA</p>
         <h1>Electricity generation by state</h1>
-        <p>Compare the sources of electricity generated at utility-scale plants in all 50 states and DC.</p>
+        <p>Compare the power mix at utility-scale plants in all 50 states and DC, or see <a href="#top-producers">which states generated the most electricity</a>.</p>
         <div id="mix-tabs" role="tablist" aria-label="State mix views" hidden>
           <button type="button" role="tab" id="lookup-tab" aria-controls="comparison" aria-selected="true">State lookup</button>
           <button type="button" role="tab" id="compare-tab" aria-controls="state-comparison" aria-selected="false" tabindex="-1">State comparison</button>
@@ -994,6 +1012,24 @@
 <!-- end states -->
         </div>
         <p class="note">GWh means gigawatt-hours. N/A means a reliable figure was unavailable. Sources reported as zero in both years are omitted from the tables.</p>
+      </section>
+
+      <section aria-labelledby="top-producers">
+        <h2 id="top-producers" data-jump="Top five producers">Which states generated the most electricity in 2025?</h2>
+        <p><strong>Texas generated more electricity than Florida and Pennsylvania combined.</strong> The five leading states together produced 1,511,893 GWh, or 34.2% of U.S. utility-scale net generation.</p>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="top-producers" style="margin-block: 1rem">
+          <table class="data-summary-table generation-shares" aria-label="Top five states by 2025 net generation and share of U.S. utility-scale output">
+            <thead><tr><th scope="col">State</th><th scope="col">GWh</th><th scope="col">U.S. share</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Texas</th><td>600,982</td><td>13.6%</td></tr>
+              <tr><th scope="row">Florida</th><td>268,263</td><td>6.1%</td></tr>
+              <tr><th scope="row">Pennsylvania</th><td>245,721</td><td>5.6%</td></tr>
+              <tr><th scope="row">California</th><td>205,106</td><td>4.6%</td></tr>
+              <tr><th scope="row">Illinois</th><td>191,821</td><td>4.3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Each share uses the <a href="#source">EIA national total</a> of 4,425,029 gigawatt-hours (GWh). Electricity crosses state lines, so output can differ from local use. <a href="../electricity-prices-by-state/#cost-per-1000-kwh">Compare the cost of 1,000 kWh in these five states</a>.</p>
       </section>
 
       <section>
