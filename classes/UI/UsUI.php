@@ -98,6 +98,8 @@ class UsUI {
       gtag('js', new Date());
       gtag('config', 'G-DDT6043DWS');
     </script>
+    <link rel="stylesheet" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>ev/calculator.css?v=20261226">
+    <script defer src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>ev/calculator.js?v=20261226"></script>
   </head>
   <body class="us-grid us-dashboard">
     <a class="dashboard-skip" href="#main-content">Skip to dashboard</a>

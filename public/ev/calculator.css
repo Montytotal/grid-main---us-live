@@ -1,0 +1,109 @@
+/* Keep price navigation separate from the sticky history range selector. */
+body.us-grid #price-tabs {
+  position: static;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--us-border-soft);
+  border-radius: 9px;
+  box-shadow: none;
+  scroll-margin-top: 16px;
+}
+body.us-grid #price-tabs [role="tab"] {
+  min-height: 46px;
+  padding: 10px 4px;
+  font-size: clamp(15px, 2vw, 18px);
+  cursor: pointer;
+}
+body.us-grid #price-tabs [role="tab"]:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+#price-overview:not([hidden]) { display: contents; }
+#ev-charging:not([hidden]) { display: block; min-width: 0; scroll-margin-top: 76px; }
+#ev-charging [hidden], #price-overview[hidden], #ev-charging[hidden] { display: none !important; }
+#ev-charging .ev-form, #ev-charging .ev-pair, #ev-amounts, #ev-charging .ev-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+#ev-charging .ev-form { gap: clamp(18px, 3vw, 40px); align-items: start; }
+#ev-charging .ev-fields { display: grid; min-width: 0; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+body.us-grid #ev-charging h3 { margin: 0; color: #f0f8ff; font-size: 21px; text-align: left; }
+body.us-grid #ev-charging p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #b7cede;
+  overflow-wrap: anywhere;
+}
+#ev-charging a { color: #72dcff; text-decoration: underline; }
+#ev-charging label, #ev-charging legend {
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+  min-width: 0;
+  color: #daebf6;
+  font-size: 15px;
+  line-height: 1.4;
+}
+#ev-charging :is(input[type="number"],select) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  margin: 5px 0 0;
+  min-height: 46px;
+  padding: 8px;
+  border: 1px solid #537894;
+  border-radius: 6px;
+  background: #061423;
+  color: #f4fbff;
+  font: inherit;
+  font-size: 16px;
+  text-overflow: ellipsis;
+}
+#ev-charging select:disabled { opacity: 1; color: #9eb4c6; border-color: #36516a; }
+#ev-charging input::placeholder { color: #a7bdcd; }
+#ev-charging input[aria-invalid="true"] { border-color: #ffba86; }
+#ev-charging fieldset { min-width: 0; padding: 0; border: 0; margin: 0; }
+#ev-charging legend { margin-bottom: 6px; padding: 0; }
+#ev-charging .ev-presets { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+#ev-charging .ev-presets label {
+  position: relative;
+  min-height: 48px;
+  justify-content: center;
+  align-items: center;
+  border: 1px solid #537894;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+#ev-charging .ev-presets input { position: absolute; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+#ev-charging .ev-presets label:has(:checked) {
+  color: var(--us-cyan);
+  border-color: currentColor;
+  background: #103449;
+  font-weight: bold;
+}
+#ev-charging :is(select,input):focus-visible, #ev-charging .ev-presets label:focus-within {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+#ev-charging .ev-estimate {
+  padding: 16px;
+  border: 1px solid #28637b;
+  border-radius: 9px;
+  background: #0a2436;
+  font-variant-numeric: tabular-nums;
+}
+#ev-charging #ev-error { color: #ffd2a3; }
+#ev-amounts { margin: 16px 0; color: #e4f6ff; overflow-wrap: anywhere; }
+#ev-amounts strong { display: block; font-size: clamp(21px, 2.2vw, 30px); color: var(--us-cyan); }
+#ev-amounts small { font-size: 15px; }
+#ev-charging #ev-comparison { border-top: 1px solid #39637b; padding-top: 12px; margin-top: 12px; color: #e5f7ff; }
+@media (max-width: 790px) {
+  #ev-charging .ev-form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 455px) {
+  #ev-charging .ev-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #ev-charging .ev-pair:has(select) { grid-template-columns: minmax(0, 1fr); }
+  #ev-charging .ev-estimate { padding: 12px; }
+}

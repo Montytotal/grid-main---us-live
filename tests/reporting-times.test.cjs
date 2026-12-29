@@ -211,3 +211,43 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
     await page.close()
   }
 })
+
+test('both dashboards support EV deep links, touch presets and keyboard tabs', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const origin = 'https://dashboard.test'
+  for (const route of ['/', '/us/']) {
+    const html = execFileSync('php', [join(__dirname, 'reporting-times.php'), '--page', route])
+    const page = await browser.newPage({ hasTouch: true, viewport: { width: 320, height: 800 } })
+    page.setDefaultTimeout(4000)
+    const errors = []
+    page.on('pageerror', err => errors.push(err.message))
+    await page.route('**/*', handler => {
+      const url = new URL(handler.request().url())
+      if (url.origin !== origin || url.pathname === '/favicon.svg') return handler.abort()
+      if (url.pathname === route) return handler.fulfill({ contentType: 'text/html', body: html })
+      return handler.fulfill({ path: join(root, url.pathname) })
+    })
+    await page.goto(origin + route + '?state=NY#ev-charging')
+    await page.waitForSelector('#ev-output')
+    await page.getByText(/battery EV ratings/).waitFor()
+    assert.equal(await page.inputValue('#ev-area'), 'NY')
+    await page.locator('[name="ev-driving"][value="500"]').tap()
+    assert.deepEqual(await page.locator('#ev-amounts small').allTextContents(), ['150 kWh', '1,800 kWh'])
+    for (const width of [320, 390, 790, 791, 850, 1366]) {
+      await page.setViewportSize({ width, height: 850 })
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+    await page.locator('#ev-tab').press('Home')
+    assert.ok(await page.isVisible('.dashboard-price-grid'))
+    assert.equal(new URL(page.url()).hash, '#prices')
+    await page.locator('#price-overview-tab').press('ArrowRight')
+    assert.equal(await page.inputValue('#ev-miles'), '500')
+    assert.ok(await page.isVisible('#ev-output'))
+    await page.locator('.section-trigger').tap()
+    await page.locator('#page-drawer a[href="#prices"]').tap()
+    await page.waitForSelector('.dashboard-price-grid')
+    assert.deepEqual(errors, [])
+    await page.close()
+  }
+})

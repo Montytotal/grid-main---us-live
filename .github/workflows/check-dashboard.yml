@@ -13,6 +13,7 @@ on:
       - 'public/grid.*'
       - 'public/page-sections.js'
       - 'public/*/index.html'
+      - 'public/ev/**'
       - 'public/dashboard*'
       - 'public/state-electricity.css'
       - 'public/uspowerdata-mark.webp'
