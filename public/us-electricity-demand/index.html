@@ -2,11 +2,11 @@
 <html lang="en-us">
   <head>
     <meta charset="utf-8">
-    <title>US Electricity Demand Data Explained | USPowerData</title>
-    <meta name="description" content="Learn how USPowerData presents EIA-930 Lower 48 electricity demand, aligns it with generation and net flow, and handles units and missing data.">
+    <title>How Much Electricity Does the U.S. Use Per Day? | USPowerData</title>
+    <meta name="description" content="The U.S. used about 11.5 billion kWh a day in 2025. See how daily demand varied across the Lower 48 in November 2026 and explore hourly grid data.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-electricity-demand/">
-    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="US Electricity Demand Data Explained"><meta property="og:description" content="A practical guide to the EIA-930 US48 demand series shown by USPowerData."><meta property="og:url" content="https://uspowerdata.com/us-electricity-demand/">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="How much electricity does the U.S. use per day?"><meta property="og:description" content="The U.S. used about 11.5 billion kWh a day in 2025. See how daily demand varied across the Lower 48 in November 2026 and explore hourly grid data."><meta property="og:url" content="https://uspowerdata.com/us-electricity-demand/">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
   </head>
   <body class="us-grid privacy-page">
@@ -14,8 +14,8 @@
       <details class="section-menu">
         <summary class="section-trigger">Sections</summary>
         <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#demand">Daily demand</a>
           <a href="#source-table-heading">Demand views</a>
-          <a href="#demand">Measuring demand</a>
           <a href="#balance">Supply and demand</a>
           <a href="#comparison">Comparisons over time</a>
           <a href="#graph">Reading the graph</a>
@@ -34,9 +34,23 @@
     </nav>
     <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
-      <h1>US Electricity Demand Data Explained</h1>
-      <p class="privacy-updated">Reviewed: 15 July 2026</p>
-      <p>USPowerData uses the EIA-930 US48 demand series to show the reported electricity requirement of the Lower 48 system at national reporting scale. It is a system-data measure, not an estimate of a particular customer’s use or bill.</p>
+      <h1>How much electricity does the U.S. use per day?</h1>
+      <p>The U.S. used about <strong>11.5 billion kilowatt-hours (kWh) per day</strong> in 2025. That’s <a href="https://www.eia.gov/energyexplained/electricity/use-of-electricity.php">EIA’s national total of about 4.20 trillion kWh</a> divided by 365. It includes retail sales and electricity businesses generated and used on site.</p>
+
+      <section aria-labelledby="demand">
+        <h2 id="demand" data-jump="Daily demand">How much does demand vary from day to day?</h2>
+        <p>In November 2026, daily electricity demand across the Lower 48 was <strong>16% higher</strong> on the busiest day than on the quietest. EIA-930 measures grid demand here, while the national figure above measures end use.</p>
+        <table class="data-summary-table generation-shares" aria-label="Lower 48 daily electricity demand in November 2026, Eastern reporting dates">
+          <thead><tr><th scope="col">November 2026</th><th scope="col">Billion kWh</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Low · Nov 8</th><td>10.13</td></tr>
+            <tr><th scope="row">Daily average</th><td>10.86</td></tr>
+            <tr><th scope="row">High · Nov 25</th><td>11.75</td></tr>
+          </tbody>
+        </table>
+        <p>We summed <a href="../november-2026-electricity-report/#sources">721 hourly readings</a> by Eastern reporting date. November 1 had 25 hours when clocks went back.</p>
+        <p>The <a href="../#status">latest grid balance</a> shows delayed hourly demand in gigawatts (GW). One GW sustained for one hour equals one million kWh. <a href="../#history">Explore demand over time</a>.</p>
+      </section>
 
       <section>
         <h2 id="source-table-heading" data-jump="Demand views">Demand views at a glance</h2>
@@ -55,16 +69,9 @@
       </section>
 
       <section>
-        <h2 id="demand" data-jump="Measuring demand">What “demand” means on the dashboard</h2>
-        <p>The displayed value is EIA’s reported US48 demand observation for the selected timestamp or the average of complete observations in a selected period. It does not represent generating capacity, retail sales, a forecast, a state total or a utility service area. Recent observations are delayed source reports rather than second-by-second telemetry.</p>
-        <p>Open the <a href="../#status">latest national balance</a> for the current displayed observation, or use the <a href="../#history">period controls</a> for demand charts.</p>
-      </section>
-
-      <section>
         <h2 id="balance" data-jump="Supply and demand">The balance relationship</h2>
-        <p>EIA’s convention normally relates demand to net generation minus total interchange. EIA total interchange is positive when power flows out of US48. USPowerData reverses that interchange sign, so the dashboard’s readable relationship is:</p>
-        <p><strong>Demand approximately equals net generation plus net imports.</strong></p>
-        <p>“Approximately” is intentional. Source reports may be preliminary, revised, missing or processed separately. USPowerData displays the reported fields and does not overwrite demand with a value calculated from generation.</p>
+        <p><strong>Demand ≈ net generation + net imports.</strong> We show EIA’s reported demand. Preliminary readings and revisions can leave a gap.</p>
+        <p>EIA counts power flowing out of the Lower 48 as positive interchange. We reverse the sign so imports are positive.</p>
       </section>
 
       <section>
