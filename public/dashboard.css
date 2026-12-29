@@ -193,6 +193,16 @@ body.us-grid.us-dashboard .us-equation dd abbr {
   letter-spacing: 0;
 }
 
+body.us-grid.us-dashboard #status .demand-change {
+  margin: 12px 0 0;
+  color: var(--us-muted);
+  font: 15px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.us-dashboard .demand-change strong { color: var(--us-cyan); }
+
 body.us-grid.us-dashboard #status .us-observations {
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;

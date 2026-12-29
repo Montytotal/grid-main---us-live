@@ -95,6 +95,31 @@ foreach (['E', 'C', 'M', 'P'] as $i => $zone) {
         "Nov 1, 2026 1:00 AM {$zone}DT – Nov 1, 2026 1:00 AM {$zone}ST", "Repeated hour in $zone");
 }
 
+// Compare the displayed balance, even when the fuel mix ends at a different hour.
+$repeatedHour = strtotime('2026-11-01T06:00:00Z');
+$state = sample($repeatedHour);
+$state->latest['time'] = '2026-11-01T07';
+$state->latest['operations']['history'] = [
+    ['timestamp' => $repeatedHour - 23 * 3600, 'demand' => 100, 'generation' => 100, 'net_imports' => 0],
+    ['timestamp' => $repeatedHour - 25 * 3600, 'demand' => 200, 'generation' => 200, 'net_imports' => 0],
+];
+check(!str_contains(statusHtml($state), 'demand-change'), 'A nearby hour cannot fill a gap');
+$prior = ['timestamp' => $repeatedHour - 86400, 'generation' => 400, 'net_imports' => 0];
+foreach ([[400, '20.5% higher'], [500, '3.6% lower'], [482, 'unchanged'], [481.99, 'less than 0.1%']] as [$gw, $expected]) {
+    $state->latest['operations']['history'][2] = $prior + ['demand' => $gw];
+    $detail = statusHtml($state);
+    check(str_contains($detail, $expected) && str_contains($detail, '24 hours earlier (' . number_format($gw, 1) . ' GW)'),
+        'Wrong demand comparison for ' . $gw);
+}
+foreach ([$prior, $prior + ['demand' => 0], ['timestamp' => $repeatedHour - 86400, 'demand' => 400]] as $point) {
+    $state->latest['operations']['history'][2] = $point;
+    check(!str_contains(statusHtml($state), 'demand-change'), 'Used an invalid comparison hour');
+}
+$state->latest['operations']['history'][2] = $prior + ['demand' => 400];
+$state->view['equation'] = [];
+check(!str_contains(statusHtml($state), 'demand-change'), 'No current balance to compare');
+echo "Passed demand comparisons across a clock change and missing hours.\n";
+
 $state = sample($winter);
 $html = statusHtml($state);
 check(substr_count($html, 'class="us-clocks"') === 1, 'Duplicate clocks for a shared hour');
