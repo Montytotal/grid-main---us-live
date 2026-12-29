@@ -17,6 +17,7 @@ class UsUI {
       'UTF-8'
     );
 
+    $path = htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8');
     $isCanonicalHome = $assetPath === './';
 
 ?>
@@ -24,20 +25,20 @@ class UsUI {
 <html lang="en-US">
   <head>
     <meta charset="utf-8">
-    <title>USPowerData | U.S. Electricity Grid, Generation &amp; Demand Data</title>
+    <title>U.S. Power Grid Data – Hourly Demand &amp; Generation | USPowerData</title>
     <meta
       name="description"
-      content="Explore reported U.S. Lower 48 electricity demand, generation by fuel and cross-border power flows using <?= $sourceLabel ?> data."
+      content="Track hourly electricity demand in GW, generation by fuel and imports for the Lower 48. Download <?= $sourceLabel ?> data and compare state electricity prices."
     >
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_US">
     <meta property="og:site_name" content="USPowerData">
-    <meta property="og:title" content="U.S. Electricity Grid, Generation &amp; Demand Data | USPowerData">
+    <meta property="og:title" content="U.S. Power Grid Data – Hourly Demand &amp; Generation | USPowerData">
     <meta
       property="og:description"
-      content="Explore reported U.S. Lower 48 electricity demand, generation by fuel and cross-border power flows using EIA data."
+      content="Track hourly electricity demand in GW, generation by fuel and imports for the Lower 48. Download EIA data and compare state electricity prices."
     >
     <meta property="og:url" content="https://uspowerdata.com/">
 <?php if ($isCanonicalHome) { ?>
@@ -55,18 +56,18 @@ class UsUI {
 <?php } ?>
     <link
       rel="stylesheet"
-      href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>grid.css?<?= filemtime(__DIR__ . '/../../public/grid.css') ?>"
+      href="<?= $path ?>grid.css?<?= filemtime(__DIR__ . '/../../public/grid.css') ?>"
       type="text/css"
     >
-    <link rel="stylesheet" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>dashboard.css?<?= filemtime(__DIR__ . '/../../public/dashboard.css') ?>">
-    <link rel="icon" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>favicon.png" type="image/png">
-    <link rel="icon" href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>favicon.svg?<?= floor(time() / 300) ?>" type="image/svg+xml">
+    <link rel="stylesheet" href="<?= $path ?>dashboard.css?<?= filemtime(__DIR__ . '/../../public/dashboard.css') ?>">
+    <link rel="icon" href="<?= $path ?>favicon.png" type="image/png">
+    <link rel="icon" href="<?= $path ?>favicon.svg?<?= floor(time() / 300) ?>" type="image/svg+xml">
     <script
-      src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>grid.js?<?= filemtime(__DIR__ . '/../../public/grid.js') ?>"
+      src="<?= $path ?>grid.js?<?= filemtime(__DIR__ . '/../../public/grid.js') ?>"
       defer
     ></script>
     <script
-      src="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>dashboard-selection.js?<?= filemtime(__DIR__ . '/../../public/dashboard-selection.js') ?>"
+      src="<?= $path ?>dashboard-selection.js?<?= filemtime(__DIR__ . '/../../public/dashboard-selection.js') ?>"
       defer
     ></script>
     <script>
@@ -115,14 +116,19 @@ class UsUI {
     <div class="us-site-layout">
       <main id="main-content">
         <div class="dashboard-intro">
-          <h1>U.S. electricity grid</h1>
-          <p>See how the Lower 48 generates and uses electricity. EIA grid readings typically arrive one to two days after the reporting hour.</p>
+          <h1>U.S. power grid data</h1>
+          <p>Hourly demand and generation for the Lower 48. EIA readings typically arrive one to two days later.</p>
         </div>
 
         <section id="status" aria-labelledby="dashboard-balance-heading">
           <h2 id="dashboard-balance-heading">Latest grid balance</h2>
 <?php UsEquation::output($state); ?>
 <?php UsStatus::output($state); ?>
+          <div class="grid-tools">
+            <a href="<?= $path ?>us-electricity-demand/">How many GW does the U.S. use?</a>
+            <a href="<?= $path ?>electricity-generation-by-state/#state-comparison">Compare state power mixes</a>
+            <a href="<?= $path ?>electricity-prices-by-state/#calculator">Estimate my electricity bill</a>
+          </div>
         </section>
 
 <?php UsAds::outputSlot('top'); ?>
@@ -157,11 +163,11 @@ class UsUI {
         <nav aria-label="Footer">
           <a href="#latest">Latest generation</a>
           <a href="#history">Historical trends</a>
-          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>about/">About USPowerData</a>
-          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>methodology/">Methodology</a>
-          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>contact/">Contact</a>
-          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>terms/">Terms</a>
-          <a href="<?= htmlspecialchars($assetPath, ENT_QUOTES, 'UTF-8') ?>privacy/">Privacy &amp; cookies</a>
+          <a href="<?= $path ?>about/">About USPowerData</a>
+          <a href="<?= $path ?>methodology/">Methodology</a>
+          <a href="<?= $path ?>contact/">Contact</a>
+          <a href="<?= $path ?>terms/">Terms</a>
+          <a href="<?= $path ?>privacy/">Privacy &amp; cookies</a>
         </nav>
         <button id="dashboard-privacy" type="button" hidden>Change privacy choices</button>
         <p id="dashboard-privacy-status" role="status" hidden></p>

@@ -20,6 +20,7 @@
   </url>
   <url>
     <loc>https://uspowerdata.com/us-electricity-generation/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://uspowerdata.com/us-natural-gas-electricity/</loc>
@@ -41,21 +42,25 @@
   </url>
   <url>
     <loc>https://uspowerdata.com/us-electricity-demand/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://uspowerdata.com/us-hydropower/</loc>
   </url>
   <url>
     <loc>https://uspowerdata.com/us-cross-border-electricity-flow/</loc>
+    <lastmod>2026-12-29</lastmod>
+  </url>
+  <url>
+    <loc>https://uspowerdata.com/average-electric-bill-by-state/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://uspowerdata.com/november-2026-electricity-report/</loc>
   </url>
   <url>
     <loc>https://uspowerdata.com/electricity-prices-by-state/</loc>
-  </url>
-  <url>
-    <loc>https://uspowerdata.com/average-electric-bill-by-state/</loc>
+    <lastmod>2026-12-29</lastmod>
   </url>
   <url>
     <loc>https://uspowerdata.com/california-electricity/</loc>

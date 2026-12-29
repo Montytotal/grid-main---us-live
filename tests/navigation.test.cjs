@@ -38,6 +38,8 @@ test('search metadata and related articles match the static pages and sitemap', 
         robots: attr('meta[name="robots"]', 'content'),
         title: doc.title,
         heading: doc.querySelector('h1')?.textContent.trim(),
+        crawlable: attr('a[href]:not([rel~="nofollow"])', 'href')
+          .map(href => new URL(href, 'https://uspowerdata.com' + path).href),
         data: Array.from(doc.querySelectorAll('script[type="application/ld+json"]'), n => JSON.parse(n.textContent)),
         links: attr('main a[href]', 'href').map(href => new URL(href, 'https://uspowerdata.com' + path).href)
       }
@@ -46,6 +48,12 @@ test('search metadata and related articles match the static pages and sitemap', 
     assert.deepEqual(info.canonical, [canonical], path)
     assert.ok(info.title && info.description.length === 1 && info.description[0].trim(), path)
     assert.doesNotMatch(info.robots.join(' '), /\b(noindex|none)\b/i, path)
+    if (dashboard) {
+      // The rendered HTML must lead to the public pages without running any script.
+      for (const route of pages.filter(page => page !== '/')) {
+        assert.ok(info.crawlable.includes('https://uspowerdata.com' + route), path + ' missing ' + route)
+      }
+    }
     if (path !== '/us/') {
       assert.ok(!seen.has(info.title), path)
       seen.add(info.title)
@@ -183,6 +191,19 @@ test('centred headers, touch targets and optional notes on every published page'
         assert.ok(jumps.length >= 3 && jumps.every(j => j.local && j.exists), JSON.stringify(jumps))
         assert.equal(new Set(jumps.map(j => j.hash)).size, jumps.length)
         if (dashboard) {
+          assert.deepEqual(await page.locator('.grid-tools a').evaluateAll(nodes => nodes.map(a => a.href)), [
+            origin + '/us-electricity-demand/', origin + mix + '#state-comparison', origin + prices + '#calculator'
+          ])
+          const rates = readFileSync(join(root, prices, 'residential-electricity-prices-2025.csv'), 'utf8')
+            .trim().split(/\r?\n/).slice(1).map(row => row.split(','))
+          const profiles = await page.locator('.profile-rates a').evaluateAll(links =>
+            links.map(a => [a.pathname, a.textContent.trim()]))
+          assert.ok(profiles.length > 0)
+          for (const [route, label] of profiles) {
+            const rate = rates.find(([, name]) => '/' + name.toLowerCase().replaceAll(' ', '-') + '-electricity/' === route)
+            assert.ok(rate && pages.includes(route), route)
+            assert.equal(label, rate[1] + ' ' + rate[2] + '¢', route)
+          }
           const urls = await page.locator('#explore a').evaluateAll(links => links.map(a => a.href))
           for (const guide of articles) {
             assert.ok(html.has(guide) && urls.includes(origin + guide), path + ' missing ' + guide)
@@ -200,10 +221,10 @@ test('centred headers, touch targets and optional notes on every published page'
             const bounds = links.map(a => a.getBoundingClientRect())
             const rows = new Map()
             const issues = []
-            for (const a of document.querySelectorAll('#explore .source-guides a')) {
+            for (const a of document.querySelectorAll('#explore .source-guides a, .grid-tools a, .profile-rates a')) {
               const r = a.getBoundingClientRect()
               if (r.height < 44 || r.left < 0 || r.right > innerWidth || a.scrollWidth > a.clientWidth + 1)
-                issues.push('source guide ' + a.innerText)
+                issues.push('dashboard link ' + a.innerText)
             }
             const centred = r => Math.abs(r.left + r.right - document.documentElement.clientWidth) < 2
             if (rect.left < 0 || rect.right > bounds[0].left || rect.width < 44 || rect.height < 44 ||

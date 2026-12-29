@@ -4,7 +4,7 @@ namespace KateMorley\Grid\Data;
 
 /** Safe HTTP diagnostics for EIA requests. Never include URLs or response bodies. */
 class EiaHttp {
-  public static function failureDetail(array $headers): string {
+  public static function statusCode(array $headers): ?int {
     $status = null;
 
     foreach ($headers as $header) {
@@ -13,6 +13,11 @@ class EiaHttp {
       }
     }
 
+    return $status;
+  }
+
+  public static function failureDetail(array $headers): string {
+    $status = self::statusCode($headers);
     return $status === null
       ? ' (no HTTP response)'
       : ' (HTTP ' . $status . ')';
