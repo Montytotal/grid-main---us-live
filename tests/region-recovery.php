@@ -39,6 +39,7 @@ $valid = json_encode(['response' => ['data' => [
 foreach ([[$valid], [false, $valid], [false, false], ['private-fixture'], ['{"response":{"data":[{}]}}']] as $case) {
     $requests = [];
     $responses = $case;
+    $before = time();
     try {
         $sample = EiaRegionData::fetchSample();
         check(end($case) === $valid, 'Invalid response accepted');
@@ -50,8 +51,16 @@ foreach ([[$valid], [false, $valid], [false, false], ['private-fixture'], ['{"re
         check(!str_contains($detail, 'private-fixture') && $detail !== 'EIA US48 processing failed', 'Lost safe reason');
     }
     check(count($requests) === count($case), 'Incorrect request count');
+    foreach ($requests as $i => $request) {
+        $offset = ($i === 0 ? 21 : 14) * 86400;
+        check($request['start'] >= gmdate('Y-m-d\TH', $before - $offset)
+            && $request['start'] <= gmdate('Y-m-d\TH', time() - $offset), 'Incorrect UTC lookback');
+        check($request['frequency'] === 'hourly' && $request['facets']['respondent'] === ['US48']
+            && $request['facets']['type'] === ['D', 'NG', 'TI'], 'Wrong hourly source');
+    }
     if (count($requests) === 2) {
         check($requests[0]['length'] === '5000' && $requests[1]['length'] === '1008', 'Sample size');
+        unset($requests[0]['start'], $requests[1]['start']);
         $requests[0]['length'] = '1008';
         check($requests[0] === $requests[1], 'Changed source or series');
     }

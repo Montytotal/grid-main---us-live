@@ -6,8 +6,10 @@ class EiaRegionData {
   private const PAGE_LENGTH = 5000;
   private const RESPONDENT = 'US48';
   private const TYPES = ['D', 'NG', 'TI'];
-  // The longest hourly chart covers one week. Allow a second week for delayed series.
-  private const RECOVERY_LENGTH = 14 * 24 * 3;
+  // Hourly views cover at most a week. Even recovery leaves a week for delayed reports.
+  private const SAMPLE_DAYS = 21;
+  private const RECOVERY_DAYS = 14;
+  private const RECOVERY_LENGTH = self::RECOVERY_DAYS * 24 * 3;
 
   /**
    * Fetches recent US-wide EIA hourly operating rows.
@@ -41,7 +43,11 @@ class EiaRegionData {
       ]
     ]);
 
-    foreach ([self::PAGE_LENGTH, self::RECOVERY_LENGTH] as $length) {
+    // A row limit alone still lets EIA search the entire history before sorting.
+    // Use the same UTC reference for both attempts. Daily history has its own reader.
+    $now = time();
+    foreach ([self::PAGE_LENGTH => self::SAMPLE_DAYS, self::RECOVERY_LENGTH => self::RECOVERY_DAYS] as $length => $days) {
+      $query['start'] = gmdate('Y-m-d\TH', $now - $days * 86400);
       $query['length'] = $length;
       $url = 'https://api.eia.gov/v2/electricity/rto/region-data/data?'
         . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
