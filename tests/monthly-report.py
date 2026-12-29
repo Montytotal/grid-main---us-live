@@ -86,6 +86,20 @@ class NovemberReport(unittest.TestCase):
         ])
         self.assertIn(f'{(totals[high] / totals[low] - 1):.0%} above', guide)
         self.assertIn(f'{4.20 * 1000 / 365:.1f} billion kWh a day', guide)
+        gw = 4.20 * 1_000_000 / (365 * 24)
+        self.assertIn(f'{gw:.0f} gigawatts ({gw / 1000:.3f} terawatts)', guide)
+        self.assertIn(f'{totals[high] / 24_000:.0f} GW', guide)
+        peak, day = max((mwh, date) for _, date, mwh, *_ in self.read() if date.startswith('2026-11-'))
+        self.assertIn(f'{peak / 1000:.0f} GW on November {int(day[-2:])}', guide)
+
+    def test_trade_guide(self):
+        page = ROOT / 'public/us-cross-border-electricity-flow'
+        with (page / 'us-electricity-trade-2016-2025.csv').open() as stream:
+            row = next(r for r in csv.DictReader(stream) if r['year'] == '2025')
+        net = int(row['us_net_imports_mwh'])
+        canada = int(row['us_imports_from_canada_mwh']) - int(row['us_exports_to_canada_mwh'])
+        self.assertIn(f'{canada / net:.1%} of net imports', (page / 'index.html').read_text())
+        self.assertAlmostEqual(net / (4.20e9 / 365), 1, delta=0.1)
 
     def test_incomplete_or_duplicate_days(self):
         self.daily.append(self.daily[1])
