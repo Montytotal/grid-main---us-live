@@ -123,9 +123,11 @@ test('bills match the EIA inputs and a state lookup opens the right calculator',
     await page.selectOption('#sort', sort)
     assert.equal(await rows.nth(1).getAttribute('data-code'), code)
   }
-  await page.fill('#find', 'D.C.')
-  assert.equal(await rows.count(), 2)
-  assert.equal(await rows.last().getAttribute('data-code'), 'DC')
+  for (const [query, code] of [['D.C.', 'DC'], ['Washington, D.C.', 'DC'], ['ks', 'KS'], ['Kansas', 'KS'], ['Virginia', 'VA']]) {
+    await page.fill('#find', query)
+    assert.equal(await rows.count(), 2, query)
+    assert.equal(await rows.last().getAttribute('data-code'), code)
+  }
   await page.fill('#find', 'unknown')
   assert.equal(await rows.count(), 1)
   assert.match(await page.textContent('#matches'), /No state/)

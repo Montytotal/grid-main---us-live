@@ -207,10 +207,10 @@
         fall: (a, b) => a.change - b.change
       }
       function showStates() {
-        const query = search.value.trim().replaceAll('.', '').toUpperCase()
-        const exact = states.some(s => s.code === query)
+        const query = search.value.trim().replaceAll('.', '').toUpperCase().replace(/^WASHINGTON,? DC$/, 'DC')
+        const exact = states.find(s => s.code === query || s.name.toUpperCase() === query)
         const matches = states.filter(s => {
-          const show = exact ? s.code === query : s.name.toUpperCase().includes(query)
+          const show = exact ? s === exact : s.name.toUpperCase().includes(query)
           s.row.hidden = !show
           return show
         })
