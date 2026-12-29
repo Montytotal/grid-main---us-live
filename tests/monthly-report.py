@@ -70,6 +70,23 @@ class NovemberReport(unittest.TestCase):
                     self.read()
                 self.hourly[1][column] = original
 
+    def test_demand_guide(self):
+        totals = Counter()
+        for _, date, mwh, *_ in self.read():
+            if date.startswith('2026-11-'):
+                totals[date] += mwh
+        self.assertEqual(len(totals), 30)
+        guide = (ROOT / 'public/us-electricity-demand/index.html').read_text()
+        table = guide.split('id="daily-range"', 1)[1].split('</table>', 1)[0]
+        low, high = min(totals, key=totals.get), max(totals, key=totals.get)
+        self.assertEqual(re.findall(r'<th scope="row">([^<]+)</th><td>([\d.]+)</td>', table), [
+            (f'Low · Nov {int(low[-2:])}', f'{totals[low] / 1e6:.2f}'),
+            ('Daily average', f'{sum(totals.values()) / len(totals) / 1e6:.2f}'),
+            (f'High · Nov {int(high[-2:])}', f'{totals[high] / 1e6:.2f}'),
+        ])
+        self.assertIn(f'{(totals[high] / totals[low] - 1):.0%} above', guide)
+        self.assertIn(f'{4.20 * 1000 / 365:.1f} billion kWh a day', guide)
+
     def test_incomplete_or_duplicate_days(self):
         self.daily.append(self.daily[1])
         with self.assertRaisesRegex(ValueError, 'daily total'):

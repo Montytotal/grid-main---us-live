@@ -8,6 +8,13 @@
     <link rel="canonical" href="https://uspowerdata.com/us-electricity-demand/">
     <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="How much electricity does the U.S. use per day?"><meta property="og:description" content="The U.S. used about 11.5 billion kWh a day in 2025. See how daily demand varied across the Lower 48 in November 2026 and explore hourly grid data."><meta property="og:url" content="https://uspowerdata.com/us-electricity-demand/">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
+    <style>
+      body.us-grid main .daily-use { margin: 0 auto; max-width: 62ch; text-align: center; text-wrap: pretty; }
+      .daily-use strong { display: block; margin-bottom: 8px; color: var(--us-cyan); font-size: clamp(1.16rem, 4vw, 1.8rem); line-height: 1.2; text-wrap: balance; }
+      #daily-range { margin-block: 16px; font-variant-numeric: tabular-nums; }
+      #daily-range td { color: #94f3e6; }
+      body.us-grid main .daily-source { color: #c4d6e4; font-size: .86rem; }
+    </style>
   </head>
   <body class="us-grid privacy-page">
     <header class="site-masthead" aria-label="Site">
@@ -35,12 +42,12 @@
     <script defer src="../page-sections.js?v=20261226-1"></script>
     <main>
       <h1>How much electricity does the U.S. use per day?</h1>
-      <p>The U.S. used about <strong>11.5 billion kilowatt-hours (kWh) per day</strong> in 2025. That’s <a href="https://www.eia.gov/energyexplained/electricity/use-of-electricity.php">EIA’s national total of about 4.20 trillion kWh</a> divided by 365. It includes retail sales and electricity businesses generated and used on site.</p>
+      <p class="daily-use"><strong>11.5 billion kWh a day</strong> That’s the 2025 average from <a href="https://www.eia.gov/energyexplained/electricity/use-of-electricity.php">EIA’s estimate of 4.20 trillion kilowatt-hours</a> over 365 days. It includes retail sales and power businesses generated for their own use.</p>
 
       <section aria-labelledby="demand">
-        <h2 id="demand" data-jump="Daily demand">How much does demand vary from day to day?</h2>
-        <p>In November 2026, daily electricity demand across the Lower 48 was <strong>16% higher</strong> on the busiest day than on the quietest. EIA-930 measures grid demand here, while the national figure above measures end use.</p>
-        <table class="data-summary-table generation-shares" aria-label="Lower 48 daily electricity demand in November 2026, Eastern reporting dates">
+        <h2 id="demand" data-jump="Daily demand">Lower 48 grid demand</h2>
+        <p>November 25 was the busiest day of November 2026, <strong>16% above</strong> the November 8 low.</p>
+        <table id="daily-range" class="data-summary-table generation-shares" aria-label="Lower 48 daily electricity demand in November 2026, Eastern reporting dates">
           <thead><tr><th scope="col">November 2026</th><th scope="col">Billion kWh</th></tr></thead>
           <tbody>
             <tr><th scope="row">Low · Nov 8</th><td>10.13</td></tr>
@@ -48,7 +55,7 @@
             <tr><th scope="row">High · Nov 25</th><td>11.75</td></tr>
           </tbody>
         </table>
-        <p>We summed <a href="../november-2026-electricity-report/#sources">721 hourly readings</a> by Eastern reporting date. November 1 had 25 hours when clocks went back.</p>
+        <p class="daily-source">We summed <a href="../november-2026-electricity-report/#sources">721 EIA-930 hourly readings</a> by Eastern reporting date. November 1 had 25 hours when clocks went back.</p>
         <p>The <a href="../#status">latest grid balance</a> shows delayed hourly demand in gigawatts (GW). One GW sustained for one hour equals one million kWh. <a href="../#history">Explore demand over time</a>.</p>
       </section>
 
@@ -92,18 +99,16 @@
 
       <section>
         <h2 id="graph" data-jump="Reading the graph">Reading the demand graph</h2>
-        <p>The horizontal position represents the reporting time and the vertical position represents average power in gigawatts. Hover or keyboard chart details identify a particular interval and value. Broader week or long-range intervals may be averages, so a tooltip value is not necessarily an instantaneous peak.</p>
-        <p>Coverage checks require enough complete observations before a chart is shown. Daily long-range views disclose present reporting days, and missing days are omitted rather than interpolated.</p>
+        <p>Time runs left to right. Hover or use the keyboard to see average power in GW for an interval. Short peaks can exceed that average.</p>
+        <p>Charts require enough complete readings. Longer views count the days reported and omit missing days.</p>
       </section>
 
       <section>
         <h2 id="limitations" data-jump="Limitations">Scope and limitations</h2>
         <ul>
-          <li>The US48 series covers the Lower 48 reporting scope, not Alaska, Hawaii or every US electric system.</li>
-          <li>Distributed and unmonitored resources can make system accounting incomplete.</li>
-          <li>Reported demand is not a retail-load profile, customer meter reading or demand forecast.</li>
-          <li>Revisions and respondent changes can alter previously displayed values.</li>
-          <li>The site does not break demand down by state, operator, sector or customer class.</li>
+          <li>The US48 grid series excludes Alaska and Hawaii. It can miss small generators.</li>
+          <li>Grid demand measures the system as a whole. It differs from retail sales and household meter readings.</li>
+          <li>EIA can revise these estimates as reports change.</li>
         </ul>
       </section>
 
