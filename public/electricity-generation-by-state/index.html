@@ -29,7 +29,7 @@
     }
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
-    <link rel="stylesheet" href="mix.css?v=20261228-1">
+    <link rel="stylesheet" href="mix.css?v=20261228-2">
     <script defer src="mix.js?v=20261228-1"></script>
     <script defer src="../state-mix-bars.js?v=20261226"></script>
   </head>
@@ -1017,16 +1017,18 @@
       <section aria-labelledby="top-producers">
         <h2 id="top-producers" data-jump="Top five producers">Which states generated the most electricity in 2025?</h2>
         <p><strong>Texas generated more electricity than Florida and Pennsylvania combined.</strong> The five leading states together produced 1,511,893 GWh, or 34.2% of U.S. utility-scale net generation.</p>
-        <table class="data-summary-table generation-shares" aria-label="Top five states by 2025 net generation and share of U.S. utility-scale output">
-          <thead><tr><th scope="col">State</th><th scope="col">GWh</th><th scope="col">U.S. share</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Texas</th><td>600,982</td><td>13.6%</td></tr>
-            <tr><th scope="row">Florida</th><td>268,263</td><td>6.1%</td></tr>
-            <tr><th scope="row">Pennsylvania</th><td>245,721</td><td>5.6%</td></tr>
-            <tr><th scope="row">California</th><td>205,106</td><td>4.6%</td></tr>
-            <tr><th scope="row">Illinois</th><td>191,821</td><td>4.3%</td></tr>
-          </tbody>
-        </table>
+        <div class="table-scroll" tabindex="0" role="region" aria-labelledby="top-producers" style="margin-block: 1rem">
+          <table class="data-summary-table generation-shares" aria-label="Top five states by 2025 net generation and share of U.S. utility-scale output">
+            <thead><tr><th scope="col">State</th><th scope="col">GWh</th><th scope="col">U.S. share</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Texas</th><td>600,982</td><td>13.6%</td></tr>
+              <tr><th scope="row">Florida</th><td>268,263</td><td>6.1%</td></tr>
+              <tr><th scope="row">Pennsylvania</th><td>245,721</td><td>5.6%</td></tr>
+              <tr><th scope="row">California</th><td>205,106</td><td>4.6%</td></tr>
+              <tr><th scope="row">Illinois</th><td>191,821</td><td>4.3%</td></tr>
+            </tbody>
+          </table>
+        </div>
         <p>Each share uses the <a href="#source">EIA national total</a> of 4,425,029 gigawatt-hours (GWh). Electricity crosses state lines, so output can differ from local use. <a href="../electricity-prices-by-state/#cost-per-1000-kwh">Compare the cost of 1,000 kWh in these five states</a>.</p>
       </section>
 
