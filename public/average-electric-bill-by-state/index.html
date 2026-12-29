@@ -169,7 +169,7 @@
 
       <section aria-labelledby="changes">
         <h2 id="changes" data-jump="What changed">Why can a lower rate mean a higher bill?</h2>
-        <p>In <strong>12 states</strong>, electricity cost less per kWh than the U.S. average, yet monthly bills were higher. Texas customers paid 15.40¢ per kWh and bought 1,110 kWh a month. California customers paid 31.35¢ but bought just 494 kWh. The average Texas bill was <strong>$16.22 higher</strong>.</p>
+        <p>In <strong>12 states</strong>, electricity cost less per kWh than the U.S. average, yet monthly bills were higher. Texas customers paid 15.40¢ per kWh and bought 1,110 kWh a month. California customers paid 31.35¢ but bought just 494 kWh. That put Texas at <strong>$170.95 a month</strong> and California at <strong>$154.73</strong>.</p>
         <p><a href="../electricity-prices-by-state/#cost-per-1000-kwh">Compare both states at 1,000 kWh</a> to see the effect of price alone.</p>
         <details class="read-more">
           <summary>Where did bills rise or fall most in 2025?</summary>
@@ -209,8 +209,11 @@
       function showStates() {
         const query = search.value.trim().replaceAll('.', '').toUpperCase()
         const exact = states.some(s => s.code === query)
-        const matches = states.filter(s => exact ? s.code === query : s.name.toUpperCase().includes(query))
-        for (const s of states) s.row.hidden = !matches.includes(s)
+        const matches = states.filter(s => {
+          const show = exact ? s.code === query : s.name.toUpperCase().includes(query)
+          s.row.hidden = !show
+          return show
+        })
         const area = matches.length === 1 ? matches[0] : null
         document.getElementById('matches').textContent = !query ? '50 states and DC'
           : area ? area.name : matches.length ? matches.length + ' matches' : 'No state found. Try a name or two-letter code.'
