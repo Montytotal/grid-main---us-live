@@ -84,7 +84,7 @@ class UsLatestSection {
       self::outputTransferRows($transferData['rows']);
       self::outputTransferContext($transferData);
     } else {
-      echo '          <p class="us-balance-note">No Canada/Mexico report is available for the latest matched hour. EIA publishes direct interchange reports later than the national balance; missing reports are left blank rather than treated as zero. <a href="/us-cross-border-electricity-flow/">Read the annual cross-border report</a>.</p>' . "\n";
+      echo '          <p class="us-balance-note">Hourly flows with Canada and Mexico are unavailable. EIA reports them later than the national total. Missing data does not mean zero flow. <a href="/us-cross-border-electricity-flow/">See annual imports and exports</a>.</p>' . "\n";
     }
 ?>
         </section>
