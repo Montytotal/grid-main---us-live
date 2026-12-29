@@ -44,7 +44,7 @@ class UsGuides {
             <a href="<?= $path ?>us-natural-gas-electricity/"><span class="gas" aria-hidden="true"></span>Natural gas</a>
             <a href="<?= $path ?>us-coal-electricity/"><span class="coal" aria-hidden="true"></span>Coal</a>
           </div>
-          <p><a href="<?= $path ?>methodology/">Methodology and data sources</a></p>
+          <p><a href="<?= $path ?>average-electric-bill-by-state/">Average electric bill by state</a> · <a href="<?= $path ?>methodology/">Methodology and data sources</a></p>
         </div>
       </section>
 <?php

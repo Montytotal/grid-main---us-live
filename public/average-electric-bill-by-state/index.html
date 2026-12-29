@@ -18,14 +18,20 @@
       #tools label { min-width: 0; color: #c4d6e4; }
       #tools :is(input, select) { display: block; margin-top: 5px; width: 100%; min-height: 44px; padding: 8px; border: 1px solid #537894; border-radius: 6px; background: #08192a; color: white; font: inherit; }
       #tools :focus-visible, main a:focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
-      .actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+      #tools input::placeholder { color: #acc4d7; }
+      body.us-grid main .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; margin-block: 6px; font-size: .83rem; }
+      .actions a { display: inline-flex; min-height: 44px; align-items: center; }
+      body.us-grid main #basis { margin-block: 0 12px; }
       .annual thead th { position: sticky; top: 0; background: #102b41; }
       .annual small { display: block; color: #b1c8d9; font-size: .88em; }
       .annual td { white-space: nowrap; }
       .annual td:first-of-type { color: #94f3e6; background: linear-gradient(to right, #14748166 var(--share), transparent var(--share)); }
       .annual tr[data-code="US"] { background: #16354d; }
       @media (max-width: 560px) {
-        #tools:not([hidden]) { grid-template-columns: 1fr; }
+        #tools:not([hidden]) { gap: 8px; font-size: 16px; }
+        #tools :is(input, select) { padding-inline: 5px; }
+        .households div { grid-template-columns: minmax(0, 1fr) auto; }
+        body.us-grid main .overview p { font-size: .93rem; margin-block: 10px 14px; }
         .annual th:first-child { overflow-wrap: anywhere; }
       }
     </style>
@@ -74,7 +80,7 @@
     <main>
       <div class="overview">
         <h1>Average electric bill by state in 2025</h1>
-        <p>U.S. residential customers paid an average of <strong>$150.68 a month</strong> for 874 kWh of electricity. That’s <strong>$8.42 more</strong> per month than in 2024.</p>
+        <p>U.S. residential bills averaged <strong>$150.68 a month</strong> for 874 kWh, up <strong>$8.42</strong> from 2024. <a href="#changes">Why did 12 states pay more despite lower rates?</a></p>
         <dl class="households">
           <div><dt>Lowest · New Mexico</dt><dd>$94.65</dd></div>
           <div><dt>U.S. average</dt><dd>$150.68</dd></div>
@@ -83,23 +89,23 @@
       </div>
 
       <section aria-labelledby="bills">
-        <h2 id="bills" data-jump="Bills by state">Monthly bills and electricity use</h2>
+        <h2 id="bills" data-jump="Bills by state">Monthly bills and usage</h2>
         <div id="tools" hidden>
-          <label>Find a state or DC
-            <input id="find" type="search" placeholder="Name or abbreviation" autocomplete="off" aria-controls="averages">
+          <label>Find a state
+            <input id="find" type="search" placeholder="Texas or TX" autocomplete="off" aria-controls="averages">
           </label>
           <label>Sort by
             <select id="sort" aria-controls="averages">
-              <option value="name">State A–Z</option>
+              <option value="name">A–Z</option>
               <option value="high">Highest bill</option>
               <option value="low">Lowest bill</option>
-              <option value="rise">Biggest increase</option>
-              <option value="fall">Biggest drop</option>
+              <option value="rise">Biggest rise</option>
+              <option value="fall">Biggest fall</option>
             </select>
           </label>
         </div>
-        <p class="actions"><span id="matches" role="status">50 states and DC</span><a id="estimate" href="../electricity-prices-by-state/#calculator">Estimate your bill</a></p>
-        <p class="note" id="basis">2025 monthly averages per residential customer from <a href="#source">EIA data</a>. Change compares monthly bills with 2024. Bill bars run from $0 to $207.89. Your usage and rate plan can differ.</p>
+        <p class="actions"><span id="matches" role="status">50 states and DC</span><a id="estimate" href="../electricity-prices-by-state/">State rates</a></p>
+        <p class="note" id="basis"><a href="#source">EIA</a> residential averages for 2025. Change is per month vs. 2024. Your rate plan and usage can differ.</p>
         <table class="annual" id="averages" aria-labelledby="bills" aria-describedby="basis">
           <thead><tr><th scope="col">Area &amp; rate</th><th scope="col">Bill</th><th scope="col">kWh</th><th scope="col">Change</th></tr></thead>
           <tbody>
@@ -157,6 +163,7 @@
             <tr data-code="WY"><th scope="row">Wyoming<small>13.37¢/kWh</small></th><td style="--share: 53.68%">$111.59</td><td>835</td><td>+$3.95</td></tr>
           </tbody>
         </table>
+        <p class="note">Bill bars run from $0 to $207.89. Changes use unrounded bills.</p>
         <p><a class="download" href="residential-bills-2024-2025.csv" download>Download 2024 and 2025 bills, rates and usage (CSV)</a></p>
       </section>
 
@@ -209,7 +216,7 @@
           : area ? area.name : matches.length ? matches.length + ' matches' : 'No state found. Try a name or two-letter code.'
         const link = document.getElementById('estimate')
         link.href = '../electricity-prices-by-state/' + (area ? '?state=' + area.code : '') + '#calculator'
-        link.textContent = area ? 'Estimate your bill in ' + area.name : 'Estimate your bill'
+        link.textContent = area ? 'Estimate my bill in ' + area.code : 'Bill calculator'
       }
       search.addEventListener('input', showStates)
       function sortStates() {

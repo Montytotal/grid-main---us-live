@@ -13,7 +13,8 @@ const mix = '/electricity-generation-by-state/'
 const prices = '/electricity-prices-by-state/'
 const articles = [
   '/us-solar-electricity/', '/us-wind-electricity/', '/us-hydropower/', '/us-nuclear-electricity/',
-  '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/'
+  '/us-natural-gas-electricity/', '/us-coal-electricity/', '/november-2026-electricity-report/',
+  '/average-electric-bill-by-state/'
 ]
 
 test('search metadata and related articles match the static pages and sitemap', async t => {
