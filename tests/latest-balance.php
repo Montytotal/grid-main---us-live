@@ -81,3 +81,4 @@ foreach ([0, 1, 2] as $missing) {
 }
 
 echo "Passed latest-balance selection, signs, reconciliation and missing reports.\n";
+require __DIR__ . '/region-recovery.php';

@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use KateMorley\Grid\Data\EiaRegionData;
 use KateMorley\Grid\Environment;
 use KateMorley\Grid\State\UsState;
 use KateMorley\Grid\UI\Favicon;
@@ -70,6 +71,10 @@ try {
   }
 
   $state = UsState::build();
+  if (empty($state->latest['operations']['latest']['balance'])) {
+    $diagnostics = $state->latest['operations']['diagnostics'] ?? [];
+    fwrite(STDERR, EiaRegionData::balanceFailure($diagnostics) . PHP_EOL);
+  }
   $artifacts = [
     'index.html' => renderUsPage($state, './'),
     'us/index.html' => renderUsPage($state, '../'),
