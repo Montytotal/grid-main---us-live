@@ -11,7 +11,7 @@ class UsGuides {
         <div class="data-directory-links">
           <a href="<?= $path ?>electricity-generation-by-state/#state-comparison">
             <strong>Compare state power mixes</strong>
-            <span>Compare 2025 generation by source with the U.S. average.</span>
+            <span>Compare states with the U.S. average and save your selection for next time.</span>
           </a>
           <a href="<?= $path ?>electricity-prices-by-state/#calculator">
             <strong>Estimate your electricity bill</strong>
@@ -35,7 +35,21 @@ class UsGuides {
           </a>
         </div>
         <div class="data-guide">
-          <h3 id="source-guides">Power by state in 2025</h3>
+          <h3 id="state-profiles">State electricity profiles</h3>
+          <p>Average residential price per kWh in 2025. Choose a state for its bills and power mix.</p>
+          <div class="profile-rates" role="group" aria-labelledby="state-profiles">
+            <a href="<?= $path ?>california-electricity/">California <span>31.35¢</span></a>
+            <a href="<?= $path ?>florida-electricity/">Florida <span>15.21¢</span></a>
+            <a href="<?= $path ?>illinois-electricity/">Illinois <span>17.67¢</span></a>
+            <a href="<?= $path ?>new-york-electricity/">New York <span>26.39¢</span></a>
+            <a href="<?= $path ?>ohio-electricity/">Ohio <span>16.90¢</span></a>
+            <a href="<?= $path ?>oregon-electricity/">Oregon <span>15.46¢</span></a>
+            <a href="<?= $path ?>pennsylvania-electricity/">Pennsylvania <span>19.29¢</span></a>
+            <a href="<?= $path ?>texas-electricity/">Texas <span>15.40¢</span></a>
+            <a href="<?= $path ?>washington-electricity/">Washington <span>13.17¢</span></a>
+          </div>
+          <p><a href="<?= $path ?>electricity-prices-by-state/">EIA rates for all 50 states and DC</a></p>
+          <h3 id="source-guides">Generation by source in 2025</h3>
           <div class="source-guides" role="group" aria-labelledby="source-guides">
             <a href="<?= $path ?>us-solar-electricity/"><span class="solar" aria-hidden="true"></span>Solar</a>
             <a href="<?= $path ?>us-wind-electricity/"><span class="wind" aria-hidden="true"></span>Wind</a>
