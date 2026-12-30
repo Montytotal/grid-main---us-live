@@ -404,3 +404,31 @@ ob_start();
 UsTabs::output($state);
 check(!str_contains(ob_get_clean(), 'Download hourly fuel CSV'), 'Hourly link with no file');
 echo "Passed hourly fuels, gaps, duplicate readings, repeated hour and signed storage.\n";
+
+// Temporary draft verification of the public operator feed from the build environment.
+// Only log dates, field names and numeric output, never the HTTP response or headers.
+if (getenv('GITHUB_HEAD_REF') === 'codex/ercot-generation-snapshot') {
+    $days = \KateMorley\Grid\Data\ErcotFuelMix::read();
+    $samples = [];
+    foreach ($days as $intervals) {
+        if (!is_array($intervals)) {
+            continue;
+        }
+        foreach ($intervals as $key => $data) {
+            if (is_array($data) && preg_match('/^[0-9+T: .Z-]{16,40}$/D', (string)$key)) {
+                $samples[$key] = $data;
+            }
+        }
+    }
+    krsort($samples);
+    echo 'ERCOT intervals ', count($samples), ' over ', count($days), " days.\n";
+    foreach (array_slice($samples, 0, 14, true) as $time => $data) {
+        $mw = [];
+        foreach ($data as $name => $row) {
+            if (preg_match('/^[a-zA-Z ()-]{1,40}$/D', (string)$name)) {
+                $mw[$name] = is_numeric($row['gen'] ?? null) ? (float)$row['gen'] : null;
+            }
+        }
+        echo 'ERCOT ', $time, ' MW ', json_encode($mw), "\n";
+    }
+}
