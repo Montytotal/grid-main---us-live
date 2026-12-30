@@ -173,6 +173,9 @@ class UsTabs {
       $operationDate,
       $operationGap
     );
+    if (!$daily && $seconds !== null) {
+      self::outputDemandRange($balanceSeries, $seconds, $operationAverageSeconds);
+    }
 ?>
             </div>
 <?php } ?>
@@ -396,6 +399,40 @@ class UsTabs {
       static fn ($sum) => $sum / $count,
       $sums
     );
+  }
+
+  // Use the original hours even when the chart groups them into averages.
+  private static function outputDemandRange(array $series, int $seconds, int $averageSeconds): void {
+    if (!$series || count($series) !== intdiv($seconds, 3600)) {
+      return;
+    }
+
+    $high = $low = $series[0];
+    $first = (int)$series[0]['timestamp'];
+    foreach ($series as $index => $hour) {
+      $gw = $hour['demand'];
+      if ((int)$hour['timestamp'] !== $first + 3600 * $index
+          || !is_numeric($gw) || !is_finite((float)$gw) || $gw <= 0) {
+        return;
+      }
+      if ($gw > $high['demand']) {
+        $high = $hour;
+      }
+      if ($gw < $low['demand']) {
+        $low = $hour;
+      }
+    }
+?>
+              <p class="demand-range">
+<?php foreach (['Hourly peak' => $high, 'Hourly low' => $low] as $label => $hour) { ?>
+                <span><strong><?= $label ?> <?= number_format($hour['demand'], 1) ?> GW</strong>
+                  <?= UsStatus::chartTime((int)$hour['timestamp'], null, 'M j, g A T') ?></span>
+<?php } ?>
+<?php if ($averageSeconds > 3600) { ?>
+                <small>Each chart point averages up to <?= intdiv($averageSeconds, 3600) ?> hours.</small>
+<?php } ?>
+              </p>
+<?php
   }
 
   private static function outputOperationCoverage(

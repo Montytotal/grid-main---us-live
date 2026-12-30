@@ -422,12 +422,23 @@ body.us-grid.us-dashboard #history [role="tab"][aria-selected="true"] {
 }
 
 body.us-grid.us-dashboard #history .history-lede,
-body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage, .balance-download p, .fuel-download p) {
+body.us-grid.us-dashboard #history :is(.transfer-coverage, .operation-coverage, .demand-range, .balance-download p, .fuel-download p) {
   margin: 0;
   color: var(--us-muted);
   font-size: 14px;
   text-align: left;
 }
+
+.us-dashboard .demand-range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 8px 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.us-dashboard .demand-range strong { display: block; color: var(--us-cyan); }
+.us-dashboard .demand-range small { grid-column: 1 / -1; font-size: 13px; }
 
 .us-dashboard .history-lede a {
   display: inline-flex;
