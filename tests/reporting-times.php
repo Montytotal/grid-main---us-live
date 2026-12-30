@@ -65,9 +65,12 @@ function statusHtml(UsState $state): string {
     return ob_get_clean();
 }
 
-if (($argv[1] ?? '') === '--history-csv') {
+if (in_array($argv[1] ?? '', ['--history-csv', '--downloads'], true)) {
     $fixture = sample(strtotime('2026-11-01T06:00:00Z'));
-    echo json_encode(UsTabs::dailyDownloads($fixture) + UsTabs::generationDownloads($fixture), JSON_THROW_ON_ERROR);
+    $files = UsTabs::historyDownloads($fixture);
+    echo $argv[1] === '--downloads'
+        ? UsTabs::downloadGuide(file_get_contents(__DIR__ . '/../public/methodology/index.html'), $files)
+        : json_encode($files, JSON_THROW_ON_ERROR);
     exit;
 }
 
@@ -180,6 +183,19 @@ $state->latest['operations']['history'] = [
 ];
 $downloads = balanceDownloads($state);
 check(count($downloads) === 2, 'Only day and week should offer hourly CSVs');
+$weekly = 'data/us48-eia930-balance-past-week.csv';
+$files = UsTabs::historyDownloads($state);
+check($files[$weekly] === implode("\r\n", $downloads[1]) . "\r\n", 'Guide and inline CSV must be identical');
+$template = file_get_contents(__DIR__ . '/../public/methodology/index.html');
+$guide = UsTabs::downloadGuide($template, $files);
+check(substr_count($guide, 'href="../data/') === 4, 'Missing guide links');
+check(str_contains($guide, 'Through 2026-01-01 06:00 UTC'), 'Show the latest complete balance hour');
+check(UsTabs::downloadGuide($guide, $files) === $guide, 'Repeated builds must be stable');
+check(UsTabs::downloadGuide($guide, []) === $template, 'Delete stale links and dates if feeds are missing');
+unset($files[$weekly]);
+$partial = UsTabs::downloadGuide($guide, $files);
+check(substr_count($partial, 'href="../data/') === 3 && !str_contains($partial, 'href="../' . $weekly),
+    'Hide only the missing download');
 foreach ([24, 168] as $i => $hours) {
     $lines = $downloads[$i];
     check(count($lines) === $hours + 1, 'Incorrect CSV window');
@@ -196,6 +212,7 @@ foreach ([24, 168] as $i => $hours) {
 }
 $state->latest['operations']['history'] = [['timestamp' => $winter, 'demand' => 400]];
 check(balanceDownloads($state) === [], 'No download without at least one complete hour');
+check(!isset(UsTabs::historyDownloads($state)[$weekly]), 'Skip the weekly file without a complete hour');
 echo "Passed hourly CSV coverage, missing hours, precision, zero and export signs.\n";
 
 // Calendar labels remain in the EIA reporting zone across leap days and DST.
