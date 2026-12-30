@@ -16,7 +16,14 @@ class UsStatus {
   public static function output(UsState $state): void {
     $balanceTime = (int)($state->view['equation']['timestamp'] ?? 0);
     $fuelMixTime = self::timestamp((string)($state->latest['time'] ?? ''));
-    self::demandChange($state, $balanceTime);
+    $newer = self::newerDemand($state, $balanceTime);
+?>
+          <h2 id="dashboard-balance-heading">Latest grid balance</h2>
+<?php
+    UsEquation::output($state);
+    if (!$newer) {
+      self::demandChange($state, $balanceTime, (float)($state->view['equation']['demand'] ?? 0), true);
+    }
 ?>
           <dl class="us-observations">
 <?php if ($balanceTime > 0 && $balanceTime === $fuelMixTime) { ?>
@@ -29,16 +36,46 @@ class UsStatus {
 <?php
   }
 
-  private static function demandChange(UsState $state, int $balanceTime): void {
-    $demand = (float)($state->view['equation']['demand'] ?? 0);
-    if ($balanceTime <= 0 || $demand <= 0 || !is_finite($demand)) {
+  // The existing US48 response can contain actual demand for hours still
+  // missing generation or interchange. Never put those hours in the equation.
+  private static function newerDemand(UsState $state, int $balanceTime): bool {
+    $reading = $state->latest['operations']['latest']['demand'] ?? null;
+    $time = $reading['timestamp'] ?? 0;
+    $value = $reading['value'] ?? null;
+    $now = time();
+    if ($balanceTime <= 0 || !is_int($time) || $time <= $balanceTime || $time > $now
+        || $time % 3600 !== 0 || $now - $time >= UsLatestOperations::MAX_OBSERVATION_AGE
+        || !is_numeric($value) || !is_finite((float)$value) || $value <= 0) {
+      return false;
+    }
+    $hours = intdiv($time - $balanceTime, 3600);
+    $staleAt = $time + UsLatestOperations::MAX_OBSERVATION_AGE;
+?>
+          <div class="demand-update">
+            <div>
+              <h2>Latest hourly demand</h2>
+              <p class="demand-reading"><?= Value::formatTotalPower((float)$value) ?> <span>GW</span></p>
+<?php self::demandChange($state, $time, (float)$value, false); ?>
+            </div>
+            <div>
+              <p class="demand-lead">Hour ending · <?= $hours ?> <?= $hours === 1 ? 'hour' : 'hours' ?> after the grid balance</p>
+              <?= self::time($time, 'demand') ?>
+              <span class="us-observation-status" data-stale-at="<?= $staleAt ?>" hidden>At least 3 days old</span>
+            </div>
+          </div>
+<?php
+    return true;
+  }
+
+  private static function demandChange(UsState $state, int $time, float $demand, bool $requireBalance): void {
+    if ($time <= 0 || $demand <= 0 || !is_finite($demand)) {
       return;
     }
 
     // Match elapsed hours even across a clock change or a gap in EIA reports.
     foreach ($state->latest['operations']['history'] ?? [] as $point) {
-      if (($point['timestamp'] ?? null) !== $balanceTime - 86400
-          || !isset($point['demand'], $point['generation'], $point['net_imports'])) {
+      if (($point['timestamp'] ?? null) !== $time - 86400 || !is_numeric($point['demand'] ?? null)
+          || ($requireBalance && !isset($point['generation'], $point['net_imports']))) {
         continue;
       }
       $previous = (float)$point['demand'];

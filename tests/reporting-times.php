@@ -5,6 +5,7 @@ declare(strict_types=1);
 // Run with php tests/reporting-times.php. --page emits a local browser fixture.
 use KateMorley\Grid\Data\EiaHistoricalGeneration;
 use KateMorley\Grid\Data\UsLatestGeneration;
+use KateMorley\Grid\Data\UsLatestOperations;
 use KateMorley\Grid\Data\UsStateMap;
 use KateMorley\Grid\State\Datum;
 use KateMorley\Grid\State\UsLatestView;
@@ -65,6 +66,30 @@ function statusHtml(UsState $state): string {
     return ob_get_clean();
 }
 
+function earlyReading(int $hour, int $lead = 12): UsState {
+    $balance = $hour - $lead * 3600;
+    $state = sample($balance);
+    $latest = &$state->latest;
+    $rows = [];
+    foreach (['D' => 482000, 'NG' => 480000, 'TI' => -2000] as $type => $value) {
+        $rows[] = ['time' => gmdate('Y-m-d\TH', $balance), 'type' => $type, 'value' => $value];
+    }
+    // A later forecast must never be shown as actual demand. The comparison
+    // hour has no generation or interchange, so it cannot enter the balance.
+    $rows[] = ['time' => gmdate('Y-m-d\TH', $hour + 3600), 'type' => 'DF', 'value' => 619000];
+    $rows[] = ['time' => gmdate('Y-m-d\TH', $hour), 'type' => 'D', 'value' => 525000];
+    $rows[] = ['time' => gmdate('Y-m-d\TH', $hour - 86400), 'type' => 'D', 'value' => 500000];
+    $latest['operations'] = UsLatestOperations::buildFromRows($rows);
+    $state->view = UsLatestView::build($latest);
+    return $state;
+}
+
+$hour = intdiv(time(), 3600) * 3600 - 3600;
+if (($argv[1] ?? '') === '--early-page') {
+    UsUI::output(earlyReading($hour), ($argv[2] ?? '') === '/us/' ? '../' : './');
+    exit;
+}
+
 if (in_array($argv[1] ?? '', ['--history-csv', '--downloads'], true)) {
     $fixture = sample(strtotime('2026-11-01T06:00:00Z'));
     $files = UsTabs::historyDownloads($fixture);
@@ -122,6 +147,30 @@ $state->latest['operations']['history'][2] = $prior + ['demand' => 400];
 $state->view['equation'] = [];
 check(!str_contains(statusHtml($state), 'demand-change'), 'No current balance to compare');
 echo "Passed demand comparisons across a clock change and missing hours.\n";
+
+$early = earlyReading($hour);
+$html = statusHtml($early);
+check(str_contains($html, '525.0 <span>GW</span>') && str_contains($html, '12 hours after the grid balance')
+    && str_contains($html, '5.0% higher') && substr_count($html, '24 hours earlier') === 1,
+    'Independent demand or exact comparison missing');
+check(str_contains($html, 'datetime="' . gmdate('Y-m-d\TH:i:s\Z', $hour) . '" data-observation="demand"')
+    && str_contains($html, 'datetime="' . gmdate('Y-m-d\TH:i:s\Z', $hour - 43200) . '" data-observation="balance"')
+    && str_contains($html, '482.0<abbr>GW</abbr>') && !str_contains($html, '619.0'),
+    'Forecast or partial hour replaced the balance');
+check(str_contains(statusHtml(earlyReading($hour, 1)), '1 hour after the grid balance'), 'Single hour lead');
+$early->latest['operations']['history'][0]['timestamp'] += 3600;
+check(!str_contains(statusHtml($early), 'demand-change'), 'Demand borrowed a neighboring hour');
+foreach ([$hour - 43200, $hour - 46800, $hour + 7200, $hour - 60] as $invalid) {
+    $early->latest['operations']['latest']['demand']['timestamp'] = $invalid;
+    check(!str_contains(statusHtml($early), 'demand-update'), 'Unusable demand time shown');
+}
+$early->latest['operations']['latest']['demand']['timestamp'] = $hour;
+foreach ([null, 0, -5, 'missing', INF, NAN] as $invalid) {
+    $early->latest['operations']['latest']['demand']['value'] = $invalid;
+    check(!str_contains(statusHtml($early), 'demand-update'), 'Unusable demand value shown');
+}
+check(!str_contains(statusHtml(earlyReading($hour - 72 * 3600)), 'demand-update'), 'Expired demand shown');
+echo "Passed separate hourly demand, exact comparisons, forecast exclusion and fallback.\n";
 
 function demandRanges(UsState $state): array {
     ob_start();

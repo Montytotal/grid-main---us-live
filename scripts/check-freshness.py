@@ -9,7 +9,8 @@ from pathlib import Path
 from urllib.request import urlopen
 
 
-OBSERVATIONS = {"balance", "fuel-mix"}
+REQUIRED = {"balance", "fuel-mix"}
+OBSERVATIONS = REQUIRED | {"demand"}
 MAX_AGE = timedelta(hours=72)
 
 
@@ -58,7 +59,7 @@ def main():
     try:
         values = ObservationTimes(read_page(args.page)).values
         now = datetime.now(timezone.utc)
-        for name in sorted(OBSERVATIONS):
+        for name in sorted(REQUIRED | values.keys()):
             if name not in values:
                 raise ValueError(f"{name}: observation is unavailable")
             timestamp = values[name]
@@ -67,6 +68,8 @@ def main():
                 raise ValueError(f"{name}: observation outside freshness limit ({timestamp.isoformat()})")
             if not args.json:
                 print(f"{name}: {timestamp.isoformat()} ({age.total_seconds() / 3600:.1f} hours old)")
+        if "demand" in values and values["demand"] <= values["balance"]:
+            raise ValueError("Separate demand must be newer than the complete balance")
         if args.match and values != ObservationTimes(read_page(args.match)).values:
             raise ValueError("Published observation times differ from the generated page")
         timestamps = {name: value.isoformat() for name, value in sorted(values.items())}
