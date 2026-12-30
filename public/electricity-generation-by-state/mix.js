@@ -104,6 +104,71 @@
     return node
   }
   const swatch = fuel => element('i', '', colors.get(fuel))
+  // One label for the entire comparison, outside the clipped colored segments.
+  const tip = element('span', '', 'mix-tip')
+  tip.setAttribute('aria-hidden', 'true')
+  let activePart = null
+  function clearFuel() {
+    if (!activePart) return
+    activePart.parentNode.removeAttribute('aria-activedescendant')
+    activePart.setAttribute('aria-selected', 'false')
+    activePart.classList.remove('is-tapped')
+    activePart = null
+    tip.remove()
+  }
+  function showFuel(part, touch = false) {
+    clearFuel()
+    if (!part) return
+    activePart = part
+    const bar = part.parentNode
+    bar.setAttribute('aria-activedescendant', part.id)
+    part.setAttribute('aria-selected', 'true')
+    part.classList.toggle('is-tapped', touch)
+    tip.replaceChildren(swatch(part.dataset.fuel), part.getAttribute('aria-label'))
+    bar.after(tip)
+    const segment = part.getBoundingClientRect()
+    const bounds = bar.getBoundingClientRect()
+    const center = segment.left - bounds.left + segment.width / 2
+    const left = Math.max(0, Math.min(center - tip.offsetWidth / 2, bounds.width - tip.offsetWidth))
+    tip.style.left = left + 'px'
+    tip.style.setProperty('--pointer', (center - left) + 'px')
+  }
+  const segmentAt = target => target.closest('#mix-bars .mix-bar > span')
+  chart.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'touch') {
+      const part = segmentAt(event.target)
+      if (part !== activePart) showFuel(part)
+    }
+  })
+  chart.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'touch') clearFuel()
+  })
+  document.addEventListener('pointerup', event => {
+    if (event.pointerType === 'touch') showFuel(segmentAt(event.target), true)
+  })
+  chart.addEventListener('focusin', event => {
+    if (event.target.matches('.mix-bar:focus-visible')) showFuel(event.target.firstElementChild)
+  })
+  chart.addEventListener('focusout', event => {
+    if (event.target === activePart?.parentNode) clearFuel()
+  })
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') clearFuel()
+    const bar = event.target
+    if (!bar.matches?.('#mix-bars .mix-bar')) return
+    const current = activePart?.parentNode === bar ? activePart : null
+    const next = {
+      ArrowRight: current?.nextElementSibling || bar.firstElementChild,
+      ArrowLeft: current?.previousElementSibling || bar.lastElementChild,
+      Home: bar.firstElementChild,
+      End: bar.lastElementChild
+    }[event.key]
+    if (!next) return
+    event.preventDefault()
+    showFuel(next)
+  })
+  window.addEventListener('resize', clearFuel)
+  window.addEventListener('blur', clearFuel)
   const display = code => code === 'US' ? 'U.S.' : code
   let codes = ['US', 'TX', 'CA']
   let started = false
@@ -162,6 +227,7 @@
 
   function draw() {
     clearCopy()
+    clearFuel()
     const areasShown = codes.map(code => areas.get(code))
     // Negative net output is not a slice. Keep one common scale, even when
     // generation from the positive sources is slightly above the net total.
@@ -204,17 +270,28 @@
         label.append(remove)
       }
       const bar = element('div', '', 'mix-bar')
-      bar.setAttribute('aria-hidden', 'true')
+      bar.setAttribute('role', 'listbox')
+      bar.setAttribute('aria-orientation', 'horizontal')
+      bar.setAttribute('aria-label', item.title + ' generation sources')
+      bar.setAttribute('aria-describedby', 'mix-instructions')
       for (const [fuel, color] of colors) {
         const result = item.fuels.get(fuel)
         if (!result || !(result.ratio > 0)) continue
         const part = element('span', '', color)
         part.style.width = result.ratio / scale * 100 + '%'
-        part.title = fuel + ' · ' + result.share
+        part.id = 'mix-' + code + '-' + color
+        part.dataset.fuel = fuel
+        part.setAttribute('role', 'option')
+        part.setAttribute('aria-selected', 'false')
+        part.setAttribute('aria-label', fuel + ' · ' + result.share)
         part.append(element('b', result.share))
         bar.append(part)
       }
-      group.append(label, bar)
+      const track = element('div', '', 'mix-track')
+      if (bar.childElementCount) bar.tabIndex = 0
+      else bar.setAttribute('aria-hidden', 'true')
+      track.append(bar)
+      group.append(label, track)
       for (const [fuel, entry] of item.fuels) {
         if (entry.ratio === null) group.append(element('small', fuel + ' unavailable'))
       }
@@ -383,6 +460,7 @@
   }
 
   function setView(comparing) {
+    clearFuel()
     if (!comparing) clearCopy()
     lookup.hidden = comparing
     panel.hidden = !comparing

@@ -162,20 +162,43 @@ test('compare state profiles, change the reference, restore a link and check eve
   const gas = bars.first().locator('.gas')
   const nuclear = bars.first().locator('.nuclear')
   const otherGas = bars.nth(1).locator('.gas')
+  const tip = page.locator('#mix-bars .mix-tip')
   const appearance = segment => segment.evaluate(async node => {
     await Promise.all(node.getAnimations().map(animation => animation.finished))
     const style = getComputedStyle(node)
     return [style.filter, style.opacity]
   })
   await gas.locator('b').hover()
+  assert.equal(await tip.innerText(), 'Natural gas · 40.9%')
+  assert.equal(await tip.locator('i.gas').count(), 1)
+  assert.equal(await gas.getAttribute('title'), null)
   assert.deepEqual(await appearance(gas), ['brightness(1.25)', '1'])
   assert.deepEqual(await appearance(nuclear), ['none', '0.7'])
   assert.deepEqual(await appearance(otherGas), ['none', '1'])
   await nuclear.hover()
+  assert.equal(await tip.innerText(), 'Nuclear · 17.7%')
   assert.deepEqual(await appearance(nuclear), ['brightness(1.25)', '1'])
   await tab.hover()
+  assert.equal(await tip.count(), 0)
   assert.deepEqual(await appearance(nuclear), ['none', '1'])
   assert.deepEqual(await appearance(gas), ['none', '1'])
+  // Even the thinnest positive slice is reachable without precise pointing.
+  const firstBar = page.getByRole('listbox', { name: 'U.S. average generation sources' })
+  await page.setViewportSize({ width: 320, height: 720 })
+  for (const [key, fuel] of [['Home', 'Natural gas'], ['ArrowRight', 'Nuclear'], ['End', 'Other energy']]) {
+    await firstBar.press(key)
+    const selected = firstBar.locator('[aria-selected="true"]')
+    assert.equal(await selected.getAttribute('data-fuel'), fuel)
+    assert.equal(await firstBar.getAttribute('aria-activedescendant'), await selected.getAttribute('id'))
+    assert.equal(await tip.innerText(), await selected.getAttribute('aria-label'))
+    const box = await tip.boundingBox()
+    const track = await firstBar.boundingBox()
+    assert.ok(box.x >= track.x - 1 && box.x + box.width <= track.x + track.width + 1)
+    assert.ok(box.y + box.height <= track.y)
+  }
+  await firstBar.press('Escape')
+  assert.equal(await tip.count(), 0)
+  await page.setViewportSize({ width: 1366, height: 900 })
 
   // A closed select changes its value on each arrow key. Explore two options,
   // commit only the second, then remove it without reaching for the pointer.
@@ -250,7 +273,7 @@ test('compare state profiles, change the reference, restore a link and check eve
     rows: Object.fromEntries(Array.from(document.querySelectorAll('#share-table tbody tr'), r =>
       [r.cells[0].textContent, Array.from(r.cells).slice(1).map(c => c.textContent)])),
     bars: Array.from(document.querySelectorAll('.mix-bar'), bar => Object.fromEntries(
-      Array.from(bar.children, part => [part.title.split(' · ')[0], parseFloat(part.style.width)])))
+      Array.from(bar.children, part => [part.dataset.fuel, parseFloat(part.style.width)])))
   }))
   for (const [i, record] of expected.entries()) {
     for (const [fuel, pct] of Object.entries(record)) {
@@ -335,13 +358,23 @@ test('tapping a fuel moves the highlight and tapping outside clears it', async t
   for (const path of ['new-york-electricity', 'electricity-generation-by-state']) {
     await page.goto('file://' + join(root, path, 'index.html') + '#state-comparison')
     const bar = page.locator('.mix-bar').first()
+    const tip = page.locator('#mix-bars .mix-tip')
     await bar.locator('.gas').tap()
     assert.equal(await bar.locator('.gas.is-tapped').count(), 1)
+    if (path === 'electricity-generation-by-state') assert.equal(await tip.innerText(), 'Natural gas · 40.9%')
     await bar.locator('.nuclear').tap()
     assert.equal(await page.locator('.mix-bar .is-tapped').count(), 1)
     assert.equal(await bar.locator('.nuclear.is-tapped').count(), 1)
+    if (path === 'electricity-generation-by-state') {
+      assert.equal(await tip.innerText(), 'Nuclear · 17.7%')
+      const texas = page.locator('.mix-bar').nth(1).locator('.gas')
+      await texas.tap()
+      assert.equal(await tip.innerText(), await texas.getAttribute('aria-label'))
+      assert.equal(await bar.locator('.is-tapped').count(), 0)
+    }
     await page.locator('h1').tap()
     assert.equal(await page.locator('.mix-bar .is-tapped').count(), 0)
+    assert.equal(await tip.count(), 0)
   }
 })
 
