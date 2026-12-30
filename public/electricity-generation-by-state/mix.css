@@ -101,6 +101,37 @@ details td:last-child { color: var(--us-muted); }
 #mix-tabs button:focus-visible { outline: 2px solid #baf9ff; outline-offset: -4px; }
 #comparison:not([hidden]), #state-comparison:not([hidden]) { display: block; }
 #state-comparison :focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
+.comparison-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 14px;
+}
+body.us-grid main .comparison-heading h2 { margin: 0; }
+#copy-comparison {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 140px;
+}
+#copy-comparison:hover { color: white; border-color: var(--us-cyan); }
+#manual-comparison:not([hidden]) { display: block; margin-bottom: 16px; color: var(--us-muted); }
+#manual-comparison input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 8px;
+  border: 1px solid #55768e;
+  border-radius: 7px;
+  background: #091526;
+  color: white;
+  font: 16px system-ui, sans-serif;
+}
 .pickers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .pickers > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 8px; }
 .pickers label { grid-column: 1 / -1; color: #c1d4e4; font-size: .94rem; }
@@ -198,7 +229,7 @@ details td:last-child { color: var(--us-muted); }
 #saved-comparisons p, #save-codes { font-size: .92rem; color: var(--us-muted); }
 .save-current { margin-top: 12px; flex-wrap: wrap; }
 #save-codes { overflow-wrap: anywhere; }
-#saved-comparisons button {
+#saved-comparisons button, #copy-comparison {
   min-height: 44px;
   padding: 8px 12px;
   border-radius: 7px;
