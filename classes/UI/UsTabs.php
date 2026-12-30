@@ -73,7 +73,7 @@ class UsTabs {
         </label>
         <p class="history-lede">
           Each series ends at its latest usable reading. Monthly fuel data can end earlier than daily grid data.
-          Gaps show missing intervals. <a href="/methodology/#downloads">How to compare the CSV files</a>
+          Gaps show missing intervals. <a href="/methodology/#downloads">Download EIA-930 and EIA-923 data</a>
         </p>
 <?php
 
@@ -267,6 +267,40 @@ class UsTabs {
       ['demand', 'generation', 'net_imports']
     );
     return self::periodSeries($complete, $seconds);
+  }
+
+  /** Also publish the dashboard's inline weekly balance as a linkable file. */
+  public static function historyDownloads(UsState $state): array {
+    $files = self::dailyDownloads($state) + self::generationDownloads($state);
+    $week = self::balanceSeries($state, 'hourly', 604800);
+    if ($week) {
+      $files['data/us48-eia930-balance-past-week.csv'] =
+        self::balanceCsv($week, self::coverage($week, 3600, 604800), 3600);
+    }
+    return $files;
+  }
+
+  /** Build links from this run only. An older build may have had more files. */
+  public static function downloadGuide(string $html, array $files): string {
+    return preg_replace_callback(
+      '~(<dd data-csv="([a-z0-9-]+\.csv)" data-label="([a-z0-9-]+)">).*?</dd>~s',
+      static function (array $match) use ($files): string {
+        [, $start, $name, $label] = $match;
+        $csv = $files['data/' . $name] ?? '';
+        if ($csv === '') {
+          return $start . 'CSV unavailable</dd>';
+        }
+        // Each feed can end at a different hour, date or month.
+        $rows = explode("\n", rtrim($csv));
+        $end = explode(',', end($rows), 2)[0];
+        $through = htmlspecialchars(str_replace(['T', ':00Z'], [' ', ' UTC'], $end), ENT_QUOTES);
+        $version = hash('crc32b', $csv);
+        return $start . '<small>Through ' . $through . '</small>'
+          . '<a id="get-' . $label . '" aria-labelledby="get-' . $label . ' ' . $label . '"'
+          . ' href="../data/' . $name . '?v=' . $version . '" download="' . $name . '">Download CSV</a></dd>';
+      },
+      $html
+    );
   }
 
   /** Separate assets keep the daily history out of both dashboard HTML files. */

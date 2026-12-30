@@ -33,6 +33,46 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => server.close())
   const origin = 'http://127.0.0.1:' + server.address().port
+  await t.test('download guide has dated, keyboard and touch accessible files without scripts', async () => {
+    const path = '/methodology/'
+    const html = execFileSync('php', [join(__dirname, 'reporting-times.php'), '--downloads'])
+    const page = await browser.newPage({ javaScriptEnabled: false, hasTouch: true })
+    page.setDefaultTimeout(5000)
+    await page.route('**/*', route => {
+      const u = new URL(route.request().url())
+      if (u.origin !== origin) return route.abort()
+      if (u.pathname === path) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
+      if (u.pathname.startsWith('/data/')) return route.continue()
+      if (u.pathname === '/grid.css') return route.fulfill({ path: join(root, 'grid.css') })
+      return route.abort()
+    })
+    await page.goto(origin + path + '#downloads')
+    const data = page.locator('.grid-files')
+    const links = data.getByRole('link', { name: /^Download CSV / })
+    assert.equal(await links.count(), 4)
+    assert.deepEqual(await data.locator('dd small').allTextContents(), [
+      'Through 2026-11-01 06:00 UTC', 'Through 2026-11-01 06:00 UTC', 'Through 2026-01-01', 'Through 2026-01'
+    ])
+    for (const width of [1366, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: 810 })
+      assert.ok(await data.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
+        [...el.querySelectorAll('a')].every(a => {
+          const r = a.getBoundingClientRect()
+          return r.height >= 44 && r.left >= 0 && r.right <= innerWidth && a.scrollWidth <= a.clientWidth + 1
+        })), 'Download controls at ' + width)
+    }
+    for (let i = 0; i < 4; ++i) {
+      const link = links.nth(i)
+      const name = await link.getAttribute('download')
+      const [file] = await Promise.all([page.waitForEvent('download'), i % 2 ? link.tap() : link.press('Enter')])
+      assert.equal(file.suggestedFilename(), name)
+      assert.equal(await readFile(await file.path(), 'utf8'), files['data/' + name])
+    }
+    const stateFiles = await page.locator('main p a[download]').evaluateAll(nodes => nodes.map(a => a.pathname))
+    assert.equal(stateFiles.length, 3)
+    for (const path of stateFiles) assert.match(await readFile(join(root, path), 'utf8'), /TX,Texas,/)
+    await page.close()
+  })
   for (const [route, javaScriptEnabled] of [['/', true], ['/us/', false]]) {
     const html = execFileSync('php', [join(__dirname, 'reporting-times.php'), '--page', route], { encoding: 'utf8' })
     const page = await browser.newPage({ javaScriptEnabled, timezoneId: 'Asia/Tokyo', hasTouch: true })

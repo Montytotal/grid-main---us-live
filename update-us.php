@@ -75,11 +75,15 @@ try {
     $diagnostics = $state->latest['operations']['diagnostics'] ?? [];
     fwrite(STDERR, EiaRegionData::balanceFailure($diagnostics) . PHP_EOL);
   }
+  $downloads = UsTabs::historyDownloads($state);
   $artifacts = [
     'index.html' => renderUsPage($state, './'),
     'us/index.html' => renderUsPage($state, '../'),
     'favicon.svg' => Favicon::create($state->datum->types),
-  ] + UsTabs::dailyDownloads($state) + UsTabs::generationDownloads($state);
+    'methodology/index.html' => UsTabs::downloadGuide(
+      file_get_contents(__DIR__ . '/public/methodology/index.html'), $downloads
+    ),
+  ] + $downloads;
   $ads = UsAds::adsTxt();
 
   if ($ads !== null) {

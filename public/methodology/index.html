@@ -2,28 +2,59 @@
 <html lang="en-us">
   <head>
     <meta charset="utf-8">
-    <title>US Electricity Data Methodology | USPowerData</title>
-    <meta name="description" content="Read how USPowerData selects, aligns, converts and presents EIA-930 and EIA-923 electricity generation, demand and cross-border flow data.">
+    <title>EIA-930 Electricity Data Downloads &amp; Methodology | USPowerData</title>
+    <meta name="description" content="Download hourly EIA-930 demand, generation, net imports and fuel mix for the Lower 48 as CSV files. Compare daily demand with monthly U.S. generation by fuel.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/methodology/">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="USPowerData">
-    <meta property="og:title" content="US Electricity Data Methodology">
-    <meta property="og:description" content="How USPowerData processes EIA electricity data, including alignment, units, fuel groups and missing observations.">
+    <meta property="og:title" content="EIA-930 Electricity Data Downloads &amp; Methodology">
+    <meta property="og:description" content="Get the past week of hourly Lower 48 grid data, daily demand and monthly U.S. generation by fuel. See how to match timestamps and read gaps in the files.">
     <meta property="og:url" content="https://uspowerdata.com/methodology/">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap">
     <link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css">
     <link rel="icon" href="../favicon.png" type="image/png">
+    <style>
+      body.us-grid .grid-files { display: block; margin: 1rem 0; text-align: left; }
+      .grid-files > div, .grid-files dd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .5rem 1rem;
+        flex-wrap: wrap;
+      }
+      .grid-files > div { padding: .8rem 0; border-top: 1px solid #315064; }
+      body.us-grid .grid-files :is(dt, dd) { font-size: 1rem; line-height: 1.5; white-space: normal; }
+      body.us-grid .grid-files dt { color: #f4fbff; font-weight: 400; }
+      .grid-files small { display: block; color: #b8cfde; font-size: .9rem; }
+      body.us-grid .grid-files dd { margin: 0; color: #b8cfde; }
+      .grid-files a[download] {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        padding: 0 .8rem;
+        background: #112c40;
+        border: 1px solid #40677d;
+        border-radius: 8px;
+      }
+      .grid-files a:hover { background: #1b4057; }
+      .grid-files a:focus-visible { outline: 2px solid #8be8df; outline-offset: 3px; }
+      @media (max-width: 740px) {
+        .grid-files dd { width: 100%; }
+        .grid-files dd small { flex: 1 1 9rem; }
+      }
+    </style>
   </head>
   <body class="us-grid privacy-page">
     <header class="site-masthead" aria-label="Site">
       <details class="section-menu">
         <summary class="section-trigger">Sections</summary>
         <div class="section-links" role="navigation" aria-label="On this page">
+          <a href="#downloads">Download data</a>
           <a href="#source-table-heading">Dataset summary</a>
-          <a href="#downloads">Dashboard CSV files</a>
+          <a href="#csv-guide">Reading the files</a>
           <a href="#source-list">Source inventory</a>
           <a href="#calculations">Time periods and calculations</a>
           <a href="#revisions">Coverage and revisions</a>
@@ -42,9 +73,33 @@
     <script defer src="../page-sections.js?v=20261226-1"></script>
     <script defer src="../site-analytics.js?v=20261229-2"></script>
     <main>
-      <h1>US Electricity Data Methodology</h1>
-      <p class="privacy-updated">Reviewed <time datetime="2026-12-28">28 December 2026</time></p>
-      <p>Use the grid balance for total net generation and the fuel mix to see which sources supplied power. Check the dates on each chart. The U.S. Energy Information Administration (EIA) updates these series on different schedules.</p>
+      <h1>U.S. electricity data and methodology</h1>
+      <p class="privacy-updated">Guide reviewed <time datetime="2026-12-30">30 December 2026</time></p>
+
+      <section>
+        <h2 id="downloads" data-jump="Download data">Download EIA-930 and EIA-923 data</h2>
+        <p>Use the grid balance for demand, net generation and net imports. Choose the fuel mix to see which sources supplied power. These CSV files use the same U.S. Energy Information Administration (EIA) readings as the <a href="../#history">dashboard charts</a>.</p>
+        <dl class="grid-files">
+          <div>
+            <dt id="hourly-balance">Hourly grid balance <small>EIA-930 · Lower 48 · Past week · GW</small></dt>
+            <dd data-csv="us48-eia930-balance-past-week.csv" data-label="hourly-balance">CSV unavailable</dd>
+          </div>
+          <div>
+            <dt id="hourly-fuel">Hourly fuel mix and storage <small>EIA-930 · Lower 48 · Past week · MWh</small></dt>
+            <dd data-csv="us48-eia930-generation-past-week.csv" data-label="hourly-fuel">CSV unavailable</dd>
+          </div>
+          <div>
+            <dt id="daily-balance">Daily grid balance <small>EIA-930 · Lower 48 · Arizona dates · GW</small></dt>
+            <dd data-csv="us48-eia930-all-time.csv" data-label="daily-balance">CSV unavailable</dd>
+          </div>
+          <div>
+            <dt id="monthly-fuel">Monthly generation by fuel <small>EIA-923 · United States · GWh</small></dt>
+            <dd data-csv="us-eia923-generation-all-time.csv" data-label="monthly-fuel">CSV unavailable</dd>
+          </div>
+        </dl>
+        <p>Match the hourly files by <code>hour_ending_utc</code>. They can end at different times. Blank cells mean data are missing. <a href="#csv-guide">See how to compare the files</a>.</p>
+        <p>For state comparisons, download the 2024–2025 CSVs for <a href="../electricity-generation-by-state/state-generation-2024-2025.csv" download>generation</a>, <a href="../electricity-prices-by-state/residential-electricity-prices-2025.csv" download>residential prices</a> or <a href="../average-electric-bill-by-state/residential-bills-2024-2025.csv" download>monthly bills and usage</a>.</p>
+      </section>
 
       <section>
         <h2 id="source-table-heading" data-jump="Dataset summary">Dataset summary</h2>
@@ -66,7 +121,7 @@
       </section>
 
       <section>
-        <h2 id="downloads" data-jump="Dashboard CSV files">How to compare dashboard CSV files</h2>
+        <h2 id="csv-guide" data-jump="Reading the files">How to compare dashboard CSV files</h2>
         <p>Choose a period in <a href="../#history">Electricity history</a>. Look for downloads under <strong>Average grid balance</strong> and <strong>Generation by fuel over time</strong>.</p>
         <p><strong>Past day and Past week</strong> use hourly EIA-930 readings for the Lower 48. Match rows by <code>hour_ending_utc</code> because the two files can end at different hours. Weekly charts average six hours at a time.</p>
         <ul>
