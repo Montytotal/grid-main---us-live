@@ -9,6 +9,9 @@ require __DIR__ . '/../classes/Data/EiaRegionData.php';
 function file_get_contents($url, $includePath, $context) {
     global $requests, $responses;
     parse_str(parse_url($url, PHP_URL_QUERY), $params);
+    $http = stream_context_get_options($context)['http'];
+    check($http['timeout'] === (!$requests ? 20 : 45), 'Wrong read timeout');
+    check(str_contains($http['header'], 'Connection: close'), 'Unexpected persistent connection');
     $requests[] = $params;
     return array_shift($responses);
 }
@@ -52,16 +55,21 @@ foreach ([[$valid], [false, $valid], [false, false], ['private-fixture'], ['{"re
     }
     check(count($requests) === count($case), 'Incorrect request count');
     foreach ($requests as $i => $request) {
-        $offset = ($i === 0 ? 21 : 14) * 86400;
-        check($request['start'] >= gmdate('Y-m-d\TH', $before - $offset)
-            && $request['start'] <= gmdate('Y-m-d\TH', time() - $offset), 'Incorrect UTC lookback');
+        $hours = ($i === 0 ? 14 : 11) * 24;
+        check($request['end'] >= gmdate('Y-m-d\TH', $before)
+            && $request['end'] <= gmdate('Y-m-d\TH'), 'Incorrect UTC end');
+        $end = strtotime($request['end'] . ':00:00Z');
+        $start = strtotime($request['start'] . ':00:00Z');
+        check($end - $start === ($hours - 1) * 3600, 'Incorrect inclusive window');
+        check($start <= $end - UsLatestOperations::MAX_OBSERVATION_AGE - 7 * 86400,
+            'Hourly window does not cover a full week at the freshness limit');
+        check((int)$request['length'] === $hours * 3, 'Truncated hourly series');
         check($request['frequency'] === 'hourly' && $request['facets']['respondent'] === ['US48']
             && $request['facets']['type'] === ['D', 'NG', 'TI'], 'Wrong hourly source');
     }
     if (count($requests) === 2) {
-        check($requests[0]['length'] === '5000' && $requests[1]['length'] === '1008', 'Sample size');
-        unset($requests[0]['start'], $requests[1]['start']);
-        $requests[0]['length'] = '1008';
+        check($requests[0]['length'] === '1008' && $requests[1]['length'] === '792', 'Sample size');
+        foreach (['start', 'length'] as $field) unset($requests[0][$field], $requests[1][$field]);
         check($requests[0] === $requests[1], 'Changed source or series');
     }
 }
