@@ -24,6 +24,14 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
   t.after(() => browser.close())
   const files = JSON.parse(execFileSync('php', [join(__dirname, 'reporting-times.php'), '--history-csv']))
+  const annual = [
+    'electricity-generation-by-state/state-generation-2024-2025.csv',
+    'electricity-prices-by-state/residential-electricity-prices-2025.csv',
+    'average-electric-bill-by-state/residential-bills-2024-2025.csv',
+    'us-electricity-demand/us-electricity-by-sector-2015-2025.csv',
+    'us-cross-border-electricity-flow/us-electricity-trade-2016-2025.csv'
+  ]
+  for (const path of annual) files[path] = await readFile(join(root, path), 'utf8')
   // Chrome's native download manager requests the CSV outside page routing.
   const server = createServer((request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname.slice(1)
@@ -42,13 +50,13 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       const u = new URL(route.request().url())
       if (u.origin !== origin) return route.abort()
       if (u.pathname === path) return route.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
-      if (u.pathname.startsWith('/data/')) return route.continue()
+      if (Object.hasOwn(files, u.pathname.slice(1))) return route.continue()
       if (u.pathname === '/grid.css') return route.fulfill({ path: join(root, 'grid.css') })
       return route.abort()
     })
     await page.goto(origin + path + '#downloads')
-    const data = page.locator('.grid-files')
-    const links = data.getByRole('link', { name: /^Download CSV / })
+    const data = page.locator('main')
+    const links = data.locator('#rolling-files').getByRole('link', { name: /^Download CSV / })
     assert.equal(await links.count(), 4)
     assert.deepEqual(await data.locator('dd small').allTextContents(), [
       'Through 2026-11-01 06:00 UTC', 'Through 2026-11-01 06:00 UTC', 'Through 2026-01-01', 'Through 2026-01'
@@ -56,7 +64,7 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
     for (const width of [1366, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 810 })
       assert.ok(await data.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
-        [...el.querySelectorAll('a')].every(a => {
+        [...el.querySelectorAll('.grid-files a')].every(a => {
           const r = a.getBoundingClientRect()
           return r.height >= 44 && r.left >= 0 && r.right <= innerWidth && a.scrollWidth <= a.clientWidth + 1
         })), 'Download controls at ' + width)
@@ -68,9 +76,16 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       assert.equal(file.suggestedFilename(), name)
       assert.equal(await readFile(await file.path(), 'utf8'), files['data/' + name])
     }
-    const stateFiles = await page.locator('main p a[download]').evaluateAll(nodes => nodes.map(a => a.pathname))
-    assert.equal(stateFiles.length, 3)
-    for (const path of stateFiles) assert.match(await readFile(join(root, path), 'utf8'), /TX,Texas,/)
+    const annualLinks = page.locator('#annual-files').getByRole('link', { name: /^Download CSV / })
+    assert.equal(await annualLinks.count(), annual.length)
+    for (const [i, path] of annual.entries()) {
+      const link = annualLinks.nth(i)
+      assert.equal(await link.evaluate(a => a.pathname), '/' + path)
+      const [file] = await Promise.all([page.waitForEvent('download'), i % 2 ? link.tap() : link.press('Enter')])
+      assert.equal(file.suggestedFilename(), path.split('/').pop())
+      assert.equal(await readFile(await file.path(), 'utf8'), files[path])
+      if (i < 3) assert.match(files[path], /TX,Texas,/)
+    }
     await page.close()
   })
   for (const [route, javaScriptEnabled] of [['/', true], ['/us/', false]]) {
