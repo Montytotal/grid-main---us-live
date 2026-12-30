@@ -27,7 +27,7 @@ class UsGuides {
           </a>
           <a href="<?= $path ?>us-electricity-demand/">
             <strong>How much electricity does the U.S. use?</strong>
-            <span>See the daily average and compare high and low demand days.</span>
+            <span>See the daily average and compare household, commercial and industrial sales.</span>
           </a>
           <a href="<?= $path ?>us-cross-border-electricity-flow/">
             <strong>U.S. electricity imports and exports</strong>

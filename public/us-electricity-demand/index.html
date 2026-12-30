@@ -3,16 +3,31 @@
   <head>
     <meta charset="utf-8">
     <title>How Much Electricity Does the U.S. Use Per Day? | USPowerData</title>
-    <meta name="description" content="The U.S. used 11.5 billion kWh a day in 2025, equivalent to about 479 GW on average. See how that compares with hourly demand on the Lower 48 grid.">
+    <meta name="description" content="The U.S. used 11.77 billion kWh per day in 2025, averaging 490 GW. Compare residential, commercial and industrial sales and download 2015–2025 data.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <link rel="canonical" href="https://uspowerdata.com/us-electricity-demand/">
-    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="How much electricity does the U.S. use per day?"><meta property="og:description" content="The U.S. used 11.5 billion kWh a day in 2025, equivalent to about 479 GW on average. See how that compares with hourly demand on the Lower 48 grid."><meta property="og:url" content="https://uspowerdata.com/us-electricity-demand/">
+    <meta property="og:type" content="article"><meta property="og:site_name" content="USPowerData"><meta property="og:title" content="How much electricity does the U.S. use per day?"><meta property="og:description" content="The U.S. used 11.77 billion kWh per day in 2025, averaging 490 GW. Compare residential, commercial and industrial sales and download 2015–2025 data."><meta property="og:url" content="https://uspowerdata.com/us-electricity-demand/">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Proza+Libre:wght@300;400&amp;display=swap"><link rel="stylesheet" href="../grid.css?v=20261226-4" type="text/css"><link rel="icon" href="../favicon.png" type="image/png">
     <style>
       body.us-grid main .daily-use { margin: 0 auto; max-width: 62ch; text-align: center; text-wrap: pretty; }
       .daily-use strong { display: block; margin-bottom: 8px; color: var(--us-cyan); font-size: clamp(1.16rem, 4vw, 1.8rem); line-height: 1.2; text-wrap: balance; }
       #daily-range { margin-block: 16px; font-variant-numeric: tabular-nums; }
       #daily-range td { color: #94f3e6; }
+      #sector-mix { display: flex; height: 16px; margin: 18px 0 8px; border-radius: 3px; overflow: hidden; }
+      #sector-mix span, #sector-table tbody th::before { background: var(--sector); }
+      #sector-mix span { flex: 0 0 var(--share); }
+      #sector-mix > :nth-child(1), #sector-table tbody tr:nth-child(1) { --sector: #35d8ff; }
+      #sector-mix > :nth-child(2), #sector-table tbody tr:nth-child(2) { --sector: #88edbd; }
+      #sector-mix > :nth-child(3), #sector-table tbody tr:nth-child(3) { --sector: #ffc675; }
+      #sector-mix > :nth-child(4), #sector-table tbody tr:nth-child(4) { --sector: #c4a4ff; }
+      #sector-table tbody th::before { content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .45em; border-radius: 2px; }
+      #sector-table td { color: #ecf9ff; }
+      #sector-file { display: inline-flex; align-items: center; min-height: 44px; margin: 4px 0; }
+      #sector-file:focus-visible { outline: 2px solid var(--us-cyan); outline-offset: 2px; }
+      @media (max-width: 390px) {
+        #sector-table { font-size: .82rem; }
+        #sector-table th { overflow-wrap: anywhere; }
+      }
       body.us-grid main .daily-source { color: #c4d6e4; font-size: .86rem; }
     </style>
   </head>
@@ -22,6 +37,7 @@
         <summary class="section-trigger">Sections</summary>
         <div class="section-links" role="navigation" aria-label="On this page">
           <a href="#average-power">Average power in GW</a>
+          <a href="#sectors">Use by sector</a>
           <a href="#demand">Daily demand</a>
           <a href="#source-table-heading">Demand views</a>
           <a href="#balance">Supply and demand</a>
@@ -44,12 +60,43 @@
     <script defer src="../site-analytics.js?v=20261229-2"></script>
     <main>
       <h1>How much electricity does the U.S. use per day?</h1>
-      <p class="daily-use"><strong>11.5 billion kWh a day</strong> That’s the 2025 average from <a href="https://www.eia.gov/energyexplained/electricity/use-of-electricity.php">EIA’s estimate of 4.20 trillion kilowatt-hours</a> over 365 days. It includes retail sales and power businesses generated for their own use.</p>
+      <p class="daily-use"><strong>11.77 billion kWh a day</strong> This 2025 U.S. average includes <a href="#sectors">retail electricity sales by sector</a> and electricity used directly, including on-site solar.</p>
 
       <section aria-labelledby="average-power">
         <h2 id="average-power" data-jump="Average power in GW">How many gigawatts does the U.S. use?</h2>
-        <p>U.S. electricity use averaged about <strong>479 gigawatts (0.479 terawatts)</strong> in 2025. Divide 4.20 trillion kWh by the 8,760 hours in the year to get about 479 million kW. One million kW equals one GW.</p>
+        <p>U.S. electricity use averaged about <strong>490 gigawatts (0.490 terawatts)</strong> in 2025. We divided <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_02.html">EIA’s annual total of 4.295 trillion kWh</a> by 8,760 hours.</p>
         <p>The <a href="../#status">latest Lower 48 demand in GW</a> covers a single reported hour and a smaller area. <a href="../#past-day">Compare morning and evening demand</a> or <a href="../methodology/#downloads">download hourly and daily EIA-930 data</a>.</p>
+      </section>
+
+      <section aria-labelledby="sectors">
+        <h2 id="sectors" data-jump="Use by sector">How much electricity do homes and businesses buy?</h2>
+        <p>In 2025, households bought <strong>37.2%</strong> of U.S. retail electricity. Commercial and industrial customers together bought <strong>62.6%</strong>. The rest went to transportation.</p>
+        <p>The <a href="https://www.eia.gov/tools/glossary/index.php?id=commercial+sector">commercial sector</a> includes businesses, schools and government buildings. These figures cannot isolate private businesses or split the <a href="../#status">hourly grid reading</a> by customer.</p>
+        <div id="sector-mix" aria-hidden="true">
+          <span style="--share: 37.23%"></span><span style="--share: 36.85%"></span><span style="--share: 25.74%"></span><span style="--share: 0.18%"></span>
+        </div>
+        <table id="sector-table" class="data-summary-table generation-shares" aria-label="U.S. retail electricity sales by sector, 2025, in terawatt-hours and percent of sales">
+          <thead><tr><th scope="col">2025 sector</th><th scope="col">TWh</th><th scope="col">Share</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Residential</th><td>1,519.15</td><td>37.23%</td></tr>
+            <tr><th scope="row">Commercial</th><td>1,503.31</td><td>36.85%</td></tr>
+            <tr><th scope="row">Industrial</th><td>1,050.13</td><td>25.74%</td></tr>
+            <tr><th scope="row">Transportation</th><td>7.31</td><td>0.18%</td></tr>
+          </tbody>
+        </table>
+        <p>The gap between residential and commercial sales roughly halved in a year, from 31.93 billion kWh in 2024 to 15.84 billion in 2025. One terawatt-hour (TWh) equals one billion kWh.</p>
+        <a id="sector-file" href="us-electricity-by-sector-2015-2025.csv" download>Download U.S. electricity use by sector, 2015–2025 (CSV)</a>
+        <p class="daily-source">USPowerData calculated shares from the U.S. Energy Information Administration’s <a href="https://www.eia.gov/electricity/annual/table.php?t=epa_02_02.html">Electric Power Annual, Table 2.2</a>, released October 21, 2026. <a href="../methodology/#data-use">Data credits and reuse</a>.</p>
+        <details class="read-more">
+          <summary>Why do the shares change from month to month?</summary>
+          <p>Households bought 40.9% of retail electricity in July 2026 and 33.4% in October. Seasonal changes in heating and cooling can shift the mix. EIA published these <a href="https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_01">preliminary monthly sales estimates</a> on December 22, 2026.</p>
+          <p>The hourly EIA-930 series measures demand across the Lower 48. Applying a national sales percentage to an individual hour would miss changes in when homes, offices and factories draw power.</p>
+        </details>
+        <details class="read-more">
+          <summary>How do retail sales compare with total electricity use?</summary>
+          <p>Retail sales totaled 4,079.91 TWh in 2025. EIA also reports 136.06 TWh of direct use and 79.35 TWh of solar direct use. Together they bring total end use to 4,295.32 TWh. Only the retail sales enter the sector percentages above.</p>
+          <p>The CSV reports megawatt-hours. Divide by one million to convert to TWh.</p>
+        </details>
       </section>
 
       <section aria-labelledby="demand">
@@ -122,7 +169,7 @@
 
       <section>
         <h2 id="sources" data-jump="Sources and guides">Sources and related reading</h2>
-        <p>The source is EIA-930, documented through the <a href="https://www.eia.gov/electricity/gridmonitor/">EIA Hourly Electric Grid Monitor</a> and <a href="https://www.eia.gov/opendata/browser/electricity/rto">EIA electricity operating-data routes</a>. See the <a href="../methodology/">full methodology</a>, the <a href="../us-electricity-generation/">generation guide</a> and the <a href="../us-cross-border-electricity-flow/">cross-border flow guide</a> before comparing measures.</p>
+        <p>For Lower 48 demand, see the <a href="https://www.eia.gov/electricity/gridmonitor/">EIA Hourly Electric Grid Monitor</a> and <a href="https://www.eia.gov/opendata/browser/electricity/rto">EIA-930 data</a>. Explore the <a href="../methodology/">full methodology</a>, <a href="../us-electricity-generation/">U.S. generation by source</a> and <a href="../us-cross-border-electricity-flow/">cross-border electricity flows</a>.</p>
         <p><strong>Explore related answers:</strong> <a href="../average-electric-bill-by-state/">average electric bills by state</a>, <a href="../electricity-prices-by-state/">state electricity prices</a> and the <a href="../electricity-generation-by-state/#state-comparison">State comparison</a>.</p>
       </section>
     </main>

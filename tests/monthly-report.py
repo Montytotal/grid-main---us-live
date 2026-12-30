@@ -9,6 +9,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / 'public/november-2026-electricity-report'
+DEMAND = ROOT / 'public/us-electricity-demand'
+END_USE_MWH = 4_295_315_108  # Electric Power Annual, Table 2.2, Total Electric Industry, 2025.
 reader = runpy.run_path(str(ROOT / 'scripts/extract-us48-month.py'))
 month = datetime(2026, 11, 1)
 
@@ -85,12 +87,48 @@ class NovemberReport(unittest.TestCase):
             (f'High · Nov {int(high[-2:])}', f'{totals[high] / 1e6:.2f}'),
         ])
         self.assertIn(f'{(totals[high] / totals[low] - 1):.0%} above', guide)
-        self.assertIn(f'{4.20 * 1000 / 365:.1f} billion kWh a day', guide)
-        gw = 4.20 * 1_000_000 / (365 * 24)
+        self.assertIn(f'{END_USE_MWH / 1e6 / 365:.2f} billion kWh a day', guide)
+        gw = END_USE_MWH / 1000 / (365 * 24)
         self.assertIn(f'{gw:.0f} gigawatts ({gw / 1000:.3f} terawatts)', guide)
         self.assertIn(f'{totals[high] / 24_000:.0f} GW', guide)
         peak, day = max((mwh, date) for _, date, mwh, *_ in self.read() if date.startswith('2026-11-'))
         self.assertIn(f'{peak / 1000:.0f} GW on November {int(day[-2:])}', guide)
+
+    def test_sector_totals_and_shares(self):
+        guide = (DEMAND / 'index.html').read_text()
+        name = 'us-electricity-by-sector-2015-2025.csv'
+        self.assertIn(f'href="{name}" download', guide)
+        with (DEMAND / name).open() as stream:
+            rows = [{k: int(v) for k, v in rec.items()} for rec in csv.DictReader(stream)]
+        self.assertEqual([r['year'] for r in rows], list(range(2015, 2026)))
+        sectors = ('residential', 'commercial', 'industrial', 'transportation')
+        for row in rows:
+            sales = sum(row[s + '_mwh'] for s in sectors)
+            self.assertEqual(sales, row['retail_sales_mwh'])
+            self.assertEqual(sales + row['direct_use_mwh'] + row['solar_direct_use_mwh'], row['total_end_use_mwh'])
+        current = rows[-1]
+        self.assertEqual(current['total_end_use_mwh'], END_USE_MWH)
+        retail = current['retail_sales_mwh']
+        self.assertEqual(retail, 4_079_909_354)
+        for field in ('retail_sales_mwh', 'direct_use_mwh', 'solar_direct_use_mwh', 'total_end_use_mwh'):
+            self.assertIn(f'{current[field] / 1e6:,.2f} TWh', guide)
+        table = guide.split('id="sector-table"', 1)[1].split('</table>', 1)[0]
+        bars = re.findall(r'--share: ([\d.]+%)', guide)
+        self.assertEqual(len(bars), len(sectors))
+        for key, bar in zip(sectors, bars):
+            amount = current[key + '_mwh']
+            self.assertEqual(bar, f'{amount / retail:.2%}')
+            self.assertIn(f'{key.title()}</th><td>{amount / 1e6:,.2f}</td><td>{bar}</td>', table)
+        for amount in [current['residential_mwh'], current['commercial_mwh'] + current['industrial_mwh']]:
+            self.assertIn(f'<strong>{amount / retail:.1%}</strong>', guide)
+        with (ROOT / 'public/average-electric-bill-by-state/residential-bills-2024-2025.csv').open() as stream:
+            bills = {int(r['year']): int(r['residential_sales_mwh']) for r in csv.DictReader(stream) if r['area_code'] == 'US'}
+        for row in rows[-2:]:
+            self.assertEqual(row['residential_mwh'], bills[row['year']])
+            self.assertIn(f"{(row['residential_mwh'] - row['commercial_mwh']) / 1e6:.2f} billion", guide)
+        # EIA Electric Power Monthly, Table 5.1, thousand MWh. Keep the months separate.
+        self.assertIn(f'{169637 / 415229:.1%} of retail electricity in July 2026', guide)
+        self.assertIn(f'{110902 / 332263:.1%} in October', guide)
 
     def test_trade_guide(self):
         page = ROOT / 'public/us-cross-border-electricity-flow'
@@ -99,7 +137,8 @@ class NovemberReport(unittest.TestCase):
         net = int(row['us_net_imports_mwh'])
         canada = int(row['us_imports_from_canada_mwh']) - int(row['us_exports_to_canada_mwh'])
         self.assertIn(f'{canada / net:.1%} of net imports', (page / 'index.html').read_text())
-        self.assertAlmostEqual(net / (4.20e9 / 365), 1, delta=0.1)
+        self.assertIn(f'{END_USE_MWH / 1e6 / 365:.2f} billion kWh', (page / 'index.html').read_text())
+        self.assertAlmostEqual(net / (END_USE_MWH / 365), 1, delta=0.1)
 
     def test_incomplete_or_duplicate_days(self):
         self.daily.append(self.daily[1])
