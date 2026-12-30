@@ -69,6 +69,7 @@ test('search metadata and related articles match the static pages and sitemap', 
       seen.add(info.title)
     }
     if (path === '/average-electric-bill-by-state/') {
+      assert.ok(info.links.includes('https://uspowerdata.com/us-electricity-demand/#sectors'))
       const datasets = info.data.filter(item => item['@type'] === 'Dataset')
       assert.equal(datasets.length, 1)
       const [bills] = datasets
@@ -263,6 +264,11 @@ test('centred headers, touch targets and optional notes on every published page'
             const bounds = links.map(a => a.getBoundingClientRect())
             const rows = new Map()
             const issues = []
+            for (const item of document.querySelectorAll('#sector-mix, #sector-table, #sector-file')) {
+              const b = item.getBoundingClientRect()
+              if (b.left < 0 || b.right > innerWidth || item.scrollWidth > item.clientWidth + 1 ||
+                (item.matches('a') && b.height < 44)) issues.push(item.id)
+            }
             for (const a of document.querySelectorAll('#explore .source-guides a, .grid-tools a, .profile-rates a')) {
               const r = a.getBoundingClientRect()
               if (r.height < 44 || r.left < 0 || r.right > innerWidth || a.scrollWidth > a.clientWidth + 1)
@@ -339,6 +345,17 @@ test('centred headers, touch targets and optional notes on every published page'
           }
           await button.press('Space')
           assert.equal(await panel.getAttribute('open'), null)
+        }
+        if (path === '/us-electricity-demand/') {
+          const chart = page.locator('#sector-mix')
+          const widths = await chart.evaluate(el => [...el.children].map(b => b.getBoundingClientRect().width / el.getBoundingClientRect().width))
+          const shares = await page.locator('#sector-table tbody td:last-child').allTextContents()
+          assert.equal(shares.length, 4)
+          assert.ok(shares.every((s, i) => Math.abs(parseFloat(s) / 100 - widths[i]) < .001))
+          await page.locator('.daily-use a[href="#sectors"]').tap()
+          await page.waitForURL(origin + path + '#sectors')
+          await page.locator('#sector-file').focus()
+          assert.ok(await page.locator('#sector-file').evaluate(el => el === document.activeElement && el.hasAttribute('download')))
         }
         if (path === '/methodology/') {
           const first = notes.first().locator('summary')
