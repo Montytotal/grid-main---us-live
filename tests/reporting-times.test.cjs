@@ -107,6 +107,9 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
     }
     const zone = page.getByLabel('Chart time zone')
     assert.equal(await zone.isVisible(), javaScriptEnabled)
+    assert.equal(await page.locator('.demand-range').count(), 2)
+    assert.deepEqual(await page.locator('#tab-panel-day .demand-range strong').allTextContents(),
+      ['Hourly peak 482.0 GW', 'Hourly low 482.0 GW'])
     for (const id of ['status', 'storage', 'transfers']) {
       const clocks = page.locator('#' + id + ' .us-clocks')
       assert.deepEqual(await clocks.locator('span > span').allTextContents(), zones)
@@ -119,7 +122,7 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       const problems = await page.evaluate(() => {
         const issues = []
         if (document.documentElement.scrollWidth > innerWidth) issues.push('page overflow')
-        for (const node of document.querySelectorAll('.us-clocks > span, .us-clocks strong, #history-zone, #tab-panel-day .balance-download a')) {
+        for (const node of document.querySelectorAll('.us-clocks > span, .us-clocks strong, #history-zone, #tab-panel-day .balance-download a, #tab-panel-day .demand-range')) {
           const rect = node.getBoundingClientRect()
           if (rect.left < 0 || rect.right > innerWidth || node.scrollWidth > node.clientWidth + 1) issues.push(node.innerText)
           if (node.matches('a') && rect.height < 44) issues.push('small download target')
@@ -158,6 +161,7 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
           const labels = await panel.locator('[data-zone-times]').evaluateAll((nodes, i) =>
             nodes.every(n => (n.dataset.time ?? n.textContent) === n.dataset.zoneTimes.split('|')[i]), i)
           assert.ok(labels)
+          assert.equal(await panel.locator('.demand-range [data-zone-times]').count(), 2)
           assert.equal(await panel.locator('.operation-coverage [data-zone-times]').count(), 2)
           assert.ok((await panel.locator('.operation-coverage').first().textContent()).includes(times[i]))
           if (label === 'Pacific') {

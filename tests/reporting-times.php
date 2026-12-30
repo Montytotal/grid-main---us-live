@@ -123,6 +123,32 @@ $state->view['equation'] = [];
 check(!str_contains(statusHtml($state), 'demand-change'), 'No current balance to compare');
 echo "Passed demand comparisons across a clock change and missing hours.\n";
 
+function demandRanges(UsState $state): array {
+    ob_start();
+    UsTabs::output($state);
+    preg_match_all('~<p class="demand-range">(.*?)</p>~s', ob_get_clean(), $matches);
+    return array_map(static fn ($html) => preg_replace('/\s+/', ' ', strip_tags($html)), $matches[1]);
+}
+
+$state = sample($repeatedHour);
+$hours = &$state->latest['operations']['history'];
+$hours[143]['demand'] = 570; // Just outside the last day.
+$hours[166]['demand'] = 532.18;
+$hours[167]['demand'] = 410.12;
+$ranges = demandRanges($state);
+check(count($ranges) === 2, 'Only hourly panels should show demand extremes');
+check(str_contains($ranges[0], 'Hourly peak 532.2 GW Nov 1, 1 AM EDT')
+    && str_contains($ranges[0], 'Hourly low 410.1 GW Nov 1, 1 AM EST'), 'Repeated hour or day boundary');
+check(str_contains($ranges[1], 'Hourly peak 570.0 GW') && str_contains($ranges[1], 'up to 6 hours'),
+    'Weekly peak must use original hourly readings');
+unset($hours[10]);
+check(demandRanges($state) === [$ranges[0]], 'Week with a gap must not hide a complete day');
+$hours[146]['demand'] = 0;
+check(!demandRanges($state), 'Invalid demand cannot be the low');
+$hours[146] = $hours[145];
+check(!demandRanges($state), 'Duplicate hour must not fill a gap');
+unset($hours);
+
 $state = sample($winter);
 $html = statusHtml($state);
 check(substr_count($html, 'class="us-clocks"') === 1, 'Duplicate clocks for a shared hour');
