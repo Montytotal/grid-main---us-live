@@ -43,6 +43,7 @@ test('top producers and 1,000 kWh costs match both published datasets before scr
     assert.equal(entries.length, 1)
     const [meta] = entries
     assert.ok(meta.name && meta.description)
+    assert.deepEqual(meta.creator, { '@type': 'Organization', name: 'USPowerData', url: 'https://uspowerdata.com/' })
     assert.equal(meta.url, canonical)
     assert.equal(meta.temporalCoverage, '2024-01-01/2025-12-31')
     assert.deepEqual(meta.distribution, { '@type': 'DataDownload', encodingFormat: 'text/csv', contentUrl: canonical + file })

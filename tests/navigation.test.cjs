@@ -58,6 +58,24 @@ test('search metadata and related articles match the static pages and sitemap', 
       assert.ok(!seen.has(info.title), path)
       seen.add(info.title)
     }
+    if (path === '/average-electric-bill-by-state/') {
+      const datasets = info.data.filter(item => item['@type'] === 'Dataset')
+      assert.equal(datasets.length, 1)
+      const [bills] = datasets
+      assert.equal(bills.url, canonical)
+      assert.equal(bills.temporalCoverage, '2024-01-01/2025-12-31')
+      assert.deepEqual(bills.creator, { '@type': 'Organization', name: 'USPowerData', url: 'https://uspowerdata.com/' })
+      assert.equal(bills.isBasedOn, 'https://www.eia.gov/electricity/data/state/')
+      assert.ok(info.links.includes(bills.isBasedOn))
+      assert.deepEqual(bills.distribution, {
+        '@type': 'DataDownload', encodingFormat: 'text/csv',
+        contentUrl: canonical + 'residential-bills-2024-2025.csv'
+      })
+      assert.ok(info.links.includes(bills.distribution.contentUrl))
+      for (const profile of pages.filter(p => p.endsWith('-electricity/') && !p.startsWith('/us-'))) {
+        assert.ok(info.crawlable.includes('https://uspowerdata.com' + profile), profile)
+      }
+    }
     if (!articles.includes(path)) continue
     const entries = info.data.filter(item => item['@type'] === 'Article')
     assert.equal(entries.length, 1, path)
@@ -127,6 +145,20 @@ test('bills match the EIA inputs and a state lookup opens the right calculator',
   }
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   const rows = page.locator('#averages tbody tr:visible')
+  const profiles = await page.locator('#averages tbody th a').evaluateAll(links =>
+    links.map(a => [a.querySelector('span').textContent, a.pathname, a.getBoundingClientRect().height]))
+  assert.ok(profiles.length > 0)
+  for (const [name, target, height] of profiles) {
+    assert.equal(target, '/' + name.toLowerCase().replaceAll(' ', '-') + '-electricity/')
+    assert.ok(pages.includes(target) && height >= 44)
+    await page.fill('#find', name)
+    assert.equal(await rows.count(), 2)
+    assert.equal(await rows.last().locator('th a span').textContent(), name)
+  }
+  await page.locator('#averages tbody th a:visible').tap()
+  await page.waitForURL(origin + profiles.at(-1)[1])
+  await page.goto(origin + path)
+  await page.fill('#find', '')
   for (const [sort, code] of [['high', 'HI'], ['low', 'NM'], ['rise', 'DC'], ['fall', 'NV'], ['name', 'AL']]) {
     await page.selectOption('#sort', sort)
     assert.equal(await rows.nth(1).getAttribute('data-code'), code)
