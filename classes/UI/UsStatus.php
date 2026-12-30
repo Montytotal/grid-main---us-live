@@ -16,6 +16,7 @@ class UsStatus {
   public static function output(UsState $state): void {
     $balanceTime = (int)($state->view['equation']['timestamp'] ?? 0);
     $fuelMixTime = self::timestamp((string)($state->latest['time'] ?? ''));
+    self::demandChange($state, $balanceTime);
 ?>
           <dl class="us-observations">
 <?php if ($balanceTime > 0 && $balanceTime === $fuelMixTime) { ?>
@@ -26,6 +27,36 @@ class UsStatus {
 <?php } ?>
           </dl>
 <?php
+  }
+
+  private static function demandChange(UsState $state, int $balanceTime): void {
+    $demand = (float)($state->view['equation']['demand'] ?? 0);
+    if ($balanceTime <= 0 || $demand <= 0 || !is_finite($demand)) {
+      return;
+    }
+
+    // Match elapsed hours even across a clock change or a gap in EIA reports.
+    foreach ($state->latest['operations']['history'] ?? [] as $point) {
+      if (($point['timestamp'] ?? null) !== $balanceTime - 86400
+          || !isset($point['demand'], $point['generation'], $point['net_imports'])) {
+        continue;
+      }
+      $previous = (float)$point['demand'];
+      if ($previous <= 0 || !is_finite($previous)) {
+        return;
+      }
+
+      $percent = abs($demand - $previous) * 100 / $previous;
+      $change = match (true) {
+        $demand === $previous => 'was unchanged',
+        $percent < 0.1 => 'changed by less than 0.1%',
+        default => 'was ' . number_format($percent, 1) . '% ' . ($demand > $previous ? 'higher' : 'lower'),
+      };
+?>
+          <p class="demand-change">Demand <strong><?= $change ?></strong> compared with 24 hours earlier (<?= number_format($previous, 1) ?> GW).</p>
+<?php
+      return;
+    }
   }
 
   public static function timestamp(string $value): int {
