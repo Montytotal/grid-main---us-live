@@ -235,7 +235,8 @@ test('centred headers, touch targets and optional notes on every published page'
         assert.equal(new Set(jumps.map(j => j.hash)).size, jumps.length)
         if (dashboard) {
           assert.deepEqual(await page.locator('.grid-tools a').evaluateAll(nodes => nodes.map(a => a.href)), [
-            origin + '/us-electricity-demand/', origin + mix + '#state-comparison', origin + prices + '#calculator'
+            origin + '/us-electricity-demand/', origin + mix + '#state-comparison', origin + prices + '#calculator',
+            origin + '/methodology/#downloads'
           ])
           const rates = readFileSync(join(root, prices, 'residential-electricity-prices-2025.csv'), 'utf8')
             .trim().split(/\r?\n/).slice(1).map(row => row.split(','))
@@ -408,11 +409,13 @@ test('both dashboards count only consented link choices and provide a keyboard a
     assert.ok(await choices.isHidden())
     await page.locator('.nav-mix').tap()
     await page.locator('.grid-tools a[href$="us-electricity-demand/"]').press('Enter')
+    await page.locator('.grid-tools a[href$="#downloads"]').tap()
     assert.deepEqual(await selections(), [])
     await page.evaluate(() => window.googlefc.callbackQueue.forEach(c => c.CONSENT_MODE_DATA_READY()))
     await page.locator('.grid-tools a[href$="us-electricity-demand/"]').tap()
     await page.locator('.grid-tools a[href$="#state-comparison"]').press('Enter')
     await page.locator('.grid-tools a[href$="#calculator"]').tap()
+    await page.locator('.grid-tools a[href$="#downloads"]').press('Enter')
     await page.locator('.nav-mix').press('Enter')
     await page.locator('#explore a[href$="#state-comparison"] strong').tap()
     await page.locator('.nav-rates').tap()
@@ -423,7 +426,7 @@ test('both dashboards count only consented link choices and provide a keyboard a
     await page.locator('footer a[href$="methodology/"]').press('Enter')
     const events = await selections()
     assert.deepEqual(events.map(e => e.content_id), [
-      'demand', 'state_comparison', 'bill_calculator',
+      'demand', 'state_comparison', 'bill_calculator', 'download_guide',
       'state_mix', 'state_comparison', 'state_prices', 'bill_calculator', 'wind', 'electricity_2026_11', 'methodology'
     ])
     assert.ok(events.every(e => e.page_location === site + '/' && e.page_referrer === ''))

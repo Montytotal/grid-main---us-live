@@ -40,6 +40,7 @@
         border-radius: 8px;
       }
       .grid-files a:hover { background: #1b4057; }
+      .grid-files dt a { display: inline-flex; align-items: center; min-height: 44px; }
       .grid-files a:focus-visible { outline: 2px solid #8be8df; outline-offset: 3px; }
       @media (max-width: 740px) {
         .grid-files dd { width: 100%; }
@@ -53,6 +54,7 @@
         <summary class="section-trigger">Sections</summary>
         <div class="section-links" role="navigation" aria-label="On this page">
           <a href="#downloads">Download data</a>
+          <a href="#annual-data">Annual data</a>
           <a href="#source-table-heading">Dataset summary</a>
           <a href="#csv-guide">Reading the files</a>
           <a href="#source-list">Source inventory</a>
@@ -79,7 +81,7 @@
       <section>
         <h2 id="downloads" data-jump="Download data">Download EIA-930 and EIA-923 data</h2>
         <p>Use the grid balance for demand, net generation and net imports. Choose the fuel mix to see which sources supplied power. These CSV files use the same U.S. Energy Information Administration (EIA) readings as the <a href="../#history">dashboard charts</a>.</p>
-        <dl class="grid-files">
+        <dl class="grid-files" id="rolling-files">
           <div>
             <dt id="hourly-balance">Hourly grid balance <small>EIA-930 · Lower 48 · Past week · GW</small></dt>
             <dd data-csv="us48-eia930-balance-past-week.csv" data-label="hourly-balance">CSV unavailable</dd>
@@ -98,7 +100,33 @@
           </div>
         </dl>
         <p>Match the hourly files by <code>hour_ending_utc</code>. They can end at different times. Blank cells mean data are missing. <a href="#csv-guide">See how to compare the files</a>.</p>
-        <p>For state comparisons, download the 2024–2025 CSVs for <a href="../electricity-generation-by-state/state-generation-2024-2025.csv" download>generation</a>, <a href="../electricity-prices-by-state/residential-electricity-prices-2025.csv" download>residential prices</a> or <a href="../average-electric-bill-by-state/residential-bills-2024-2025.csv" download>monthly bills and usage</a>.</p>
+      </section>
+
+      <section>
+        <h2 id="annual-data" data-jump="Annual data">Annual electricity data by state, sector and country</h2>
+        <p>Choose a topic for the analysis or download the figures. The state files include all 50 states, DC and the U.S. total.</p>
+        <dl class="grid-files" id="annual-files">
+          <div>
+            <dt id="state-fuels"><a href="../electricity-generation-by-state/#state-comparison">State generation by source</a><small>2024–2025 · GWh</small></dt>
+            <dd><a id="get-state-fuels" aria-labelledby="get-state-fuels state-fuels" href="../electricity-generation-by-state/state-generation-2024-2025.csv" download>Download CSV</a></dd>
+          </div>
+          <div>
+            <dt id="state-prices"><a href="../electricity-prices-by-state/">Residential prices by state</a><small>2024–2025 · ¢/kWh</small></dt>
+            <dd><a id="get-state-prices" aria-labelledby="get-state-prices state-prices" href="../electricity-prices-by-state/residential-electricity-prices-2025.csv" download>Download CSV</a></dd>
+          </div>
+          <div>
+            <dt id="state-bills"><a href="../average-electric-bill-by-state/">Monthly bills and usage by state</a><small>2024–2025 · Annual averages · Dollars and kWh per month</small></dt>
+            <dd><a id="get-state-bills" aria-labelledby="get-state-bills state-bills" href="../average-electric-bill-by-state/residential-bills-2024-2025.csv" download>Download CSV</a></dd>
+          </div>
+          <div>
+            <dt id="sector-use"><a href="../us-electricity-demand/#sectors">U.S. electricity use by sector</a><small>2015–2025 · Retail sales and direct use · MWh</small></dt>
+            <dd><a id="get-sector-use" aria-labelledby="get-sector-use sector-use" href="../us-electricity-demand/us-electricity-by-sector-2015-2025.csv" download>Download CSV</a></dd>
+          </div>
+          <div>
+            <dt id="power-trade"><a href="../us-cross-border-electricity-flow/#trade-partners">U.S. electricity imports and exports</a><small>2016–2025 · Canada and Mexico · MWh</small></dt>
+            <dd><a id="get-power-trade" aria-labelledby="get-power-trade power-trade" href="../us-cross-border-electricity-flow/us-electricity-trade-2016-2025.csv" download>Download CSV</a></dd>
+          </div>
+        </dl>
         <p id="data-use"><strong>Data credits and reuse.</strong> The U.S. Energy Information Administration supplies the underlying data. USPowerData converts units, groups fuels and calculates averages. EIA does not endorse this site.</p>
         <details class="read-more">
           <summary>How to credit the data</summary>

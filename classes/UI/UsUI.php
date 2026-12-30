@@ -125,9 +125,10 @@ class UsUI {
 <?php UsEquation::output($state); ?>
 <?php UsStatus::output($state); ?>
           <div class="grid-tools">
-            <a href="<?= $path ?>us-electricity-demand/">How many GW does the U.S. use?</a>
-            <a href="<?= $path ?>electricity-generation-by-state/#state-comparison">Compare state power mixes</a>
-            <a href="<?= $path ?>electricity-prices-by-state/#calculator">Estimate my electricity bill</a>
+            <a href="<?= $path ?>us-electricity-demand/">U.S. electricity use</a>
+            <a href="<?= $path ?>electricity-generation-by-state/#state-comparison">Compare state mixes</a>
+            <a href="<?= $path ?>electricity-prices-by-state/#calculator">Estimate my bill</a>
+            <a href="<?= $path ?>methodology/#downloads">Download EIA data (CSV)</a>
           </div>
         </section>
 
