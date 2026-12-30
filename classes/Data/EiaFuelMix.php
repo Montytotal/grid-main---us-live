@@ -97,6 +97,29 @@ class EiaFuelMix {
     }
 
     if ($rawData === false) {
+      // A smaller recent sample can succeed when a full fuel-mix response times out.
+      // It is still subject to the same validation and freshness checks below.
+      $fallbackUrl = str_replace('length=' . self::PAGE_LENGTH, 'length=1000', $url);
+      $fallbackHeaders = [];
+      $fallbackContext = stream_context_create([
+        'http' => [
+          'method' => 'GET',
+          'timeout' => 20,
+          'ignore_errors' => true,
+          'header' => implode("\r\n", [
+            'User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)',
+            'Accept: application/json'
+          ])
+        ]
+      ]);
+      $fallbackData = @file_get_contents($fallbackUrl, false, $fallbackContext);
+      if ($fallbackData !== false) {
+        $rawData = $fallbackData;
+        $http_response_header = $fallbackHeaders;
+      }
+    }
+
+    if ($rawData === false) {
       throw new DataException('Failed to read EIA fuel mix data' . EiaHttp::failureDetail($http_response_header ?? []));
     }
 
