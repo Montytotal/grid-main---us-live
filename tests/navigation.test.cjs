@@ -48,6 +48,16 @@ test('search metadata and related articles match the static pages and sitemap', 
     assert.deepEqual(info.canonical, [canonical], path)
     assert.ok(info.title && info.description.length === 1 && info.description[0].trim(), path)
     assert.doesNotMatch(info.robots.join(' '), /\b(noindex|none)\b/i, path)
+    if (dashboard || info.data.some(item => item['@type'] === 'Dataset')) {
+      assert.ok(info.crawlable.includes('https://uspowerdata.com/methodology/#data-use'), path)
+    }
+    if (path === '/methodology/') {
+      assert.match(html, /id="data-use"[^>]*>.*EIA does not endorse this site/)
+      for (const link of ['https://www.eia.gov/about/copyrights_reuse.php',
+        'https://www.eia.gov/opendata/terms-of-service.php', 'https://uspowerdata.com/terms/#data']) {
+        assert.ok(info.links.includes(link), link)
+      }
+    }
     if (dashboard) {
       // The rendered HTML must lead to the public pages without running any script.
       for (const route of pages.filter(page => page !== '/')) {

@@ -159,7 +159,7 @@ class UsUI {
 
     <footer id="us-footer">
       <div>
-        <p>&copy; 2026 USPowerData. Independent website using third-party energy data.</p>
+        <p>&copy; 2026 USPowerData. Independent analysis of U.S. Energy Information Administration (EIA) data. EIA does not endorse this site. <a href="<?= $path ?>methodology/#data-use">Data credits and reuse</a></p>
         <nav aria-label="Footer">
           <a href="#latest">Latest generation</a>
           <a href="#history">Historical trends</a>
