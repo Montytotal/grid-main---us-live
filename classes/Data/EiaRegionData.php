@@ -3,13 +3,12 @@
 namespace KateMorley\Grid\Data;
 
 class EiaRegionData {
-  private const PAGE_LENGTH = 5000;
   private const RESPONDENT = 'US48';
   private const TYPES = ['D', 'NG', 'TI'];
-  // Hourly views cover at most a week. Even recovery leaves a week for delayed reports.
-  private const SAMPLE_DAYS = 21;
-  private const RECOVERY_DAYS = 14;
-  private const RECOVERY_LENGTH = self::RECOVERY_DAYS * 24 * 3;
+  // The hourly charts need 7 days. Keep room for the 72-hour freshness
+  // limit plus a day of margin even on the smaller, more patient retry.
+  private const SAMPLE_DAYS = 14;
+  private const RECOVERY_DAYS = 11;
 
   /**
    * Fetches recent US-wide EIA hourly operating rows.
@@ -35,9 +34,9 @@ class EiaRegionData {
     $context = stream_context_create([
       'http' => [
         'method' => 'GET',
-        'timeout' => 20,
         'header' => implode("\r\n", [
           'User-Agent: USPowerData/1.0 (+https://uspowerdata.com/contact/)',
+          'Connection: close',
           'Accept: application/json'
         ])
       ]
@@ -46,19 +45,23 @@ class EiaRegionData {
     // A row limit alone still lets EIA search the entire history before sorting.
     // Use the same UTC reference for both attempts. Daily history has its own reader.
     $now = time();
-    foreach ([self::PAGE_LENGTH => self::SAMPLE_DAYS, self::RECOVERY_LENGTH => self::RECOVERY_DAYS] as $length => $days) {
-      $query['start'] = gmdate('Y-m-d\TH', $now - $days * 86400);
-      $query['length'] = $length;
+    $query['end'] = gmdate('Y-m-d\TH', $now);
+    foreach ([[self::SAMPLE_DAYS, 20], [self::RECOVERY_DAYS, 45]] as [$days, $timeout]) {
+      stream_context_set_option($context, 'http', 'timeout', $timeout);
+      // Both endpoints are inclusive, with one row per type per hour.
+      $hours = $days * 24;
+      $query['start'] = gmdate('Y-m-d\TH', $now - ($hours - 1) * 3600);
+      $query['length'] = $hours * count(self::TYPES);
       $url = 'https://api.eia.gov/v2/electricity/rto/region-data/data?'
         . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
       $http_response_header = [];
       $rawData = @file_get_contents($url, false, $context);
-      if ($rawData !== false || $length === self::RECOVERY_LENGTH
+      if ($rawData !== false || $days === self::RECOVERY_DAYS
           || !self::canRecover($http_response_header ?? [])) {
         break;
       }
       error_log('EIA US48 request failed' . EiaHttp::failureDetail($http_response_header ?? [])
-        . '. Trying one smaller hourly sample.');
+        . '. Trying one smaller hourly sample with a 45-second read timeout.');
       sleep(2);
     }
 
