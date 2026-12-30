@@ -89,7 +89,8 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
     await page.close()
   })
   for (const [route, javaScriptEnabled] of [['/', true], ['/us/', false]]) {
-    const html = execFileSync('php', [join(__dirname, 'reporting-times.php'), '--page', route], { encoding: 'utf8' })
+    const render = mode => execFileSync('php', [join(__dirname, 'reporting-times.php'), mode, route], { encoding: 'utf8' })
+    let html = render('--page')
     const page = await browser.newPage({ javaScriptEnabled, timezoneId: 'Asia/Tokyo', hasTouch: true })
     page.setDefaultTimeout(4000)
     const errors = []
@@ -99,6 +100,7 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       const url = new URL(handler.request().url())
       if (url.origin !== origin) return handler.abort()
       if (url.pathname === route) return handler.fulfill({ contentType: 'text/html', body: html })
+      if (url.pathname === '/us-electricity-demand/') return handler.fulfill({ path: join(root, url.pathname, 'index.html') })
       if (url.pathname.startsWith('/data/')) return handler.continue()
       if (['/grid.css', '/page-sections.js', '/dashboard.css', '/grid.js', '/uspowerdata-mark.webp'].includes(url.pathname)) {
         return handler.fulfill({ path: join(root, url.pathname) })
@@ -266,6 +268,32 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       assert.equal(await page.locator('[data-observation]').count(), 2)
       assert.equal(await page.locator('[data-stale-at]:visible').count(), 1)
     }
+    html = render('--early-page')
+    await page.goto(origin + route)
+    const demand = page.locator('#status .demand-update')
+    assert.equal(await demand.locator('.demand-reading').innerText(), '525.0 GW')
+    assert.deepEqual(await demand.locator('.us-clocks > span > span').allTextContents(), zones)
+    assert.deepEqual(await page.locator('#status .us-equation dd').allTextContents(), ['482.0GW', '480.0GW', '2.0GW'])
+    const instant = async name => Date.parse(await page.locator('[data-observation="' + name + '"]').getAttribute('datetime'))
+    assert.equal(await instant('demand') - await instant('balance'), 12 * 3600000)
+    assert.equal(await instant('fuel-mix'), await instant('balance'))
+    assert.equal(await page.locator('#status .demand-change').count(), 1)
+    for (const width of [1366, 940, 768, 620, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 })
+      assert.ok(await demand.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
+        [...el.querySelectorAll('p, h2, .us-clocks > span')].every(n => n.scrollWidth <= n.clientWidth + 1)),
+        'Newer demand overflow at ' + width)
+    }
+    if (javaScriptEnabled) {
+      html = render('--page')
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+      await demand.waitFor({ state: 'detached' })
+      assert.equal(await page.locator('#status .demand-change').count(), 1)
+    }
+    const guide = page.locator('.grid-tools a[href$="us-electricity-demand/"]')
+    if (javaScriptEnabled) await guide.press('Enter')
+    else await guide.tap()
+    await page.waitForURL(origin + '/us-electricity-demand/')
     assert.deepEqual(errors, [])
     await page.close()
   }
