@@ -108,6 +108,38 @@ body.us-grid.us-dashboard #status {
 
 body.us-grid.us-dashboard #status h2 { margin: 0 0 15px; }
 
+.us-dashboard .demand-update {
+  display: grid;
+  align-items: center;
+  gap: 12px 28px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--dashboard-glow-border);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+body.us-grid.us-dashboard #status .demand-update h2 { margin-bottom: 6px; }
+
+body.us-grid.us-dashboard #status .demand-reading {
+  margin: 0;
+  font: 650 clamp(35px, 5vw, 48px)/1.1 system-ui, sans-serif;
+  letter-spacing: -.05em;
+  color: var(--us-cyan);
+}
+
+.us-dashboard .demand-reading span { font-size: .55em; letter-spacing: normal; }
+
+body.us-grid.us-dashboard #status .demand-lead {
+  margin: 0 0 8px;
+  font: 500 14px/1.45 system-ui, sans-serif;
+  color: var(--content-text);
+}
+
+@media (min-width: 940px) {
+  .us-dashboard .demand-update { grid-template-columns: 2fr 3fr; }
+}
+
 .us-dashboard .grid-tools,
 .us-dashboard .profile-rates {
   display: grid;

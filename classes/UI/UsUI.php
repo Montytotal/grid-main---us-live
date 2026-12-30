@@ -103,7 +103,7 @@ class UsUI {
   <body class="us-grid us-dashboard">
     <a class="dashboard-skip" href="#main-content">Skip to dashboard</a>
 <?php UsNavigation::output($assetPath, '', [
-  'status' => 'Grid balance',
+  'status' => 'Demand and balance',
   'latest' => 'Fuel mix',
   'storage' => 'Battery storage',
   'transfers' => 'Cross-border flow',
@@ -117,12 +117,10 @@ class UsUI {
       <main id="main-content">
         <div class="dashboard-intro">
           <h1>U.S. power grid data</h1>
-          <p>Hourly demand and generation for the Lower 48. EIA readings typically arrive one to two days later.</p>
+          <p>Hourly electricity data for the Lower 48. EIA usually reports demand first and generation the next day.</p>
         </div>
 
-        <section id="status" aria-labelledby="dashboard-balance-heading">
-          <h2 id="dashboard-balance-heading">Latest grid balance</h2>
-<?php UsEquation::output($state); ?>
+        <section id="status" aria-label="Electricity demand and grid balance">
 <?php UsStatus::output($state); ?>
           <div class="grid-tools">
             <a href="<?= $path ?>us-electricity-demand/">U.S. electricity use</a>

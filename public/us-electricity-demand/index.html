@@ -143,7 +143,7 @@
         <details class="read-more">
           <summary>Why must the three readings match?</summary>
           <p>A timestamp enters the displayed balance only when demand, net generation and US48 total interchange are all present for that same timestamp. Demand graphs, net-flow graphs and their period equation use the same complete timestamp set. This avoids comparing a demand average from one set of hours with a net-flow average from a different set.</p>
-          <p>If an isolated demand observation lacks the other balance fields, it is not used in the aligned period presentation. Missing values are not assumed to be zero.</p>
+          <p>When EIA reports a newer hour of demand, the <a href="../#status">dashboard</a> shows it separately above the balance. The comparison uses demand exactly 24 hours earlier, even across daylight saving changes. Missing hours stay blank.</p>
         </details>
         <details class="read-more">
           <summary>How are daily averages calculated?</summary>
