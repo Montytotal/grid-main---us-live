@@ -1876,6 +1876,33 @@ body.us-grid footer a {
   margin: 0;
 }
 
+body.us-grid .site-analytics-choice {
+  max-width: 58ch;
+  margin: 8px auto 0;
+  padding-inline: 14px;
+  color: #c4d6e4;
+  line-height: 1.5;
+}
+body.us-grid .site-analytics-choice :is(summary, button) {
+  min-height: 44px;
+  padding: 10px;
+  color: #8be8df;
+  font: inherit;
+  cursor: pointer;
+}
+body.us-grid .site-analytics-choice button {
+  margin: 3px;
+  border: 1px solid #467285;
+  border-radius: 8px;
+  background: #102535;
+}
+body.us-grid .site-analytics-choice button:disabled { opacity: .65; cursor: default; }
+body.us-grid .site-analytics-choice :is(summary, button, a):focus-visible {
+  outline: 2px solid #8be8df;
+  outline-offset: 2px;
+}
+body.us-grid .site-analytics-status { padding-top: 8px; }
+
 body.us-grid.privacy-page main {
   width: 100%;
   max-width: 900px;
