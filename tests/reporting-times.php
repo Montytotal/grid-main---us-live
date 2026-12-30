@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 // Run with php tests/reporting-times.php. --page emits a local browser fixture.
 use KateMorley\Grid\Data\EiaHistoricalGeneration;
+use KateMorley\Grid\Data\ErcotFuelMix;
 use KateMorley\Grid\Data\UsLatestGeneration;
 use KateMorley\Grid\Data\UsLatestOperations;
 use KateMorley\Grid\Data\UsStateMap;
@@ -84,9 +85,25 @@ function earlyReading(int $hour, int $lead = 12): UsState {
     return $state;
 }
 
+function ercotStamp(int $ts): string {
+    return (new DateTimeImmutable('@' . $ts))->setTimezone(new DateTimeZone('America/Chicago'))->format('Y-m-d H:i:sO');
+}
+
+function ercotRow(float $solar, float $storage = -1250): array {
+    $mix = ['Natural Gas' => 14800, 'Wind' => 8020, 'Solar' => $solar, 'Nuclear' => 5117,
+        'Coal and Lignite' => 4540, 'Other' => 0, 'Hydro' => 0.003, 'Power Storage' => $storage,
+        'Power Storage Charging' => min(0, $storage), 'Power Storage Discharging' => max(0, $storage)];
+    return array_map(static fn ($gen) => ['gen' => $gen, 'hsl' => 85000], $mix);
+}
+
 $hour = intdiv(time(), 3600) * 3600 - 3600;
 if (($argv[1] ?? '') === '--early-page') {
-    UsUI::output(earlyReading($hour), ($argv[2] ?? '') === '/us/' ? '../' : './');
+    $fixture = earlyReading($hour);
+    $now = intdiv(time(), 300) * 300;
+    $fixture->latest['ercot'] = ErcotFuelMix::snapshot([[
+        ercotStamp($now) => ercotRow(27000), ercotStamp($now - 3600) => ercotRow(26000, 250),
+    ]], time());
+    UsUI::output($fixture, ($argv[2] ?? '') === '/us/' ? '../' : './');
     exit;
 }
 
@@ -405,30 +422,40 @@ UsTabs::output($state);
 check(!str_contains(ob_get_clean(), 'Download hourly fuel CSV'), 'Hourly link with no file');
 echo "Passed hourly fuels, gaps, duplicate readings, repeated hour and signed storage.\n";
 
-// Temporary draft verification of the public operator feed from the build environment.
-// Only log dates, field names and numeric output, never the HTTP response or headers.
-if (getenv('GITHUB_HEAD_REF') === 'codex/ercot-generation-snapshot') {
-    $days = \KateMorley\Grid\Data\ErcotFuelMix::read();
-    $samples = [];
-    foreach ($days as $intervals) {
-        if (!is_array($intervals)) {
-            continue;
-        }
-        foreach ($intervals as $key => $data) {
-            if (is_array($data) && preg_match('/^[0-9+T: .Z-]{16,40}$/D', (string)$key)) {
-                $samples[$key] = $data;
-            }
-        }
-    }
-    krsort($samples);
-    echo 'ERCOT intervals ', count($samples), ' over ', count($days), " days.\n";
-    foreach (array_slice($samples, 0, 14, true) as $time => $data) {
-        $mw = [];
-        foreach ($data as $name => $row) {
-            if (preg_match('/^[a-zA-Z ()-]{1,40}$/D', (string)$name)) {
-                $mw[$name] = is_numeric($row['gen'] ?? null) ? (float)$row['gen'] : null;
-            }
-        }
-        echo 'ERCOT ', $time, ' MW ', json_encode($mw), "\n";
-    }
+// Public ERCOT timestamps use local offsets. A repeated 1:30 AM can be an hour apart.
+$instant = strtotime('2026-11-01T07:30:00Z');
+$current = ercotRow(27000);
+$earlier = ercotRow(26000, 250);
+$days = [
+    '2026-11-01' => [
+        '2026-11-01 01:30:00-0600' => $current,
+        '2026-11-01 01:30:00-0500' => $earlier,
+        '2026-11-01 01:40:00-0600' => ercotRow(95000),
+        '2026-11-01 01:35:00-0600' => ['Wind' => ['gen' => 1]],
+    ],
+];
+$pair = ErcotFuelMix::snapshot($days, $instant + 320);
+check($pair['current']['time'] === $instant && $pair['previous']['time'] === $instant - 3600,
+    'ERCOT dates, order, incomplete or future observations');
+check(count($pair['current']['mw']) === 7 && $pair['current']['mw']['Solar'] === 27000.0
+    && $pair['current']['mw']['Other'] === 0.0 && $pair['current']['storage'] === -1250.0
+    && $pair['previous']['storage'] === 250.0, 'ERCOT capacity or duplicate storage included');
+$single = [[ercotStamp($instant) => $current]];
+check(ErcotFuelMix::snapshot($single, $instant)['previous'] === null, 'Invented previous comparison');
+check(ErcotFuelMix::snapshot($single, $instant + 5400) === [], 'Expired regional reading');
+foreach ([null, 'unknown', false, INF, NAN] as $invalid) {
+    $bad = $current;
+    $bad['Wind']['gen'] = $invalid;
+    check(ErcotFuelMix::snapshot([[ercotStamp($instant) => $bad]], $instant) === [], 'Invalid wind reading');
 }
+check(ErcotFuelMix::snapshot([[], false, [ercotStamp($instant) => array_diff_key($current, ['Other' => 1]),
+    '2026-11-01 01:30:00' => $current, '2026-11-01 01:30:00-0700' => $current]], $instant) === [],
+    'Partial, ambiguous or invalid zone');
+$midnight = strtotime('2026-12-30T06:10:01Z');
+foreach ([3599, 3300] as $difference) {
+    $cross = ErcotFuelMix::snapshot([
+        [ercotStamp($midnight - $difference) => $earlier], [ercotStamp($midnight) => $current]
+    ], $midnight);
+    check(($cross['previous'] !== null) === ($difference === 3599), 'Comparing across midnight or a gap');
+}
+echo "Passed ERCOT generation, battery signs, gaps, DST, midnight and freshness checks.\n";

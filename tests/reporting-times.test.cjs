@@ -268,6 +268,10 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       assert.equal(await page.locator('[data-observation]').count(), 2)
       assert.equal(await page.locator('[data-stale-at]:visible').count(), 1)
     }
+    const regional = page.locator('#ercot')
+    assert.match(await regional.innerText(), /No recent complete reading/)
+    assert.equal(await regional.locator('time, table').count(), 0)
+    assert.equal(await regional.locator('a').getAttribute('href'), 'https://www.ercot.com/gridmktinfo/dashboards/fuelmix')
     html = render('--early-page')
     await page.goto(origin + route)
     const demand = page.locator('#status .demand-update')
@@ -278,6 +282,41 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
     assert.equal(await instant('demand') - await instant('balance'), 12 * 3600000)
     assert.equal(await instant('fuel-mix'), await instant('balance'))
     assert.equal(await page.locator('#status .demand-change').count(), 1)
+    const toggle = regional.locator('summary')
+    assert.deepEqual(await regional.locator('.us-clocks > span > span').allTextContents(), zones)
+    assert.deepEqual(await regional.locator('.ercot-stats strong').allTextContents(), ['35.02 GW', '1.25 GW'])
+    assert.match(await regional.innerText(), /1.00 GW above an hour earlier/)
+    assert.match(await regional.innerText(), /Net charging/)
+    await toggle.press('Enter')
+    assert.equal(await regional.locator('tbody tr').count(), 7)
+    assert.deepEqual(await regional.locator('tbody tr:first-child td').allTextContents(), ['27,000', '26,000'])
+    assert.deepEqual(await regional.locator('tfoot td').allTextContents(), ['-1,250', '250'])
+    assert.equal(await regional.locator('a[href$="#mix"]').evaluate(a => a.pathname), '/texas-electricity/')
+    for (const width of [1366, 940, 768, 620, 390, 320]) {
+      await page.setViewportSize({ width, height: 800 })
+      assert.ok(await regional.evaluate(el => el.scrollWidth <= el.clientWidth + 1 &&
+        [...el.querySelectorAll('summary, table, .us-clocks > span, .ercot-stats > div')].every(n =>
+          n.scrollWidth <= n.clientWidth + 1 && n.getBoundingClientRect().right <= innerWidth)),
+        'Regional readings overflow at ' + width)
+    }
+    await toggle.tap()
+    assert.equal(await regional.locator('table').isVisible(), false)
+    await toggle.tap()
+    assert.equal(await regional.locator('table').isVisible(), true)
+    await demand.locator('h2').click()
+    if (javaScriptEnabled) {
+      await page.evaluate(() => {
+        document.activeElement.blur()
+        const warning = document.querySelector('#ercot [data-stale-at]')
+        warning.dataset.staleAt = '1'
+        showStaleObservations()
+      })
+      assert.equal(await regional.locator('.us-observation-status').isVisible(), true)
+      await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+      await regional.locator('[data-stale-at="1"]').waitFor({ state: 'detached' })
+      assert.equal(await regional.locator('table').isVisible(), true)
+      assert.equal(await regional.locator('.us-observation-status').isVisible(), false)
+    }
     for (const width of [1366, 940, 768, 620, 390, 320]) {
       await page.setViewportSize({ width, height: 800 })
       assert.ok(await demand.evaluate(el => document.documentElement.scrollWidth <= innerWidth &&
@@ -288,6 +327,8 @@ test('Local readings and charts survive tab changes and refreshes', async t => {
       html = render('--page')
       await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
       await demand.waitFor({ state: 'detached' })
+      assert.match(await regional.innerText(), /No recent complete reading/)
+      assert.equal(await regional.locator('table').count(), 0)
       assert.equal(await page.locator('#status .demand-change').count(), 1)
     }
     const guide = page.locator('.grid-tools a[href$="us-electricity-demand/"]')
