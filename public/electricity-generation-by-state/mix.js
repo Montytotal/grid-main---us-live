@@ -108,6 +108,42 @@
   let codes = ['US', 'TX', 'CA']
   let started = false
 
+  // Share only the selected areas, in order. Never copy URL parameters,
+  // unrecognised fragments or other comparisons stored on this device.
+  const copy = document.getElementById('copy-comparison')
+  const label = copy.querySelector('span')
+  const manual = document.getElementById('manual-comparison')
+  const field = manual.querySelector('input')
+  const comparisonHash = () => '#state-comparison=' + codes.join(',')
+  let attempt = 0
+  let timer
+  function clearCopy() {
+    attempt++
+    clearTimeout(timer)
+    label.textContent = 'Copy link'
+    manual.hidden = true
+    field.value = ''
+  }
+  copy.addEventListener('click', async () => {
+    clearCopy()
+    const current = attempt
+    const link = document.querySelector('link[rel="canonical"]').href + comparisonHash()
+    try {
+      await navigator.clipboard.writeText(link)
+      if (current !== attempt) return
+      label.textContent = 'Link copied'
+      status.textContent = 'Comparison link copied.'
+      timer = setTimeout(clearCopy, 3000)
+    } catch {
+      if (current !== attempt) return
+      manual.hidden = false
+      field.value = link
+      field.focus()
+      field.select()
+      status.textContent = 'Automatic copying is unavailable. Copy the selected link.'
+    }
+  })
+
   function checkWidth() {
     hintScroll.hidden = scroll.scrollWidth <= scroll.clientWidth
   }
@@ -125,6 +161,7 @@
   }
 
   function draw() {
+    clearCopy()
     const areasShown = codes.map(code => areas.get(code))
     // Negative net output is not a slice. Keep one common scale, even when
     // generation from the positive sources is slightly above the net total.
@@ -346,6 +383,7 @@
   }
 
   function setView(comparing) {
+    if (!comparing) clearCopy()
     lookup.hidden = comparing
     panel.hidden = !comparing
     if (!comparing && savedBox) savedBox.open = false
@@ -360,7 +398,7 @@
   // Keep a bookmarkable selection locally in the fragment. Only known codes
   // are read or written. The first code is always the reference area.
   function syncLink(comparing) {
-    const hash = comparing ? '#state-comparison=' + codes.join(',') : '#comparison'
+    const hash = comparing ? comparisonHash() : '#comparison'
     history.replaceState(history.state, '', hash)
   }
 

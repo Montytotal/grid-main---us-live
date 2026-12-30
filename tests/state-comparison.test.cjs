@@ -149,7 +149,7 @@ test('compare state profiles, change the reference, restore a link and check eve
     const layout = await page.evaluate(() => {
       const issues = []
       if (document.documentElement.scrollWidth > innerWidth) issues.push('document')
-      for (const el of document.querySelectorAll('#mix-tabs button, .mix-row, .mix-label, .mix-bar, #mix-key, .pickers, .pickers select, .pickers button')) {
+      for (const el of document.querySelectorAll('#mix-tabs button, #copy-comparison, .mix-row, .mix-label, .mix-bar, #mix-key, .pickers, .pickers select, .pickers button')) {
         const box = el.getBoundingClientRect()
         if (box.left < 0 || box.right > innerWidth || box.height < 20 || el.scrollWidth > el.clientWidth + 1) issues.push(el.className || el.id)
       }
@@ -388,6 +388,56 @@ async function checkGuide(t, source, column, comparisons) {
     assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'U.S.', ...codes])
   }
 }
+
+test('copy only the current states, reopen with the right reference and fall back if copying is blocked', async t => {
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
+  t.after(() => browser.close())
+  const page = await browser.newPage({ hasTouch: true, viewport: { width: 320, height: 760 } })
+  page.setDefaultTimeout(5000)
+  const site = 'https://uspowerdata.com'
+  const requests = []
+  await page.route('**/*', handler => {
+    const u = new URL(handler.request().url())
+    if (u.origin !== site) return handler.abort()
+    requests.push(u.pathname)
+    return handler.fulfill({ path: join(root, u.pathname, u.pathname === route ? 'index.html' : '') })
+  })
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      async writeText(link) { window.copiedLink = link }
+    } })
+  })
+  await page.goto(site + route + '?omit=private#state-comparison=tx,US,ZZ,PA,TX')
+  const copy = page.getByRole('button', { name: 'Copy link to this comparison' })
+  const manual = page.locator('#manual-comparison input')
+  assert.ok((await copy.boundingBox()).height >= 44)
+  const before = requests.length
+  await copy.press('Enter')
+  assert.equal(await copy.innerText(), 'Link copied')
+  assert.deepEqual(requests.slice(before).filter(p => !p.endsWith('favicon.png')), [])
+  const copied = await page.evaluate(() => window.copiedLink)
+  assert.equal(copied, site + route + '#state-comparison=TX,US,PA')
+  await page.goto(copied)
+  assert.deepEqual(await page.locator('#share-table thead th').allTextContents(), ['Source', 'TX', 'U.S.', 'PA'])
+  assert.equal(await page.inputValue('#benchmark'), 'TX')
+  await page.selectOption('#add-state', 'OH')
+  await page.locator('#add-area').tap()
+  await copy.tap()
+  assert.equal(await page.evaluate(() => window.copiedLink), copied + ',OH')
+  await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw Error('Denied') } })
+  await copy.tap()
+  await manual.waitFor()
+  assert.equal(await manual.inputValue(), copied + ',OH')
+  assert.ok(await manual.evaluate(el => el.readOnly && document.activeElement === el &&
+    el.selectionStart === 0 && el.selectionEnd === el.value.length && document.documentElement.scrollWidth <= innerWidth))
+  await page.getByRole('button', { name: 'Remove Ohio' }).tap()
+  assert.ok(await manual.isHidden())
+  await page.evaluate(() => { delete navigator.clipboard
+    Object.defineProperty(navigator, 'clipboard', { value: undefined }) })
+  await copy.press('Enter')
+  assert.equal(await manual.inputValue(), copied)
+  assert.equal(await page.evaluate(() => localStorage.length), 0)
+})
 
 test('saved comparisons are local, opt-in and independent of the active link', async t => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/google-chrome' })
