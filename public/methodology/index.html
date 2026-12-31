@@ -177,6 +177,7 @@
         <ul>
           <li><strong>Recent operations:</strong> hourly EIA-930 US48 demand, net generation and total net interchange.</li>
           <li><strong>Recent fuel mix:</strong> hourly EIA fuel-mix rows, with US48 rows preferred when available.</li>
+          <li id="ercot-method"><strong>Texas grid snapshot.</strong> At each dashboard build we check the <a href="https://www.ercot.com/gridmktinfo/dashboards/fuelmix">ERCOT Fuel Mix dashboard</a>. The <a href="https://www.ercot.com/about">ERCOT region</a> covers about 90% of Texas electricity load. These five-minute readings are separate from statewide annual generation and the national hourly balance.</li>
           <li><strong>Historical operations:</strong> daily EIA-930 US48 demand, net generation and total interchange beginning in 2019.</li>
           <li><strong>Historical generation:</strong> monthly EIA-923 US generation by fuel group beginning with the available 2001 series.</li>
           <li><strong>Country reports:</strong> hourly EIA direct-interchange rows involving Canada and Mexico.</li>
@@ -188,6 +189,11 @@
         <h2 id="calculations" data-jump="Time periods and calculations">Time periods and calculations</h2>
         <p><a href="https://www.eia.gov/electricity/930-content/about.html">EIA usually publishes demand</a> about an hour after the hour ends. Generation and interchange typically follow the next day. When demand arrives first, the <a href="../#status">dashboard</a> shows that hourly average separately. The balance, charts and balance CSV still use matched hours.</p>
         <p>Read the dates on each chart separately. The dashboard shows net imports as positive and net exports as negative. In the dashboard fuel mix pie, negative generation contributes no slice. The annual State mix tables retain signed values.</p>
+        <details class="read-more">
+          <summary>How we compare ERCOT output an hour apart</summary>
+          <p>The <a href="../#ercot">Texas grid snapshot</a> uses the latest complete set of seven generation sources and net storage less than 90 minutes old at build time. We use observed megawatts, exclude capacity and show storage separately. Charging is negative. The bars scale to the largest source in the snapshot.</p>
+          <p>We add wind and solar before rounding and look for a complete reading 60 minutes earlier, allowing 30 seconds of timestamp variation. The comparison disappears if that reading is missing. We match by elapsed time even when the clocks change.</p>
+        </details>
         <details class="read-more">
           <summary>How we match readings across four time zones</summary>
           <p>Demand, net generation and national net flow are included in a balance only when all three fields exist for the same timestamp. The day and week equation and graphs are based on that same complete hourly set. The year and all-time operational equation and graphs similarly use complete daily records. This prevents a demand average from one set of hours being compared with a flow average from another.</p>

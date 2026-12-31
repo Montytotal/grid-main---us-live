@@ -910,3 +910,52 @@ body.us-grid.us-dashboard .us-ad-rail:has(ins[data-ad-status="unfilled"]) { disp
   body.us-grid.us-dashboard #status .us-equation dd { font-size: clamp(19px, 6.6vw, 27px); }
   body.us-grid.us-dashboard #status .us-observations :is(dt, dd) { font-size: 14px; }
 }
+
+/* Regional operator readings stay separate from hourly national figures. */
+body.us-grid.us-dashboard #ercot {
+  display: block;
+  padding: clamp(14px, 3vw, 24px);
+  scroll-margin-top: calc(var(--masthead-height, 0px) + 16px);
+  text-align: left;
+  font: 400 16px/1.45 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.us-dashboard #ercot > p { margin: 8px 0 12px; color: var(--us-muted); }
+.us-dashboard #ercot a { color: var(--us-cyan); text-decoration: underline; }
+.us-dashboard .ercot-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.us-dashboard .ercot-stats strong {
+  display: block;
+  font-size: clamp(26px, 4vw, 35px);
+  letter-spacing: -.03em;
+  color: var(--us-cyan);
+}
+.us-dashboard .ercot-stats span { color: var(--us-muted); font-size: 15px; }
+.us-dashboard #ercot table {
+  width: 100%;
+  border-collapse: collapse;
+  font: inherit;
+  font-size: clamp(13px, 2vw, 16px);
+}
+.us-dashboard #ercot caption { padding: 12px 6px; color: var(--us-muted); }
+.us-dashboard #ercot :is(td, th) {
+  padding: 8px clamp(5px, 1.7vw, 15px);
+  border-bottom: 1px solid var(--us-border-soft);
+  text-align: right;
+}
+.us-dashboard #ercot th:first-child { text-align: left; width: 48%; }
+.us-dashboard #ercot tbody span {
+  display: block;
+  margin-top: 5px;
+  height: 4px;
+  background: var(--us-cyan);
+  border-radius: 2px;
+}
+.us-dashboard #ercot tbody tr:is(:hover, :active) { background: #19364b; }
+@media (min-width: 620px) {
+  .us-dashboard #ercot .us-clocks { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

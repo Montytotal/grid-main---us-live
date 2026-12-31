@@ -116,6 +116,7 @@ class UsUI {
   'latest' => 'Fuel mix',
   'storage' => 'Battery storage',
   'transfers' => 'Cross-border flow',
+  'ercot' => 'Texas grid (ERCOT)',
   'history' => 'Trends',
   'prices' => 'Prices & CO₂',
   'explore' => 'Tools and guides',
@@ -141,6 +142,7 @@ class UsUI {
 
 <?php UsAds::outputSlot('top'); ?>
 <?php UsLatestSection::output($state); ?>
+<?php UsErcot::output($state->latest['ercot'] ?? [], $path); ?>
 <?php UsTabs::output($state); ?>
 <?php self::outputPrices($state, $assetPath); ?>
 <?php UsGuides::output($assetPath); ?>

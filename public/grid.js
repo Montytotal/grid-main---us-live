@@ -35,6 +35,7 @@ const REFRESH_OFFSET = (document.body.classList.contains('us-grid') ? 20 : 2) * 
 const IDS_TO_UPDATE = [
   'status',
   'latest',
+  'ercot',
   'tab-panel-day',
   'tab-panel-week',
   'tab-panel-year',

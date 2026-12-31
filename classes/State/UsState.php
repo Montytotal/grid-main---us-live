@@ -8,6 +8,7 @@ use KateMorley\Grid\Data\EiaCarbonIntensity;
 use KateMorley\Grid\Data\EiaHistoricalGeneration;
 use KateMorley\Grid\Data\EiaHistoricalOperations;
 use KateMorley\Grid\Data\EiaResidentialPrice;
+use KateMorley\Grid\Data\ErcotFuelMix;
 use KateMorley\Grid\Data\UsLatestGeneration;
 use KateMorley\Grid\Data\UsLatestOperations;
 use KateMorley\Grid\Data\UsStateMap;
@@ -68,6 +69,16 @@ class UsState
 
         $latest['retail_price'] = EiaResidentialPrice::fetch();
         $latest['carbon_intensity'] = EiaCarbonIntensity::fetch();
+
+        // An operator outage must not interrupt the national dashboard.
+        try {
+            $latest['ercot'] = ErcotFuelMix::fetch();
+        } catch (\Throwable $e) {
+            $latest['ercot'] = [];
+        }
+        if (!$latest['ercot']) {
+            error_log('ERCOT snapshot unavailable or too old. Showing the operator link only.');
+        }
 
         $map = UsStateMap::build($latest);
         $view = UsLatestView::build($latest, $map);
