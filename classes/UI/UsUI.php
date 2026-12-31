@@ -41,6 +41,13 @@ class UsUI {
       content="Track hourly electricity demand in GW, generation by fuel and imports for the Lower 48. Download EIA data and compare state electricity prices."
     >
     <meta property="og:url" content="https://uspowerdata.com/">
+    <meta property="og:image" content="https://uspowerdata.com/banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="U.S. Power Grid Data – Hourly Demand &amp; Generation | USPowerData">
+    <meta name="twitter:description" content="Track hourly electricity demand, generation by fuel and imports for the Lower 48.">
+    <meta name="twitter:image" content="https://uspowerdata.com/banner.png">
 <?php if ($isCanonicalHome) { ?>
     <script type="application/ld+json">
       {
