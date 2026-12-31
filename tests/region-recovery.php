@@ -39,17 +39,26 @@ $valid = json_encode(['response' => ['data' => [
     ['period' => $recent, 'type' => 'NG', 'value' => '490000'],
     ['period' => $recent, 'type' => 'TI', 'value' => '0'],
 ]]]);
-foreach ([[$valid], [false, $valid], [false, false], ['private-fixture'], ['{"response":{"data":[{}]}}']] as $case) {
+$payload = json_decode($valid, true);
+$rows = array_reverse($payload['response']['data']);
+$rows[] = ['type' => 'DF', 'period' => $recent, 'value' => null];
+foreach ($rows as &$row) $row['respondent'] = 'US48';
+unset($row);
+$recovery = json_encode(['response' => ['total' => '4', 'data' => $rows]]);
+$partial = json_encode(['response' => ['total' => 5, 'data' => $rows]]);
+$wrong = str_replace('US48', 'ERCO', $recovery);
+foreach ([[$valid], [false, $recovery], [false, $partial], [false, $wrong], [false, false], ['private-fixture'], ['{"response":{"data":[{}]}}']] as $case) {
     $requests = [];
     $responses = $case;
+    $expected = in_array(end($case), [$valid, $recovery], true);
     $before = time();
     try {
         $sample = EiaRegionData::fetchSample();
-        check(end($case) === $valid, 'Invalid response accepted');
+        check($expected && count($sample) === 3, 'Invalid response accepted');
         $result = UsLatestOperations::buildFromRows($sample)['latest']['balance'];
         check($result['time'] === $recent && $result['net_imports'] === 0.0, 'Wrong recovered hour');
     } catch (DataException $e) {
-        check(end($case) !== $valid, 'Valid sample rejected');
+        check(!$expected, 'Valid sample rejected');
         $detail = EiaRegionData::balanceFailure(['error' => $e->getMessage()]);
         check(!str_contains($detail, 'private-fixture') && $detail !== 'EIA US48 processing failed', 'Lost safe reason');
     }
@@ -63,14 +72,15 @@ foreach ([[$valid], [false, $valid], [false, false], ['private-fixture'], ['{"re
         check($end - $start === ($hours - 1) * 3600, 'Incorrect inclusive window');
         check($start <= $end - UsLatestOperations::MAX_OBSERVATION_AGE - 7 * 86400,
             'Hourly window does not cover a full week at the freshness limit');
-        check((int)$request['length'] === $hours * 3, 'Truncated hourly series');
-        check($request['frequency'] === 'hourly' && $request['facets']['respondent'] === ['US48']
-            && $request['facets']['type'] === ['D', 'NG', 'TI'], 'Wrong hourly source');
-    }
-    if (count($requests) === 2) {
-        check($requests[0]['length'] === '1008' && $requests[1]['length'] === '792', 'Sample size');
-        foreach (['start', 'length'] as $field) unset($requests[0][$field], $requests[1][$field]);
-        check($requests[0] === $requests[1], 'Changed source or series');
+        check($request['frequency'] === 'hourly' && $request['facets']['respondent'] === ['US48'],
+            'Wrong hourly source');
+        if ($i === 0) {
+            check((int)$request['length'] === 1008 && $request['facets']['type'] === ['D', 'NG', 'TI']
+                && $request['sort'][0]['direction'] === 'desc', 'Changed primary query');
+        } else {
+            check((int)$request['length'] === 5000 && !isset($request['sort'])
+                && !isset($request['facets']['type']), 'Unexpected recovery query');
+        }
     }
 }
 check(EiaRegionData::balanceFailure(['error' => 'Failed to read EIA regional operating data (HTTP 503)'])

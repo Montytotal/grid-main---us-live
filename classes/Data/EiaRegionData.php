@@ -52,6 +52,12 @@ class EiaRegionData {
       $hours = $days * 24;
       $query['start'] = gmdate('Y-m-d\TH', $now - ($hours - 1) * 3600);
       $query['length'] = $hours * count(self::TYPES);
+      // On recovery ask for all US48 types in the bounded window. Avoid
+      // remote type filtering and sorting. UsLatestOperations orders by hour.
+      if ($days === self::RECOVERY_DAYS) {
+        unset($query['facets']['type'], $query['sort']);
+        $query['length'] = 5000;
+      }
       $url = 'https://api.eia.gov/v2/electricity/rto/region-data/data?'
         . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
       $http_response_header = [];
@@ -61,7 +67,7 @@ class EiaRegionData {
         break;
       }
       error_log('EIA US48 request failed' . EiaHttp::failureDetail($http_response_header ?? [])
-        . '. Trying one smaller hourly sample with a 45-second read timeout.');
+        . '. Trying the 11-day US48 window with local type filtering.');
       sleep(2);
     }
 
@@ -77,6 +83,26 @@ class EiaRegionData {
       !is_array($jsonData['response']['data'])
     ) {
       throw new DataException('Missing EIA regional operating response data');
+    }
+
+    if ($days === self::RECOVERY_DAYS) {
+      $rows = $jsonData['response']['data'];
+      $total = $jsonData['response']['total'] ?? null;
+      if (!is_numeric($total) || (float)$total !== (float)count($rows)) {
+        throw new DataException('Missing EIA regional operating response data');
+      }
+      $selected = [];
+      foreach ($rows as $row) {
+        if (!is_array($row) || ($row['respondent'] ?? null) !== self::RESPONDENT
+            || !is_string($row['type'] ?? null)) {
+          throw new DataException('Missing EIA regional row fields');
+        }
+        if (in_array($row['type'], self::TYPES, true)) {
+          $selected[] = self::normaliseRow($row);
+        }
+      }
+      error_log('EIA US48 recovery returned ' . count($selected) . ' operating rows.');
+      return $selected;
     }
 
     return array_map(
