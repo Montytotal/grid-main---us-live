@@ -46,7 +46,7 @@ class EiaRegionData {
     // Use the same UTC reference for both attempts. Daily history has its own reader.
     $now = time();
     $query['end'] = gmdate('Y-m-d\TH', $now);
-    foreach ([[self::SAMPLE_DAYS, 20], [self::RECOVERY_DAYS, 45]] as [$days, $timeout]) {
+    foreach ([[self::SAMPLE_DAYS, 20], [self::RECOVERY_DAYS, 120]] as [$days, $timeout]) {
       stream_context_set_option($context, 'http', 'timeout', $timeout);
       // Both endpoints are inclusive, with one row per type per hour.
       $hours = $days * 24;
@@ -61,7 +61,23 @@ class EiaRegionData {
       $url = 'https://api.eia.gov/v2/electricity/rto/region-data/data?'
         . http_build_query($query, '', '&', PHP_QUERY_RFC3986);
       $http_response_header = [];
+      $started = hrtime(true);
+      error_clear_last();
       $rawData = @file_get_contents($url, false, $context);
+      // Stream warnings may contain credentials. Only report fixed categories.
+      $elapsed = (int)round((hrtime(true) - $started) / 1e6);
+      $warning = strtolower(error_get_last()['message'] ?? '');
+      $category = match (true) {
+        $rawData !== false => 'received',
+        EiaHttp::statusCode($http_response_header ?? []) !== null => 'HTTP error',
+        str_contains($warning, 'getaddrinfo') => 'DNS failure',
+        str_contains($warning, 'crypto'), str_contains($warning, 'ssl') => 'TLS failure',
+        str_contains($warning, 'refused') => 'connection refused',
+        str_contains($warning, 'timed out') => 'timeout',
+        $elapsed >= $timeout * 1000 => 'read budget reached',
+        default => 'no response',
+      };
+      error_log("EIA US48 hourly {$days}d {$category} in {$elapsed} ms");
       if ($rawData !== false || $days === self::RECOVERY_DAYS
           || !self::canRecover($http_response_header ?? [])) {
         break;

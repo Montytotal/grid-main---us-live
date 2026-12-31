@@ -10,9 +10,12 @@ function file_get_contents($url, $includePath, $context) {
     global $requests, $responses;
     parse_str(parse_url($url, PHP_URL_QUERY), $params);
     $http = stream_context_get_options($context)['http'];
-    check($http['timeout'] === (!$requests ? 20 : 45), 'Wrong read timeout');
+    check($http['timeout'] === (!$requests ? 20 : 120), 'Wrong read timeout');
     check(str_contains($http['header'], 'Connection: close'), 'Unexpected persistent connection');
     $requests[] = $params;
+    if ($responses[0] === false) {
+        @trigger_error('https://example.invalid/private-fixture timed out', E_USER_WARNING);
+    }
     return array_shift($responses);
 }
 
