@@ -1,8 +1,7 @@
 // Static pages use explicit opt-in before loading Google Analytics.
 // Remember the choice locally. Only an explicit grant can load the analytics tag.
 (() => {
-  if (location.origin !== 'https://uspowerdata.com' ||
-      document.body.classList.contains('us-dashboard')) return
+  if (location.origin !== 'https://uspowerdata.com') return
 
   const key = 'uspowerdata.analyticsConsent'
   const measurementId = 'G-DDT6043DWS'

@@ -79,35 +79,10 @@ class UsUI {
       src="<?= $path ?>dashboard-selection.js?<?= filemtime(__DIR__ . '/../../public/dashboard-selection.js') ?>"
       defer
     ></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-
-      gtag('consent', 'default', {
-        'analytics_storage': 'granted'
-      });
-
-      gtag('consent', 'default', {
-        'ad_storage': 'denied',
-        'ad_user_data': 'denied',
-        'ad_personalization': 'denied',
-        'analytics_storage': 'denied',
-        'wait_for_update': 500,
-        'region': [
-          'AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR',
-          'DE', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL',
-          'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE', 'IS', 'LI', 'NO',
-          'GB', 'CH'
-        ]
-      });
-    </script>
-<?php UsAds::outputHeadScript(); ?>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DDT6043DWS"></script>
-    <script>
-      gtag('js', new Date());
-      gtag('config', 'G-DDT6043DWS');
-    </script>
+    <script
+      defer
+      src="<?= $path ?>site-analytics.js?<?= filemtime(__DIR__ . '/../../public/site-analytics.js') ?>"
+    ></script>
   </head>
   <body class="us-grid us-dashboard">
     <a class="dashboard-skip" href="#main-content">Skip to dashboard</a>
